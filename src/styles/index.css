@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+/* Brand design tokens: each becomes a utility (bg-primary, text-muted, font-serif...). */
+@theme {
+  --color-primary: #490138;
+  --color-primary-dark: #300025;
+  --color-cream: #f9f6f1;
+  --color-ink: #292326;
+  --color-muted: #82787e;
+  --color-line: #eae4e7;
+
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+}
