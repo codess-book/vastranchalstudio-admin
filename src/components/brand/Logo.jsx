@@ -4,6 +4,7 @@ import mark48 from '@/assets/brand/logo-mark-48.png';
 import mark96 from '@/assets/brand/logo-mark-96.png';
 import mark144 from '@/assets/brand/logo-mark-144.png';
 import markLight from '@/assets/brand/logo-mark-light.webp';
+import { cn } from '@/utils/cn';
 
 // Intrinsic aspect ratios (width / height) of the artwork, to avoid layout shift.
 const MARK_RATIO = 475 / 447;
@@ -42,7 +43,10 @@ export function Logo({ variant = 'mark', tone = 'color', height = 40, className 
       height={height}
       alt="Vastranchal Studio"
       decoding="async"
-      className={className}
+      // Tailwind's base styles set img { height: auto }, which ignores the
+      // height attribute, so the height is applied through CSS instead.
+      style={{ '--logo-h': `${height}px` }}
+      className={cn('h-(--logo-h) w-auto', className)}
     />
   );
 }
