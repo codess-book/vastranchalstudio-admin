@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDb, updateDb } from '@/demo/db';
-import { actor, ApiError, wait } from '@/demo/http';
+import { actor, ApiError, paginate, wait } from '@/demo/http';
 import { refundFor, RETURN_TABS } from './returnStatus';
 
 /**
@@ -45,7 +45,7 @@ function summary(db, order) {
   };
 }
 
-export async function listReturns({ status = 'requested', q = '' } = {}) {
+export async function listReturns({ status = 'requested', q = '', page = 1 } = {}) {
   await wait();
   const db = getDb();
   const needle = q.trim().toLowerCase();
@@ -64,11 +64,15 @@ export async function listReturns({ status = 'requested', q = '' } = {}) {
     ]),
   );
   const queue = ['requested', 'pickup_scheduled', 'picked_up'].includes(status);
-  const items = base
+  const sorted = base
     .filter((o) => !status || o.returnRequest.status === status)
-    .map((o) => summary(db, o))
-    .sort((a, b) => (queue ? a.createdAt - b.createdAt : b.createdAt - a.createdAt));
-  return { items, counts };
+    .sort((a, b) =>
+      queue
+        ? a.returnRequest.createdAt - b.returnRequest.createdAt
+        : b.returnRequest.createdAt - a.returnRequest.createdAt,
+    );
+  const { items, pagination } = paginate(sorted, page);
+  return { items: items.map((o) => summary(db, o)), counts, pagination };
 }
 
 export async function getReturn(id) {

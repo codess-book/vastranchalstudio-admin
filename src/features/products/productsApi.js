@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { categoryLabel, LOW_STOCK } from '@/config/catalog';
 import { env } from '@/config/env';
 import { getDb, updateDb } from '@/demo/db';
-import { ApiError, wait } from '@/demo/http';
+import { ApiError, paginate, wait } from '@/demo/http';
 
 export { ApiError };
 
@@ -54,7 +54,13 @@ function soldSince(db, productId, since) {
   return units;
 }
 
-export async function listProducts({ q = '', category = '', status = '', stock = '' } = {}) {
+export async function listProducts({
+  q = '',
+  category = '',
+  status = '',
+  stock = '',
+  page = 1,
+} = {}) {
   await wait();
   const db = getDb();
   const monthAgo = Date.now() - 30 * 86_400_000;
@@ -95,9 +101,12 @@ export async function listProducts({ q = '', category = '', status = '', stock =
   };
 
   return {
-    items: base
-      .filter((p) => (!status || p.status === status) && matchesStock(p))
-      .sort((a, b) => b.updatedAt - a.updatedAt),
+    ...paginate(
+      base
+        .filter((p) => (!status || p.status === status) && matchesStock(p))
+        .sort((a, b) => b.updatedAt - a.updatedAt),
+      page,
+    ),
     counts,
     total: db.products.length,
   };

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDb, updateDb } from '@/demo/db';
 import { can, PERMISSIONS as P } from '@/config/permissions';
-import { actor, ApiError, wait } from '@/demo/http';
+import { actor, ApiError, paginate, wait } from '@/demo/http';
 import { sessionStore } from '@/features/auth/session';
 import { summarize } from '@/features/customers/customersApi';
 import { COD_CALL_ABOVE } from '@/features/dashboard/dashboardApi';
@@ -9,7 +9,7 @@ import { canCancel, nextStatus, ORDER_STATUS, ORDER_TABS } from './orderStatus';
 
 /**
  * Orders. Mirrors the backend:
- *   GET   /admin/orders?status=&q=&payment=&days=
+ *   GET   /admin/orders?status=&q=&payment=&days=&page=
  *   GET   /admin/orders/:id
  *   POST  /admin/orders/:id/status     { to, courier?, trackingId? }
  *   POST  /admin/orders/status         { ids, to }      (several at once)
@@ -36,7 +36,13 @@ const matchesSearch = (order, needle) => {
   );
 };
 
-export async function listOrders({ status = 'placed', q = '', payment = '', days = '' } = {}) {
+export async function listOrders({
+  status = 'placed',
+  q = '',
+  payment = '',
+  days = '',
+  page = 1,
+} = {}) {
   await wait();
   const db = getDb();
   const image = imageFor(db);
@@ -60,29 +66,31 @@ export async function listOrders({ status = 'placed', q = '', payment = '', days
   const tab = ORDER_TABS.find((t) => t.id === status) ?? ORDER_TABS.at(-1);
   // Work queues show the oldest first (it has waited longest); the rest, newest first.
   const oldestFirst = ['placed', 'confirmed', 'packed'].includes(tab.id);
-  const items = base
-    .filter((o) => !tab.statuses || tab.statuses.includes(o.status))
-    .sort((a, b) => (oldestFirst ? a.placedAt - b.placedAt : b.placedAt - a.placedAt))
-    .slice(0, 200)
-    .map((o) => ({
-      id: o.id,
-      number: o.number,
-      placedAt: o.placedAt,
-      waitingSince: o.history.at(-1).at,
-      customer: o.customer.name,
-      phone: o.customer.phone,
-      city: o.address.city,
-      items: o.items.map((i) => ({ ...i, image: image(i.productId) })),
-      units: o.items.reduce((sum, i) => sum + i.quantity, 0),
-      total: o.total,
-      paymentMethod: o.paymentMethod,
-      paymentStatus: o.paymentStatus,
-      status: o.status,
-      bigCod: o.paymentMethod === 'cod' && o.total >= COD_CALL_ABOVE,
-      returnStatus: o.returnRequest?.status ?? null,
-    }));
+  const { items: rows, pagination } = paginate(
+    base
+      .filter((o) => !tab.statuses || tab.statuses.includes(o.status))
+      .sort((a, b) => (oldestFirst ? a.placedAt - b.placedAt : b.placedAt - a.placedAt)),
+    page,
+  );
+  const items = rows.map((o) => ({
+    id: o.id,
+    number: o.number,
+    placedAt: o.placedAt,
+    waitingSince: o.history.at(-1).at,
+    customer: o.customer.name,
+    phone: o.customer.phone,
+    city: o.address.city,
+    items: o.items.map((i) => ({ ...i, image: image(i.productId) })),
+    units: o.items.reduce((sum, i) => sum + i.quantity, 0),
+    total: o.total,
+    paymentMethod: o.paymentMethod,
+    paymentStatus: o.paymentStatus,
+    status: o.status,
+    bigCod: o.paymentMethod === 'cod' && o.total >= COD_CALL_ABOVE,
+    returnStatus: o.returnRequest?.status ?? null,
+  }));
 
-  return { items, counts, shown: items.length, now };
+  return { items, counts, pagination, now };
 }
 
 export async function getOrder(id) {

@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { categoryLabel } from '@/config/catalog';
 import { can, PERMISSIONS as P } from '@/config/permissions';
 import { getDb, updateDb } from '@/demo/db';
-import { actor, ApiError, wait } from '@/demo/http';
+import { actor, ApiError, paginate, wait } from '@/demo/http';
 import { sessionStore } from '@/features/auth/session';
 import {
   CUSTOMER_SORTS,
@@ -15,7 +15,7 @@ import {
 
 /**
  * Customers. Mirrors the backend:
- *   GET   /admin/customers?tab=&q=&sort=
+ *   GET   /admin/customers?tab=&q=&sort=&page=
  *   GET   /admin/customers/export?tab=&q=&sort=    (owner only, CSV)
  *   GET   /admin/customers/:id
  *   POST  /admin/customers/:id/notes   { text }
@@ -131,7 +131,7 @@ function rows({ tab = '', q = '', sort = 'recent' } = {}) {
 export async function listCustomers(filters) {
   await wait();
   const result = rows(filters);
-  return { ...result, total: result.items.length, items: result.items.slice(0, 200) };
+  return { ...result, ...paginate(result.items, filters?.page) };
 }
 
 /** The same list as a CSV file. Owner only: it's everyone's phone number in one place. */

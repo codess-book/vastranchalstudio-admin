@@ -8,6 +8,8 @@ import { ShipModal } from '@/components/orders/ShipModal';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePageParam } from '@/lib/usePageParam';
 import { QueueTabs } from '@/components/ui/QueueTabs';
 import { SearchBox } from '@/components/ui/SearchBox';
 import { Select } from '@/components/ui/Select';
@@ -124,11 +126,13 @@ function ListSkeleton() {
 
 export default function OrdersPage() {
   const [params, setParams] = useSearchParams();
+  const [page, setPage] = usePageParam();
   const filters = {
     status: params.has('status') ? params.get('status') : 'placed',
     q: params.get('q') ?? '',
     payment: params.get('payment') ?? '',
     days: params.get('days') ?? '',
+    page,
   };
   const { data, isPending, isFetching, isPlaceholderData } = useOrders(filters);
   const bulk = useAdvanceOrders();
@@ -146,6 +150,7 @@ export default function OrdersPage() {
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
+        next.delete('page');
         if (key === 'status') next.set('status', value);
         else if (value) next.set(key, value);
         else next.delete(key);
@@ -278,7 +283,7 @@ export default function OrdersPage() {
                   <th className="w-12 py-2.5 pl-5">
                     <input
                       type="checkbox"
-                      aria-label="Select all"
+                      aria-label="Select all on this page"
                       checked={allSelected}
                       onChange={() => setSelected(allSelected ? [] : items.map((o) => o.id))}
                       className="size-4 accent-primary"
@@ -406,11 +411,14 @@ export default function OrdersPage() {
               </li>
             ))}
           </ul>
-          {data.shown >= 200 && (
-            <p className="border-t border-line px-5 py-3 text-xs text-muted">
-              Showing the first 200. Search or filter by date to find older orders.
-            </p>
-          )}
+          <Pagination
+            pagination={data.pagination}
+            onPageChange={(p) => {
+              setSelected([]);
+              setPage(p);
+            }}
+            noun={['order', 'orders']}
+          />
         </div>
       )}
 

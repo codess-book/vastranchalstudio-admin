@@ -5,6 +5,8 @@ import { Outcome } from '@/components/returns/Outcome';
 import { ReturnStatusBadge } from '@/components/returns/ReturnStatusBadge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePageParam } from '@/lib/usePageParam';
 import { QueueTabs } from '@/components/ui/QueueTabs';
 import { SearchBox } from '@/components/ui/SearchBox';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -25,12 +27,14 @@ export default function ReturnsPage() {
   const [params, setParams] = useSearchParams();
   const status = params.has('status') ? params.get('status') : 'requested';
   const q = params.get('q') ?? '';
-  const { data, isPending, isFetching, isPlaceholderData } = useReturns({ status, q });
+  const [page, setPage] = usePageParam();
+  const { data, isPending, isFetching, isPlaceholderData } = useReturns({ status, q, page });
 
   const set = (key, value) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
+        next.delete('page');
         if (key === 'status' || value) next.set(key, value);
         else next.delete(key);
         return next;
@@ -76,48 +80,55 @@ export default function ReturnsPage() {
           />
         </div>
       ) : (
-        <ul
+        <div
           className={cn(
-            'divide-y divide-line border border-line bg-white shadow-card transition-opacity',
+            'border border-line bg-white shadow-card transition-opacity',
             isPlaceholderData && isFetching && 'opacity-60',
           )}
         >
-          {data.items.map((r) => (
-            <li key={r.id}>
-              <Link
-                to={`/returns/${r.id}`}
-                className="grid gap-3 px-5 py-4 transition-colors hover:bg-cream/50 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_auto] lg:gap-6"
-              >
-                <span className="flex min-w-0 items-center gap-4">
-                  <StoredImage
-                    src={r.item.image}
-                    loading="lazy"
-                    className="h-16 w-12 shrink-0 object-cover object-top"
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-medium text-ink">
-                      {r.item.name}
-                    </span>
-                    <span className="block text-xs text-muted">
-                      Size {r.item.size} · {r.customer} · #{r.orderNumber}
-                    </span>
-                    <span className="block text-xs text-muted">
-                      {r.id} ·{' '}
-                      {QUEUES.includes(r.status)
-                        ? `waiting ${timeAgo(r.waitingSince).replace(' ago', '')}`
-                        : timeAgo(r.waitingSince)}
+          <ul className="divide-y divide-line">
+            {data.items.map((r) => (
+              <li key={r.id}>
+                <Link
+                  to={`/returns/${r.id}`}
+                  className="grid gap-3 px-5 py-4 transition-colors hover:bg-cream/50 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_auto] lg:gap-6"
+                >
+                  <span className="flex min-w-0 items-center gap-4">
+                    <StoredImage
+                      src={r.item.image}
+                      loading="lazy"
+                      className="h-16 w-12 shrink-0 object-cover object-top"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-ink">
+                        {r.item.name}
+                      </span>
+                      <span className="block text-xs text-muted">
+                        Size {r.item.size} · {r.customer} · #{r.orderNumber}
+                      </span>
+                      <span className="block text-xs text-muted">
+                        {r.id} ·{' '}
+                        {QUEUES.includes(r.status)
+                          ? `waiting ${timeAgo(r.waitingSince).replace(' ago', '')}`
+                          : timeAgo(r.waitingSince)}
+                      </span>
                     </span>
                   </span>
-                </span>
-                <span className="text-sm text-muted lg:block">
-                  “{RETURN_REASONS[r.item.reason]}”
-                </span>
-                <Outcome item={r.item} refundAmount={r.refundAmount} />
-                <ReturnStatusBadge status={r.status} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <span className="text-sm text-muted lg:block">
+                    “{RETURN_REASONS[r.item.reason]}”
+                  </span>
+                  <Outcome item={r.item} refundAmount={r.refundAmount} />
+                  <ReturnStatusBadge status={r.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Pagination
+            pagination={data.pagination}
+            onPageChange={setPage}
+            noun={['request', 'requests']}
+          />
+        </div>
       )}
     </>
   );

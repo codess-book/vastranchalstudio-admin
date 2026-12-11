@@ -5,6 +5,8 @@ import { CustomerTags } from '@/components/customers/CustomerTags';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePageParam } from '@/lib/usePageParam';
 import { QueueTabs } from '@/components/ui/QueueTabs';
 import { SearchBox } from '@/components/ui/SearchBox';
 import { Select } from '@/components/ui/Select';
@@ -51,10 +53,12 @@ export default function CustomersPage() {
   const money = can(user, P.REPORTS);
   const mayExport = can(user, P.CUSTOMERS_EXPORT);
   const [params, setParams] = useSearchParams();
+  const [page, setPage] = usePageParam();
   const filters = {
     tab: params.get('tab') ?? '',
     q: params.get('q') ?? '',
     sort: params.get('sort') ?? 'recent',
+    page,
   };
   const { data, isPending, isFetching, isPlaceholderData } = useCustomers(filters);
   const exporter = useExportCustomers();
@@ -69,6 +73,7 @@ export default function CustomersPage() {
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
+        next.delete('page');
         if (value && !(key === 'sort' && value === 'recent')) next.set(key, value);
         else next.delete(key);
         return next;
@@ -77,13 +82,17 @@ export default function CustomersPage() {
     );
 
   const runExport = () =>
-    exporter.mutate(filters, {
-      onSuccess: (csv) => {
-        download(csv, `vastranchal-customers-${new Date().toISOString().slice(0, 10)}.csv`);
-        toast.success('Customer list downloaded');
+    // The download is the whole filtered list, not just this page.
+    exporter.mutate(
+      { ...filters, page: undefined },
+      {
+        onSuccess: (csv) => {
+          download(csv, `vastranchal-customers-${new Date().toISOString().slice(0, 10)}.csv`);
+          toast.success('Customer list downloaded');
+        },
+        onError: (e) => toast.error(e.message),
       },
-      onError: (e) => toast.error(e.message),
-    });
+    );
 
   return (
     <>
@@ -231,11 +240,11 @@ export default function CustomersPage() {
               </li>
             ))}
           </ul>
-          {data.total > items.length && (
-            <p className="border-t border-line px-5 py-3 text-xs text-muted">
-              Showing {items.length} of {data.total}. Search to find someone specific.
-            </p>
-          )}
+          <Pagination
+            pagination={data.pagination}
+            onPageChange={setPage}
+            noun={['customer', 'customers']}
+          />
         </div>
       )}
     </>

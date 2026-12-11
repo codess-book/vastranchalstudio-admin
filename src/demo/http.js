@@ -19,3 +19,20 @@ export function actor() {
   if (!user) return 'Team';
   return `${user.name.split(' ')[0]} (${ROLES[user.role]?.label ?? 'Team'})`;
 }
+
+/** Rows per page in every list, like the backend's default ?limit=. */
+export const PAGE_SIZE = 25;
+
+/**
+ * One page of a list, the way the backend sends it: the rows plus
+ * { page, pageSize, total, pageCount }. A page past the end shows the last one.
+ */
+export function paginate(list, page = 1, pageSize = PAGE_SIZE) {
+  const total = list.length;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(Math.max(1, Math.floor(Number(page)) || 1), pageCount);
+  return {
+    items: list.slice((current - 1) * pageSize, current * pageSize),
+    pagination: { page: current, pageSize, total, pageCount },
+  };
+}
