@@ -129,6 +129,8 @@ export async function fetchDashboard(range) {
   // Work waiting for the team: not tied to the date range.
   const open = db.orders.filter(counts);
   const lowStock = [];
+  // Shoppers already told the size is back no longer count as waiting.
+  const waitingAlerts = db.stockAlerts.filter((a) => !a.notifiedAt);
   for (const product of db.products) {
     if (product.status !== 'active') continue;
     for (const { size, stock } of product.sizes) {
@@ -167,8 +169,8 @@ export async function fetchDashboard(range) {
       ).length,
       returns: db.orders.filter((o) => o.returnRequest?.status === 'requested').length,
       lowStock: lowStock.length,
-      wanted: db.stockAlerts.reduce((sum, alert) => sum + alert.waiting, 0),
-      wantedSizes: db.stockAlerts.length,
+      wanted: waitingAlerts.reduce((sum, alert) => sum + alert.waiting, 0),
+      wantedSizes: waitingAlerts.length,
     },
     recentOrders: [...db.orders]
       .sort((a, b) => b.placedAt - a.placedAt)

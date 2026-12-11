@@ -14,7 +14,7 @@ const page = (load) => async () => ({ Component: (await load()).default });
 const comingSoon = page(() => import('@/pages/ComingSoonPage'));
 
 /** Sections built in the next steps; each shows what it will be for. */
-const UPCOMING = ['stock-alerts', 'team'];
+const UPCOMING = ['team'];
 
 export const router = createBrowserRouter([
   {
@@ -145,6 +145,11 @@ export const router = createBrowserRouter([
                     lazy: page(() => import('@/pages/lookbook/LookEditorPage')),
                   },
                 ],
+              },
+              {
+                path: 'stock-alerts',
+                handle: { nav: '/stock-alerts' },
+                lazy: page(() => import('@/pages/stock/StockAlertsPage')),
               },
               {
                 path: 'coupons',

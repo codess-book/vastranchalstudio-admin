@@ -120,7 +120,7 @@ export async function getProduct(id) {
   return {
     ...product,
     orderCount: db.orders.filter((o) => o.items.some((i) => i.productId === id)).length,
-    waiting: db.stockAlerts.filter((a) => a.productId === id),
+    waiting: db.stockAlerts.filter((a) => a.productId === id && !a.notifiedAt),
   };
 }
 
@@ -166,7 +166,7 @@ export async function saveProduct(id, input) {
   // Sizes that were sold out and now have stock, with shoppers waiting.
   const restocked = existing
     ? db.stockAlerts.filter((alert) => {
-        if (alert.productId !== saved.id) return false;
+        if (alert.productId !== saved.id || alert.notifiedAt) return false;
         const before = existing.sizes.find((s) => s.size === alert.size)?.stock ?? 0;
         const after = saved.sizes.find((s) => s.size === alert.size)?.stock ?? 0;
         return before === 0 && after > 0;

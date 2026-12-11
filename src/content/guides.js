@@ -109,8 +109,8 @@ export const GUIDE_GROUPS = [
         steps: [
           'Open Products, pick “Some sizes sold out” or “Some sizes running low” to find them, and open the product.',
           'Under Sizes and stock, change the number for that size (or use + and −), then click “Save changes”. At 0 the size shows as sold out on the website.',
-          'Shoppers can ask to be told when it’s back. See them under Stock alerts.',
-          'When you add stock again, click “Notify waiting shoppers” to send them a WhatsApp message.',
+          'Or open Stock alerts: it lists sizes shoppers are waiting for, running low and sold out, and you can type the new stock right there.',
+          'When a size someone is waiting for is back, click “Tell” next to it. Each waiting shopper gets a WhatsApp message with a link.',
         ],
       },
     ],
