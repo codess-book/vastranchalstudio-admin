@@ -32,6 +32,7 @@ const matchesSearch = (order, needle) => {
   return (
     order.number.toLowerCase().includes(needle) ||
     order.customer.name.toLowerCase().includes(needle) ||
+    order.coupon?.toLowerCase() === needle ||
     (digits.length >= 4 && order.customer.phone.includes(digits))
   );
 };

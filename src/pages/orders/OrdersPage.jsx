@@ -204,7 +204,7 @@ export default function OrdersPage() {
         <SearchBox
           value={filters.q}
           onChange={(q) => setFilter('q', q)}
-          placeholder="Order number, name or phone"
+          placeholder="Order number, name, phone or coupon"
           label="Search orders"
         />
         <Select

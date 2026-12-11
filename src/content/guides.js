@@ -158,8 +158,9 @@ export const GUIDE_GROUPS = [
         to: '/coupons',
         steps: [
           'Open Coupons and click “Add coupon”.',
-          'Type the code (like FESTIVE15), pick percent or rupees off and the minimum order.',
-          'Set the start and end dates and, if you like, a usage limit. Click Save.',
+          'Type the code (like FESTIVE15) and pick the kind: percent off, rupees off or free delivery. Add the minimum order.',
+          'Choose who can use it (first order only, once per customer, a total limit) and, for a sale, the From and Until dates.',
+          'Check “What it does” on the right, then click “Create coupon”. Untick “Show it in the bag” for a secret code you share on Instagram.',
         ],
       },
     ],

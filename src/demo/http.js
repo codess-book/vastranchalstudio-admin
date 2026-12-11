@@ -10,6 +10,8 @@ export class ApiError extends Error {
     super(message);
     this.status = status;
     this.field = field;
+    // 4xx: the request itself was wrong, so retrying never helps.
+    this.isClientError = status >= 400 && status < 500;
   }
 }
 
