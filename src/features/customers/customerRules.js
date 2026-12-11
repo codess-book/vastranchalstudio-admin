@@ -5,39 +5,29 @@
 export const NEW_WITHIN_DAYS = 30;
 export const QUIET_AFTER_DAYS = 90;
 
-/** money: only for people who may see sales figures (REPORTS). help may need the settings. */
+/**
+ * The groups on the Customers page. Their names and help live in the wording
+ * files (customers:tabs.<id>). money: only for people who may see sales (REPORTS).
+ */
 export const CUSTOMER_TABS = [
-  { id: '', label: 'All' },
-  { id: 'new', label: 'New', help: `Joined in the last ${NEW_WITHIN_DAYS} days` },
-  { id: 'repeat', label: 'Repeat', help: 'Ordered 2 or more times' },
-  {
-    id: 'top',
-    label: 'Top',
-    // The amount is a store setting (Settings → Customers).
-    help: (s) => `Spent ₹${s.customers.topSpend.toLocaleString('en-IN')} or more`,
-    money: true,
-  },
-  {
-    id: 'quiet',
-    label: 'Gone quiet',
-    help: `Ordered before, but nothing in ${QUIET_AFTER_DAYS} days`,
-  },
+  { id: '' },
+  { id: 'new' },
+  { id: 'repeat' },
+  // The amount is a store setting (Settings → Customers).
+  { id: 'top', money: true },
+  { id: 'quiet' },
 ];
 
+/** Sort orders; names in customers:sorts.<id>. */
 export const CUSTOMER_SORTS = [
-  { id: 'recent', label: 'Latest order first' },
-  { id: 'joined', label: 'Newest customers first' },
-  { id: 'orders', label: 'Most orders' },
-  { id: 'spent', label: 'Most spent', money: true },
+  { id: 'recent' },
+  { id: 'joined' },
+  { id: 'orders' },
+  { id: 'spent', money: true },
 ];
 
-/** Why cash on delivery was turned off for someone. */
-export const COD_OFF_REASONS = [
-  'Refused deliveries',
-  'Gave a wrong address or phone',
-  'Fake or prank orders',
-  'Other',
-];
+/** Why cash on delivery was turned off for someone. Stored as a code; words in customers:codReasons. */
+export const COD_OFF_REASONS = ['refused', 'wrong_details', 'fake', 'other'];
 
 /**
  * Turns a list into a CSV file the person can open in Excel or Google Sheets.

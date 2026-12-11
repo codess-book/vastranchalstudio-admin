@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAdminAuth, useSessionExpiry } from '@/features/auth/session';
 
@@ -11,5 +12,10 @@ export function RequireAdmin() {
     const from = location.pathname + location.search;
     return <Navigate to="/login" replace state={{ from }} />;
   }
-  return <Outlet />;
+  // Pages outside the admin frame (packing slips) load their words here.
+  return (
+    <Suspense fallback={null}>
+      <Outlet />
+    </Suspense>
+  );
 }

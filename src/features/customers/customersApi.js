@@ -6,6 +6,7 @@ import { actor, paginate, wait, fail } from '@/demo/http';
 import { getSettings } from '@/demo/settings';
 import { sessionStore } from '@/features/auth/session';
 import {
+  COD_OFF_REASONS,
   CUSTOMER_SORTS,
   CUSTOMER_TABS,
   NEW_WITHIN_DAYS,
@@ -269,7 +270,8 @@ export async function addCustomerNote(id, text) {
 /** Turn cash on delivery off (with a reason) or back on. Checkout reads this. */
 export async function setCod(id, { allowed, reason }) {
   await wait(250);
-  if (!allowed && !reason) throw fail(422, 'REASON_REQUIRED', { field: 'reason' });
+  if (!allowed && !COD_OFF_REASONS.includes(reason))
+    throw fail(422, 'REASON_REQUIRED', { field: 'reason' });
   updateCustomer(id, () => ({
     codOff: allowed ? null : { reason, by: actor(), at: Date.now() },
   }));

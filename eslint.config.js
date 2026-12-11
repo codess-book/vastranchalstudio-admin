@@ -103,7 +103,7 @@ export default defineConfig([
           },
           words: {
             exclude: [
-              '[0-9!-/:-@[-\\`{-~·•–—×₹%…→←↑↓\\s]+',
+              '[0-9!-/:-@[-\\`{-~·•–—×₹%…→←↑↓−+\\s]+',
               '[A-Z_-]+',
               '[a-z][a-zA-Z0-9_.:/-]*',
               '©?\\s*Vastranchal( Studio)?',

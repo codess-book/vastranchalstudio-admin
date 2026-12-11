@@ -1,5 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { Printer } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { Logo } from '@/components/brand/Logo';
 import { StoredImage } from '@/components/media/StoredImage';
@@ -15,6 +16,11 @@ import { formatPrice } from '@/utils/format';
 const date = (ms) =>
   new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
+/*
+ * The slip goes inside the parcel to the customer, so it is in English like the
+ * website, whatever language the admin is in.
+ */
+/* eslint-disable i18next/no-literal-string */
 /** One A4 page per order: what to pack, where it goes and what to collect. */
 function Slip({ order, settings }) {
   const { store, legal, returns } = settings;
@@ -22,7 +28,10 @@ function Slip({ order, settings }) {
   const cod = order.paymentMethod === 'cod';
   const a = order.address;
   return (
-    <article className="mx-auto flex min-h-[calc(297mm-24mm)] max-w-[186mm] flex-col bg-white p-8 text-ink shadow-card break-after-page print:p-0 print:shadow-none">
+    <article
+      lang="en"
+      className="mx-auto flex min-h-[calc(297mm-24mm)] max-w-[186mm] flex-col bg-white p-8 text-ink shadow-card break-after-page print:p-0 print:shadow-none"
+    >
       <header className="flex items-start justify-between gap-6 border-b-2 border-ink pb-5">
         <div>
           <Logo variant="full" height={46} />
@@ -120,7 +129,10 @@ function Slip({ order, settings }) {
   );
 }
 
+/* eslint-enable i18next/no-literal-string */
+
 export default function PackingSlipsPage() {
+  const { t } = useTranslation('orders');
   const { user } = useAdminAuth();
   const [params] = useSearchParams();
   const ids = (params.get('ids') ?? '').split(',').filter(Boolean).slice(0, 50);
@@ -138,12 +150,10 @@ export default function PackingSlipsPage() {
     <div className="min-h-dvh bg-canvas py-8 print:bg-white print:py-0">
       <div className="mx-auto mb-6 flex max-w-[186mm] items-center justify-between gap-4 px-4 print:hidden">
         <p className="text-sm text-muted">
-          {loading
-            ? 'Getting the orders…'
-            : `${orders.length} packing ${orders.length === 1 ? 'slip' : 'slips'}, one per page. Print on A4.`}
+          {loading ? t('slips.loading') : t('slips.ready', { count: orders.length })}
         </p>
         <Button variant="gold" disabled={loading || !orders.length} onClick={() => window.print()}>
-          <Printer className="size-4" /> Print
+          <Printer className="size-4" /> {t('slips.print')}
         </Button>
       </div>
       {loading ? (

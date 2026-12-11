@@ -222,5 +222,12 @@
     "cod": "कैश ऑन डिलीवरी",
     "upi": "UPI",
     "card": "कार्ड"
+  },
+  "returnStatus": {
+    "requested": "देखना है",
+    "pickup_scheduled": "पिकअप बुक",
+    "picked_up": "चेक करना है",
+    "completed": "पूरा",
+    "rejected": "रिजेक्ट"
   }
 }

@@ -1,8 +1,13 @@
 import { MessageSquareText } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
-/** "Customer gets: …" so the team knows what a button sends out. */
+/**
+ * "Customer gets: …" so the team knows what a button sends out. The message
+ * itself stays in English: it is exactly what the customer receives.
+ */
 export function CustomerMessage({ text, className }) {
+  const { t } = useTranslation('orders');
   if (!text) return null;
   return (
     <p
@@ -13,7 +18,8 @@ export function CustomerMessage({ text, className }) {
     >
       <MessageSquareText className="mt-0.5 size-3.5 shrink-0 text-gold-dark" />
       <span>
-        <span className="font-medium text-ink">Customer gets an SMS and WhatsApp:</span> “{text}”
+        <span className="font-medium text-ink">{t('customerGets')}</span>{' '}
+        <span lang="en">{`“${text}”`}</span>
       </span>
     </p>
   );

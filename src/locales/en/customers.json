@@ -1,0 +1,123 @@
+{
+  "title": "Customers",
+  "description": "Everyone who has an account or has ordered. Open someone to see their orders, sizes and notes.",
+  "download": "Download list",
+  "downloaded": "Customer list downloaded",
+  "tabsLabel": "Customer group",
+  "tabs": {
+    "all": "All",
+    "new": "New",
+    "repeat": "Repeat",
+    "top": "Top",
+    "quiet": "Gone quiet"
+  },
+  "help": {
+    "new": "Joined in the last {{days}} days.",
+    "repeat": "Ordered 2 or more times.",
+    "top": "Spent {{amount}} or more.",
+    "quiet": "Ordered before, but nothing in {{days}} days."
+  },
+  "search": {
+    "placeholder": "Name, phone or email",
+    "label": "Search customers"
+  },
+  "sortLabel": "Sort",
+  "sorts": {
+    "recent": "Latest order first",
+    "joined": "Newest customers first",
+    "orders": "Most orders",
+    "spent": "Most spent"
+  },
+  "empty": {
+    "search": "No one matches that search",
+    "searchHelp": "Check the spelling, or try the last 4 digits of their phone number.",
+    "help": "Customers show up here when they sign up or order on the website.",
+    "all": "No customers yet",
+    "new": "No one new in the last {{days}} days.",
+    "repeat": "No repeat customers yet.",
+    "top": "No top customers yet.",
+    "quiet": "Everyone has ordered recently."
+  },
+  "table": {
+    "customer": "Customer",
+    "phone": "Phone",
+    "city": "City",
+    "orders": "Orders",
+    "spent": "Spent",
+    "lastOrder": "Last order",
+    "joined": "Joined"
+  },
+  "returnsCount_one": "{{count}} return",
+  "returnsCount_other": "{{count}} returns",
+  "ordersCount_one": "{{count}} order",
+  "ordersCount_other": "{{count}} orders",
+  "lastOrder": "last {{when}}",
+  "notYet": "Not yet",
+  "tags": {
+    "isTop": "Top",
+    "isRepeat": "Repeat",
+    "isNew": "New",
+    "codOff": "COD off"
+  },
+  "copied": "{{what}} copied",
+  "copyFailed": "Couldn’t copy. Select the text instead.",
+  "cod": {
+    "title": "Cash on delivery",
+    "off": "Off: they can only pay online.",
+    "why": "Why: {{reason}}",
+    "turnOn": "Turn back on",
+    "onAgain": "Cash on delivery is on again",
+    "turnedOff": "Cash on delivery turned off for them",
+    "allowed": "Allowed. If they keep refusing parcels, turn it off: they can still order and pay online.",
+    "turnOffLink": "Turn off cash on delivery",
+    "modalTitle": "Turn off cash on delivery?",
+    "modalHelp": "{{name}} will only see online payment at checkout. You can turn it back on any time.",
+    "reasonLabel": "Why?",
+    "reasonRequired": "Choose why, so the team knows later.",
+    "choose": "Choose a reason…",
+    "keepOn": "Keep it on",
+    "turnOff": "Turn off"
+  },
+  "codReasons": {
+    "refused": "Refused deliveries",
+    "wrong_details": "Gave a wrong address or phone",
+    "fake": "Fake or prank orders",
+    "other": "Other"
+  },
+  "detail": {
+    "since": "Customer since {{date}}",
+    "call": "Call",
+    "email": "Email",
+    "phone": "Phone number",
+    "copy": "Copy",
+    "orders": "Orders",
+    "cancelled_one": "+ {{count}} cancelled",
+    "cancelled_other": "+ {{count}} cancelled",
+    "spent": "Spent",
+    "afterRefunds": "After refunds",
+    "average": "Avg. order",
+    "returns": "Returns",
+    "returnShare": "{{percent}}% of orders",
+    "lastOrder": "Last order",
+    "notesHelp": "Only your team sees these. E.g. “Prefers a call before delivery” or “Loves pastel kurtas”.",
+    "ordersTitle": "Orders ({{count}})",
+    "noOrders": "No orders yet",
+    "noOrdersHelp": "They have an account but haven’t ordered.",
+    "pieces_one": "{{count}} piece",
+    "pieces_other": "{{count}} pieces",
+    "showAll": "Show all {{count}} orders",
+    "contact": "Contact",
+    "goodToKnow": "Good to know",
+    "goodToKnowHelp": "From what they’ve bought. Handy when suggesting a size or a new piece.",
+    "usualSize": "Usual size",
+    "then": ", then ",
+    "buysMost": "Buys most",
+    "addresses_one": "Address",
+    "addresses_other": "Addresses",
+    "used_one": "Used {{count}} time",
+    "used_other": "Used {{count}} times",
+    "notFound": "Customer not found",
+    "loadFailed": "Couldn’t load this customer",
+    "back": "Back to customers"
+  }
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { RETURN_STATUS } from '@/features/returns/returnStatus';
 import { cn } from '@/utils/cn';
 
@@ -9,6 +10,7 @@ const TONES = {
 };
 
 export function ReturnStatusBadge({ status, className }) {
+  const { t } = useTranslation();
   const meta = RETURN_STATUS[status];
   return (
     <span
@@ -19,7 +21,7 @@ export function ReturnStatusBadge({ status, className }) {
       )}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {meta?.label ?? status}
+      {meta ? t(`returnStatus.${status}`) : status}
     </span>
   );
 }

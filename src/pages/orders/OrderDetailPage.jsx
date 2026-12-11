@@ -11,6 +11,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { StoredImage } from '@/components/media/StoredImage';
@@ -36,15 +37,13 @@ import {
   nextStatus,
   ORDER_FLOW,
   ORDER_STATUS,
-  PAYMENT_METHODS,
   PAYMENT_STATUS,
 } from '@/features/orders/orderStatus';
-import { RETURN_STATUS } from '@/features/returns/returnStatus';
 import { cn } from '@/utils/cn';
-import { formatPrice, timeAgo } from '@/utils/format';
+import { formatDate, formatPrice, timeAgo } from '@/utils/format';
 
 const longDate = (ms) =>
-  new Date(ms).toLocaleString('en-IN', {
+  formatDate(ms, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -52,17 +51,9 @@ const longDate = (ms) =>
     minute: '2-digit',
   });
 
-/** What to do now, in plain words, with the button that does it. */
-const GUIDANCE = {
-  placed: 'Check the items, sizes and address. If anything looks off, call the customer first.',
-  confirmed:
-    'Pick the pieces, check each one, and pack them. Print the packing slip to put inside.',
-  packed: 'When the courier collects the parcel, enter the tracking number here.',
-  shipped: 'With the courier. This usually updates by itself once Shiprocket is connected.',
-  out_for_delivery: 'Arriving today. This usually updates by itself.',
-};
-
+/** What to do now, in plain words (orders:guidance.<status>), with the button that does it. */
 function NextStepPanel({ order, onShip }) {
+  const { t } = useTranslation('orders');
   const advance = useAdvanceOrder();
   const to = nextStatus(order.status);
   if (!to) return null;
@@ -75,7 +66,8 @@ function NextStepPanel({ order, onShip }) {
     advance.mutate(
       { id: order.id, to },
       {
-        onSuccess: () => toast.success(`Order ${ORDER_STATUS[to].label.toLowerCase()}`),
+        onSuccess: () =>
+          toast.success(t('detail.moved', { status: t(`common:orderStatus.${to}`) })),
         onError: (e) => toast.error(e.message),
       },
     );
@@ -87,18 +79,20 @@ function NextStepPanel({ order, onShip }) {
       <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="min-w-0">
           <p className="text-xs font-medium tracking-[0.15em] text-gold-dark uppercase">
-            Next step
+            {t('detail.nextStep')}
           </p>
-          <p className="mt-1 text-lg text-ink">{ORDER_STATUS[to].action}</p>
-          <p className="mt-1 text-sm text-muted">{GUIDANCE[order.status]}</p>
+          <p className="mt-1 text-lg text-ink">{t(`steps.${to}.action`)}</p>
+          <p className="mt-1 text-sm text-muted">{t(`guidance.${order.status}`)}</p>
           {bigCod && order.status === 'placed' && (
             <a
               href={`tel:+91${order.customer.phone}`}
               className="mt-3 inline-flex items-center gap-2 bg-rose/10 px-3 py-2 text-sm text-rose hover:bg-rose/15"
             >
               <PhoneCall className="size-4" />
-              Cash order over {formatPrice(COD_CALL_ABOVE)}: call{' '}
-              {order.customer.name.split(' ')[0]} to confirm before packing
+              {t('detail.callFirst', {
+                amount: formatPrice(COD_CALL_ABOVE),
+                name: order.customer.name.split(' ')[0],
+              })}
             </a>
           )}
         </div>
@@ -110,7 +104,7 @@ function NextStepPanel({ order, onShip }) {
           className="shrink-0"
         >
           {to === 'shipped' && <Truck className="size-4" />}
-          {ORDER_STATUS[to].action}
+          {t(`steps.${to}.action`)}
         </Button>
       </div>
       <CustomerMessage text={ORDER_STATUS[to].customer} className="border-t border-line" />
@@ -119,12 +113,13 @@ function NextStepPanel({ order, onShip }) {
 }
 
 function OrderNotes({ order }) {
+  const { t } = useTranslation('orders');
   const add = useAddOrderNote();
   return (
     <Notes
       notes={order.notes}
       pending={add.isPending}
-      description="Only your team sees these. E.g. “Customer asked for gift wrap”."
+      description={t('detail.notesHint')}
       onAdd={(text, { onSuccess }) =>
         add.mutate(
           { id: order.id, text },
@@ -136,25 +131,27 @@ function OrderNotes({ order }) {
 }
 
 function OrderView({ order }) {
+  // customers: for the reason cash on delivery is off.
+  const { t } = useTranslation(['orders', 'customers']);
   const [shipOpen, setShipOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const ship = useAdvanceOrder();
   const cancel = useCancelOrder();
-  const payment = PAYMENT_STATUS[order.paymentStatus];
+  const paymentTone = PAYMENT_STATUS[order.paymentStatus].tone;
   const cancelled = order.status === 'cancelled';
 
   const reached = new Map(order.history.map((h) => [h.status, h]));
   const steps = cancelled
     ? order.history.map((h) => ({
         key: h.status,
-        label: ORDER_STATUS[h.status].label,
+        label: t(`common:orderStatus.${h.status}`),
         at: h.at,
         by: h.by,
         tone: h.status === 'cancelled' ? 'danger' : undefined,
       }))
     : ORDER_FLOW.map((s) => ({
         key: s,
-        label: s === 'placed' ? 'Order placed' : ORDER_STATUS[s].label,
+        label: s === 'placed' ? t('detail.placedStep') : t(`common:orderStatus.${s}`),
         at: reached.get(s)?.at,
         by: reached.get(s)?.by,
       }));
@@ -164,7 +161,7 @@ function OrderView({ order }) {
     address.name,
     address.line,
     `${address.city}, ${address.state} ${address.pincode}`,
-    `Phone: ${address.phone}`,
+    `${t('detail.phone')}: ${address.phone}`,
   ].join('\n');
 
   return (
@@ -173,17 +170,19 @@ function OrderView({ order }) {
         to="/orders"
         className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Orders
+        <ArrowLeft className="size-4" /> {t('common:nav.items.orders.label')}
       </Link>
       <div className="mt-3 mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-serif text-3xl font-light text-ink sm:text-4xl">
-              Order #{order.number}
+              {t('detail.title', { number: order.number })}
             </h1>
             <OrderStatusBadge status={order.status} />
           </div>
-          <p className="mt-1.5 text-sm text-muted">Placed {longDate(order.placedAt)}</p>
+          <p className="mt-1.5 text-sm text-muted">
+            {t('detail.placed', { when: longDate(order.placedAt) })}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {!cancelled && (
@@ -194,7 +193,7 @@ function OrderView({ order }) {
               variant="outline"
               size="sm"
             >
-              <Printer className="size-4" /> Packing slip
+              <Printer className="size-4" /> {t('detail.packingSlip')}
             </Button>
           )}
           {canCancel(order.status) && (
@@ -204,28 +203,36 @@ function OrderView({ order }) {
               onClick={() => setCancelOpen(true)}
               className="text-danger hover:border-danger"
             >
-              <Ban className="size-4" /> Cancel order
+              <Ban className="size-4" /> {t('cancel.button')}
             </Button>
           )}
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
           {!cancelled && <NextStepPanel order={order} onShip={() => setShipOpen(true)} />}
 
           {cancelled && order.cancel && (
             <section className="border border-danger/30 bg-danger/5 p-5">
               <p className="flex items-center gap-2 font-medium text-danger">
-                <Ban className="size-4" /> Cancelled by{' '}
-                {order.cancel.by === 'customer' ? 'the customer' : 'the store'}
+                <Ban className="size-4" />{' '}
+                {t(
+                  order.cancel.by === 'customer'
+                    ? 'detail.cancelledByCustomer'
+                    : 'detail.cancelledByStore',
+                )}
               </p>
-              <p className="mt-1 text-sm text-ink">Reason: {order.cancel.reason}</p>
+              <p className="mt-1 text-sm text-ink">
+                {t('detail.reason', {
+                  reason: t(`cancelReasons.${order.cancel.reason}`, {
+                    defaultValue: order.cancel.reason,
+                  }),
+                })}
+              </p>
               {order.cancel.note && <p className="mt-1 text-sm text-muted">{order.cancel.note}</p>}
               <p className="mt-1 text-xs text-muted">
-                {order.cancel.restocked
-                  ? 'The pieces were put back in stock.'
-                  : 'Stock was not changed.'}
+                {t(order.cancel.restocked ? 'detail.restocked' : 'detail.notRestocked')}
               </p>
             </section>
           )}
@@ -240,22 +247,28 @@ function OrderView({ order }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-ink">
-                  {order.returnRequest.items[0].action === 'exchange' ? 'Exchange' : 'Return'}{' '}
-                  request {order.returnRequest.id}
+                  {t(
+                    order.returnRequest.items[0].action === 'exchange'
+                      ? 'detail.exchangeRequest'
+                      : 'detail.returnRequest',
+                    { id: order.returnRequest.id },
+                  )}
                 </span>
                 <span className="block text-xs text-muted">
-                  {RETURN_STATUS[order.returnRequest.status].label} · opened{' '}
-                  {timeAgo(order.returnRequest.createdAt)}
+                  {t(`common:returnStatus.${order.returnRequest.status}`)} ·{' '}
+                  {t('detail.opened', { when: timeAgo(order.returnRequest.createdAt) })}
                 </span>
               </span>
               <span className="text-xs font-medium tracking-[0.12em] text-gold-dark uppercase">
-                Open
+                {t('common:actions.open')}
               </span>
             </Link>
           )}
 
           <Card
-            title={`Items (${order.items.reduce((s, i) => s + i.quantity, 0)})`}
+            title={t('detail.itemsTitle', {
+              count: order.items.reduce((s, i) => s + i.quantity, 0),
+            })}
             bodyClassName="p-0"
           >
             <ul className="divide-y divide-line">
@@ -274,10 +287,12 @@ function OrderView({ order }) {
                     </Link>
                     <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted">
                       <span>
-                        Size <span className="font-semibold text-ink">{item.size}</span>
+                        {t('detail.size')}{' '}
+                        <span className="font-semibold text-ink">{item.size}</span>
                       </span>
                       <span>
-                        Qty <span className="font-semibold text-ink">{item.quantity}</span>
+                        {t('detail.qty')}{' '}
+                        <span className="font-semibold text-ink">{item.quantity}</span>
                       </span>
                     </p>
                   </div>
@@ -286,7 +301,9 @@ function OrderView({ order }) {
                       {formatPrice(item.price * item.quantity)}
                     </p>
                     {item.quantity > 1 && (
-                      <p className="text-xs text-muted">{formatPrice(item.price)} each</p>
+                      <p className="text-xs text-muted">
+                        {t('detail.each', { price: formatPrice(item.price) })}
+                      </p>
                     )}
                   </div>
                 </li>
@@ -294,28 +311,28 @@ function OrderView({ order }) {
             </ul>
             <dl className="space-y-2 border-t border-line px-5 py-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted">Items</dt>
+                <dt className="text-muted">{t('detail.items')}</dt>
                 <dd className="tabular-nums">{formatPrice(order.subtotal)}</dd>
               </div>
               {order.discount > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-muted">Coupon {order.coupon}</dt>
+                  <dt className="text-muted">{t('detail.coupon', { code: order.coupon })}</dt>
                   <dd className="text-success tabular-nums">−{formatPrice(order.discount)}</dd>
                 </div>
               )}
               <div className="flex justify-between">
-                <dt className="text-muted">Delivery</dt>
+                <dt className="text-muted">{t('detail.delivery')}</dt>
                 <dd className="tabular-nums">
-                  {order.shipping ? formatPrice(order.shipping) : 'Free'}
+                  {order.shipping ? formatPrice(order.shipping) : t('detail.free')}
                 </dd>
               </div>
               <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
-                <dt>Total</dt>
+                <dt>{t('detail.total')}</dt>
                 <dd className="tabular-nums">{formatPrice(order.total)}</dd>
               </div>
             </dl>
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-cream/50 px-5 py-3 text-sm">
-              <span className="text-ink">{PAYMENT_METHODS[order.paymentMethod]}</span>
+              <span className="text-ink">{t(`common:payment.${order.paymentMethod}`)}</span>
               <span className="flex items-center gap-2">
                 {order.paymentRef && (
                   <span className="font-mono text-xs text-muted">{order.paymentRef}</span>
@@ -323,12 +340,12 @@ function OrderView({ order }) {
                 <span
                   className={cn(
                     'rounded-full px-2.5 py-1 text-xs font-medium',
-                    payment.tone === 'gold' && 'bg-gold-light/70 text-gold-dark',
-                    payment.tone === 'success' && 'bg-success/10 text-success',
-                    payment.tone === 'neutral' && 'bg-cream-dark text-muted',
+                    paymentTone === 'gold' && 'bg-gold-light/70 text-gold-dark',
+                    paymentTone === 'success' && 'bg-success/10 text-success',
+                    paymentTone === 'neutral' && 'bg-cream-dark text-muted',
                   )}
                 >
-                  {payment.label}
+                  {t(`paymentStatus.${order.paymentStatus}`)}
                 </span>
               </span>
             </div>
@@ -338,19 +355,19 @@ function OrderView({ order }) {
         </div>
 
         <aside className="space-y-6">
-          <Card title="Progress">
+          <Card title={t('detail.progress')}>
             <Timeline steps={steps} />
           </Card>
 
           <Card
-            title="Customer"
+            title={t('detail.customer')}
             action={
               order.customerId && (
                 <Link
                   to={`/customers/${order.customerId}`}
                   className="text-xs text-gold-dark hover:underline"
                 >
-                  View profile
+                  {t('detail.viewProfile')}
                 </Link>
               )
             }
@@ -360,7 +377,7 @@ function OrderView({ order }) {
             <p className="mt-1 text-sm text-ink tabular-nums">+91 {order.customer.phone}</p>
             <div className="mt-3 flex gap-2">
               <Button as="a" href={`tel:+91${order.customer.phone}`} variant="outline" size="sm">
-                <Phone className="size-4" /> Call
+                <Phone className="size-4" /> {t('detail.call')}
               </Button>
               <Button
                 as="a"
@@ -374,34 +391,38 @@ function OrderView({ order }) {
               </Button>
             </div>
             <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
-              {order.customerStats.orders} {order.customerStats.orders === 1 ? 'order' : 'orders'}
+              {t('detail.statsOrders', { count: order.customerStats.orders })}
               {order.customerStats.spent !== undefined &&
-                ` · ${formatPrice(order.customerStats.spent)} spent`}
+                ` · ${t('detail.statsSpent', { amount: formatPrice(order.customerStats.spent) })}`}
               {order.customerStats.returns > 0 &&
-                ` · ${order.customerStats.returns} ${order.customerStats.returns === 1 ? 'return' : 'returns'}`}
+                ` · ${t('detail.statsReturns', { count: order.customerStats.returns })}`}
             </p>
             {order.customerStats.codOff && (
               <p className="mt-2 flex gap-1.5 text-xs text-warning">
                 <Ban className="mt-px size-3.5 shrink-0" />
-                Cash on delivery is off for this customer ({order.customerStats.codOff.reason}).
+                {t('detail.codOff', {
+                  reason: t(`customers:codReasons.${order.customerStats.codOff.reason}`, {
+                    defaultValue: order.customerStats.codOff.reason,
+                  }),
+                })}
               </p>
             )}
           </Card>
 
           <Card
-            title="Deliver to"
+            title={t('detail.deliverTo')}
             action={
               <button
                 type="button"
                 onClick={() =>
                   navigator.clipboard
                     ?.writeText(addressText)
-                    .then(() => toast.success('Address copied'))
-                    .catch(() => toast.error('Couldn’t copy. Select the text instead.'))
+                    .then(() => toast.success(t('detail.copied')))
+                    .catch(() => toast.error(t('detail.copyFailed')))
                 }
                 className="inline-flex items-center gap-1.5 text-xs text-gold-dark hover:underline"
               >
-                <Copy className="size-3.5" /> Copy
+                <Copy className="size-3.5" /> {t('detail.copy')}
               </button>
             }
           >
@@ -411,8 +432,10 @@ function OrderView({ order }) {
           </Card>
 
           {order.courier && (
-            <Card title="Shipping">
-              <p className="text-sm text-ink">{order.courier.name}</p>
+            <Card title={t('detail.shipping')}>
+              <p className="text-sm text-ink">
+                {order.courier.name === 'other' ? t('ship.otherCourier') : order.courier.name}
+              </p>
               <p className="mt-0.5 font-mono text-sm text-muted">{order.courier.trackingId}</p>
             </Card>
           )}
@@ -429,7 +452,7 @@ function OrderView({ order }) {
             { id: order.id, to: 'shipped', ...body },
             {
               onSuccess: () => {
-                toast.success('Marked as shipped');
+                toast.success(t('ship.marked'));
                 setShipOpen(false);
               },
               onError: (e) => toast.error(e.message),
@@ -447,7 +470,7 @@ function OrderView({ order }) {
             { id: order.id, ...body },
             {
               onSuccess: () => {
-                toast.success('Order cancelled');
+                toast.success(t('cancel.done'));
                 setCancelOpen(false);
               },
               onError: (e) => toast.error(e.message),
@@ -460,13 +483,14 @@ function OrderView({ order }) {
 }
 
 export default function OrderDetailPage() {
+  const { t } = useTranslation('orders');
   const { id } = useParams();
   const { data, isPending, isError, error } = useOrder(id);
   if (isPending) {
     return (
       <div className="space-y-6" aria-busy="true">
         <Skeleton className="h-10 w-80" />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <Skeleton className="h-96" />
           <Skeleton className="h-96" />
         </div>
@@ -477,11 +501,11 @@ export default function OrderDetailPage() {
     return (
       <EmptyState
         icon={<ReceiptText />}
-        title="Order not found"
-        description={error.status === 404 ? error.message : 'It didn’t load. Please try again.'}
+        title={t('detail.notFound')}
+        description={error.status === 404 ? error.message : t('detail.loadFailed')}
         action={
           <Button as={Link} to="/orders" variant="outline">
-            Back to orders
+            {t('detail.back')}
           </Button>
         }
       />

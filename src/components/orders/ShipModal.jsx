@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CustomerMessage } from '@/components/orders/CustomerMessage';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -13,13 +14,14 @@ import { COURIERS } from '@/features/orders/orderStatus';
 export function ShipModal({
   open,
   onOpenChange,
-  title = 'Hand to courier',
-  description = 'Enter the courier and the tracking number from their receipt or app.',
-  confirmLabel = 'Mark as shipped',
+  title,
+  description,
+  confirmLabel,
   customerText,
   pending,
   onSubmit,
 }) {
+  const { t } = useTranslation('orders');
   const [courier, setCourier] = useState(COURIERS[0]);
   const [trackingId, setTrackingId] = useState('');
   const [error, setError] = useState(null);
@@ -27,7 +29,7 @@ export function ShipModal({
   const submit = (e) => {
     e.preventDefault();
     if (trackingId.trim().length < 6) {
-      setError('Enter the tracking number (at least 6 characters).');
+      setError(t('ship.trackingError'));
       return;
     }
     setError(null);
@@ -35,20 +37,29 @@ export function ShipModal({
   };
 
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title={title} description={description}>
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={title ?? t('ship.title')}
+      description={description ?? t('ship.description')}
+    >
       <form onSubmit={submit} noValidate className="space-y-5">
-        <Select label="Courier" value={courier} onChange={(e) => setCourier(e.target.value)}>
+        <Select
+          label={t('ship.courier')}
+          value={courier}
+          onChange={(e) => setCourier(e.target.value)}
+        >
           {COURIERS.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {c === 'other' ? t('ship.otherCourier') : c}
             </option>
           ))}
         </Select>
         <Input
-          label="Tracking number (AWB)"
+          label={t('ship.tracking')}
           value={trackingId}
           onChange={(e) => setTrackingId(e.target.value)}
-          placeholder="e.g. 1234 5678 9012"
+          placeholder={t('ship.trackingPlaceholder')}
           autoComplete="off"
           error={error}
           autoFocus
@@ -56,10 +67,10 @@ export function ShipModal({
         <CustomerMessage text={customerText} />
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Not yet
+            {t('ship.notYet')}
           </Button>
           <Button type="submit" variant="gold" loading={pending}>
-            {confirmLabel}
+            {confirmLabel ?? t('ship.confirm')}
           </Button>
         </div>
       </form>

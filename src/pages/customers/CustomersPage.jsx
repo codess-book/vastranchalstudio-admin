@@ -1,4 +1,5 @@
 import { Download, Users } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { CustomerTags } from '@/components/customers/CustomerTags';
@@ -13,21 +14,16 @@ import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { can, PERMISSIONS as P } from '@/config/permissions';
 import { useAdminAuth } from '@/features/auth/session';
-import { CUSTOMER_SORTS, CUSTOMER_TABS } from '@/features/customers/customerRules';
+import {
+  CUSTOMER_SORTS,
+  CUSTOMER_TABS,
+  NEW_WITHIN_DAYS,
+  QUIET_AFTER_DAYS,
+} from '@/features/customers/customerRules';
 import { useCustomers, useExportCustomers } from '@/features/customers/customersApi';
 import { useSettings } from '@/features/settings/settingsApi';
 import { cn } from '@/utils/cn';
-import { formatPrice, timeAgo } from '@/utils/format';
-
-const shortDate = (ms) =>
-  new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-
-const EMPTY = {
-  new: 'No one new in the last 30 days.',
-  repeat: 'No repeat customers yet.',
-  top: 'No top customers yet.',
-  quiet: 'Everyone has ordered recently.',
-};
+import { formatDate, formatPrice, timeAgo } from '@/utils/format';
 
 function download(text, filename) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
@@ -50,6 +46,7 @@ function ListSkeleton() {
 }
 
 export default function CustomersPage() {
+  const { t } = useTranslation('customers');
   const { user } = useAdminAuth();
   const money = can(user, P.REPORTS);
   const mayExport = can(user, P.CUSTOMERS_EXPORT);
@@ -65,10 +62,17 @@ export default function CustomersPage() {
   const settings = useSettings().data;
   const exporter = useExportCustomers();
 
-  const tabs = CUSTOMER_TABS.filter((t) => money || !t.money);
+  const tabs = CUSTOMER_TABS.filter((x) => money || !x.money).map((x) => ({
+    id: x.id,
+    label: t(`tabs.${x.id || 'all'}`),
+  }));
   const sorts = CUSTOMER_SORTS.filter((s) => money || !s.money);
   const tab = data?.tab ?? filters.tab;
-  const activeTab = tabs.find((t) => t.id === tab);
+  // The top-spend amount is a store setting (Settings → Customers).
+  const help =
+    tab === 'top'
+      ? settings && t('help.top', { amount: formatPrice(settings.customers.topSpend) })
+      : tab && t(`help.${tab}`, { days: tab === 'new' ? NEW_WITHIN_DAYS : QUIET_AFTER_DAYS });
   const items = data?.items ?? [];
 
   const setFilter = (key, value) =>
@@ -90,7 +94,7 @@ export default function CustomersPage() {
       {
         onSuccess: (csv) => {
           download(csv, `vastranchal-customers-${new Date().toISOString().slice(0, 10)}.csv`);
-          toast.success('Customer list downloaded');
+          toast.success(t('downloaded'));
         },
         onError: (e) => toast.error(e.message),
       },
@@ -99,46 +103,42 @@ export default function CustomersPage() {
   return (
     <>
       <PageHeader
-        title="Customers"
-        description="Everyone who has an account or has ordered. Open someone to see their orders, sizes and notes."
+        title={t('title')}
+        description={t('description')}
         actions={
           mayExport && (
             <Button variant="outline" onClick={runExport} loading={exporter.isPending}>
-              <Download className="size-4" /> Download list
+              <Download className="size-4" /> {t('download')}
             </Button>
           )
         }
       />
 
       <QueueTabs
-        label="Customer group"
+        label={t('tabsLabel')}
         tabs={tabs}
         value={tab}
         onChange={(id) => setFilter('tab', id)}
         counts={data?.counts}
       />
-      {activeTab?.help && (typeof activeTab.help === 'string' || settings) && (
-        <p className="-mt-1 mb-4 text-xs text-muted">
-          {typeof activeTab.help === 'function' ? activeTab.help(settings) : activeTab.help}.
-        </p>
-      )}
+      {help && <p className="-mt-1 mb-4 text-xs text-muted">{help}</p>}
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchBox
           value={filters.q}
           onChange={(q) => setFilter('q', q)}
-          placeholder="Name, phone or email"
-          label="Search customers"
+          placeholder={t('search.placeholder')}
+          label={t('search.label')}
         />
         <Select
-          aria-label="Sort"
+          aria-label={t('sortLabel')}
           value={data?.sort ?? filters.sort}
           onChange={(e) => setFilter('sort', e.target.value)}
           className="sm:w-60"
         >
           {sorts.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.label}
+              {t(`sorts.${s.id}`)}
             </option>
           ))}
         </Select>
@@ -150,12 +150,10 @@ export default function CustomersPage() {
         <div className="border border-line bg-white">
           <EmptyState
             icon={<Users />}
-            title={filters.q ? 'No one matches that search' : (EMPTY[tab] ?? 'No customers yet')}
-            description={
-              filters.q
-                ? 'Check the spelling, or try the last 4 digits of their phone number.'
-                : 'Customers show up here when they sign up or order on the website.'
+            title={
+              filters.q ? t('empty.search') : t(`empty.${tab || 'all'}`, { days: NEW_WITHIN_DAYS })
             }
+            description={filters.q ? t('empty.searchHelp') : t('empty.help')}
           />
         </div>
       ) : (
@@ -169,13 +167,15 @@ export default function CustomersPage() {
           <table className="hidden w-full text-sm lg:table">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
-                <th className="px-5 py-2.5 font-medium">Customer</th>
-                <th className="px-3 py-2.5 font-medium">Phone</th>
-                <th className="px-3 py-2.5 font-medium">City</th>
-                <th className="px-3 py-2.5 text-right font-medium">Orders</th>
-                {money && <th className="px-3 py-2.5 text-right font-medium">Spent</th>}
-                <th className="px-3 py-2.5 font-medium">Last order</th>
-                <th className="px-5 py-2.5 font-medium">Joined</th>
+                <th className="px-5 py-2.5 font-medium">{t('table.customer')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('table.phone')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('table.city')}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{t('table.orders')}</th>
+                {money && (
+                  <th className="px-3 py-2.5 text-right font-medium">{t('table.spent')}</th>
+                )}
+                <th className="px-3 py-2.5 font-medium">{t('table.lastOrder')}</th>
+                <th className="px-5 py-2.5 font-medium">{t('table.joined')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -193,13 +193,13 @@ export default function CustomersPage() {
                       <CustomerTags customer={c} showMoney={money} />
                     </span>
                   </td>
-                  <td className="px-3 py-3 text-ink tabular-nums">+91 {c.phone}</td>
+                  <td className="px-3 py-3 text-ink tabular-nums">{`+91 ${c.phone}`}</td>
                   <td className="px-3 py-3 text-muted">{c.city}</td>
                   <td className="px-3 py-3 text-right text-ink tabular-nums">
                     {c.orders}
                     {c.returns > 0 && (
                       <span className="block text-xs text-muted">
-                        {c.returns} {c.returns === 1 ? 'return' : 'returns'}
+                        {t('returnsCount', { count: c.returns })}
                       </span>
                     )}
                   </td>
@@ -209,9 +209,9 @@ export default function CustomersPage() {
                     </td>
                   )}
                   <td className="px-3 py-3 text-muted">
-                    {c.lastOrderAt ? timeAgo(c.lastOrderAt, data.now) : 'Not yet'}
+                    {c.lastOrderAt ? timeAgo(c.lastOrderAt, data.now) : t('notYet')}
                   </td>
-                  <td className="px-5 py-3 text-muted">{shortDate(c.joinedAt)}</td>
+                  <td className="px-5 py-3 text-muted">{formatDate(c.joinedAt)}</td>
                 </tr>
               ))}
             </tbody>
@@ -226,7 +226,7 @@ export default function CustomersPage() {
                     <span className="min-w-0">
                       <span className="block font-medium text-ink">{c.name}</span>
                       <span className="block text-xs text-muted">
-                        +91 {c.phone} · {c.city}
+                        {`+91 ${c.phone} · ${c.city}`}
                       </span>
                     </span>
                     {money && (
@@ -237,8 +237,9 @@ export default function CustomersPage() {
                   </span>
                   <span className="mt-2 flex items-center justify-between gap-3 text-xs text-muted">
                     <span>
-                      {c.orders} {c.orders === 1 ? 'order' : 'orders'}
-                      {c.lastOrderAt && ` · last ${timeAgo(c.lastOrderAt, data.now)}`}
+                      {t('ordersCount', { count: c.orders })}
+                      {c.lastOrderAt &&
+                        ` · ${t('lastOrder', { when: timeAgo(c.lastOrderAt, data.now) })}`}
                     </span>
                     <CustomerTags customer={c} showMoney={money} />
                   </span>

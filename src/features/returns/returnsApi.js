@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { getDb, updateDb } from '@/demo/db';
 import { getSettings } from '@/demo/settings';
 import { actor, paginate, wait, fail } from '@/demo/http';
-import { refundFor, RETURN_TABS } from './returnStatus';
+import { refundFor, REJECT_REASONS, RETURN_TABS } from './returnStatus';
 
 /**
  * Returns and exchanges. Mirrors the backend:
@@ -225,6 +225,8 @@ export async function rejectReturn(id, { reason, message = '' }) {
   if (!['requested', 'picked_up'].includes(from)) {
     throw fail(409, 'RETURN_CANT_REJECT');
   }
+  if (!Object.hasOwn(REJECT_REASONS, reason))
+    throw fail(422, 'REASON_REQUIRED', { field: 'reason' });
   return change(id, from, (r) =>
     step(r, 'rejected', { rejectReason: reason, rejectMessage: message.trim() }),
   );

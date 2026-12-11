@@ -1,0 +1,186 @@
+{
+  "intro": "Work through the tabs left to right: confirm, pack, then hand to the courier. The oldest waits at the top.",
+  "tabsLabel": "Order stage",
+  "tabs": {
+    "placed": "To confirm",
+    "confirmed": "To pack",
+    "packed": "To ship",
+    "transit": "On the way",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled",
+    "all": "All"
+  },
+  "steps": {
+    "confirmed": { "action": "Confirm order" },
+    "packed": { "action": "Mark as packed" },
+    "shipped": { "action": "Hand to courier" },
+    "out_for_delivery": { "action": "Mark out for delivery" },
+    "delivered": { "action": "Mark as delivered" }
+  },
+  "guidance": {
+    "placed": "Check the items, sizes and address. If anything looks off, call the customer first.",
+    "confirmed": "Pick the pieces, check each one, and pack them. Print the packing slip to put inside.",
+    "packed": "When the courier collects the parcel, enter the tracking number here.",
+    "shipped": "With the courier. This usually updates by itself once Shiprocket is connected.",
+    "out_for_delivery": "Arriving today. This usually updates by itself."
+  },
+  "paymentStatus": {
+    "pending": "To collect on delivery",
+    "paid": "Paid",
+    "refunded": "Refunded",
+    "not_charged": "Not charged"
+  },
+  "cancelReasons": {
+    "out_of_stock": "Out of stock",
+    "customer_asked": "Customer asked to cancel",
+    "unreachable": "Couldn’t reach the customer (COD)",
+    "not_serviceable": "Address is not serviceable",
+    "suspected_fake": "Suspected fake order",
+    "other": "Other",
+    "ordered_by_mistake": "Ordered by mistake",
+    "better_price": "Found a better price",
+    "too_slow": "Delivery is too slow",
+    "changed_mind": "Changed my mind"
+  },
+  "search": { "label": "Search orders", "placeholder": "Order number, name, phone or coupon" },
+  "filters": {
+    "payment": "Payment",
+    "allPayments": "All payments",
+    "paidOnline": "Paid online",
+    "date": "Date",
+    "anyDate": "Any date",
+    "last24h": "Last 24 hours",
+    "lastDays_one": "Last {{count}} day",
+    "lastDays_other": "Last {{count}} days",
+    "clear": "Clear filters"
+  },
+  "bulk": {
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "printSlips": "Print packing slips",
+    "clear": "Clear"
+  },
+  "empty": {
+    "placed": {
+      "title": "No new orders to confirm",
+      "text": "New orders show up here as soon as they’re placed."
+    },
+    "confirmed": {
+      "title": "Nothing to pack",
+      "text": "Confirmed orders wait here until they’re packed."
+    },
+    "packed": {
+      "title": "Nothing waiting for the courier",
+      "text": "Packed parcels wait here until they’re picked up."
+    },
+    "transit": {
+      "title": "Nothing on the way",
+      "text": "Parcels with the courier show here until delivered."
+    },
+    "other": { "title": "No orders here", "text": "Try another tab, or clear the search." }
+  },
+  "table": {
+    "selectAll": "Select all on this page",
+    "select": "Select order {{number}}",
+    "order": "Order",
+    "customer": "Customer",
+    "items": "Items",
+    "amount": "Amount",
+    "status": "Status",
+    "nextStep": "Next step"
+  },
+  "waitingSince": "waiting since {{when}}",
+  "pieces_one": "{{count}} piece",
+  "pieces_other": "{{count}} pieces",
+  "callFirst": "Call first",
+  "returnState": "Return: {{status}}",
+  "paidShort": "Paid",
+  "movedOne": "#{{number}}: {{status}}",
+  "movedMany_one": "{{count}} order: {{status}}",
+  "movedMany_other": "{{count}} orders: {{status}}",
+  "skipped_one": "({{count}} had already moved)",
+  "skipped_other": "({{count}} had already moved)",
+  "customerGets": "Customer gets an SMS and WhatsApp:",
+  "ship": {
+    "title": "Hand to courier",
+    "titleFor": "Ship #{{number}}",
+    "description": "Enter the courier and the tracking number from their receipt or app.",
+    "courier": "Courier",
+    "otherCourier": "Other",
+    "tracking": "Tracking number (AWB)",
+    "trackingPlaceholder": "e.g. 1234 5678 9012",
+    "trackingError": "Enter the tracking number (at least 6 characters).",
+    "notYet": "Not yet",
+    "confirm": "Mark as shipped",
+    "done": "#{{number}} is on its way",
+    "marked": "Marked as shipped"
+  },
+  "cancel": {
+    "button": "Cancel order",
+    "title": "Cancel order #{{number}}?",
+    "description": "This can’t be undone. The customer will be told straight away.",
+    "why": "Why?",
+    "choose": "Choose a reason…",
+    "note": "Note (only your team sees it)",
+    "restock": "Put the pieces back in stock",
+    "restockHint": "Untick if the pieces are damaged or already gone.",
+    "refundUpi": "{{amount}} goes back to the customer’s UPI account automatically, usually in 5–7 working days.",
+    "refundCard": "{{amount}} goes back to the customer’s card automatically, usually in 5–7 working days.",
+    "keep": "Keep the order",
+    "reasonError": "Choose why it’s being cancelled.",
+    "noteError": "Write a short reason.",
+    "done": "Order cancelled"
+  },
+  "slips": {
+    "loading": "Getting the orders…",
+    "ready_one": "{{count}} packing slip, one per page. Print on A4.",
+    "ready_other": "{{count}} packing slips, one per page. Print on A4.",
+    "print": "Print"
+  },
+  "detail": {
+    "title": "Order #{{number}}",
+    "placed": "Placed {{when}}",
+    "placedStep": "Order placed",
+    "packingSlip": "Packing slip",
+    "nextStep": "Next step",
+    "moved": "Order: {{status}}",
+    "callFirst": "Cash order over {{amount}}: call {{name}} to confirm before packing",
+    "notesHint": "Only your team sees these. E.g. “Customer asked for gift wrap”.",
+    "cancelledByCustomer": "Cancelled by the customer",
+    "cancelledByStore": "Cancelled by the store",
+    "reason": "Reason: {{reason}}",
+    "restocked": "The pieces were put back in stock.",
+    "notRestocked": "Stock was not changed.",
+    "returnRequest": "Return request {{id}}",
+    "exchangeRequest": "Exchange request {{id}}",
+    "opened": "opened {{when}}",
+    "itemsTitle": "Items ({{count}})",
+    "size": "Size",
+    "qty": "Qty",
+    "each": "{{price}} each",
+    "items": "Items",
+    "coupon": "Coupon {{code}}",
+    "delivery": "Delivery",
+    "free": "Free",
+    "total": "Total",
+    "progress": "Progress",
+    "customer": "Customer",
+    "viewProfile": "View profile",
+    "call": "Call",
+    "phone": "Phone",
+    "statsOrders_one": "{{count}} order",
+    "statsOrders_other": "{{count}} orders",
+    "statsSpent": "{{amount}} spent",
+    "statsReturns_one": "{{count}} return",
+    "statsReturns_other": "{{count}} returns",
+    "codOff": "Cash on delivery is off for this customer ({{reason}}).",
+    "deliverTo": "Deliver to",
+    "copy": "Copy",
+    "copied": "Address copied",
+    "copyFailed": "Couldn’t copy. Select the text instead.",
+    "shipping": "Shipping",
+    "notFound": "Order not found",
+    "loadFailed": "It didn’t load. Please try again.",
+    "back": "Back to orders"
+  }
+}

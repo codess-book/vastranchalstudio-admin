@@ -1,0 +1,143 @@
+{
+  "title": "Returns & exchanges",
+  "description": "Review each request, book the pickup, check the piece when it comes back, then refund or send the new size.",
+  "tabsLabel": "Return stage",
+  "tabs": {
+    "requested": "To review",
+    "pickup_scheduled": "Pickup booked",
+    "picked_up": "To check",
+    "completed": "Done",
+    "rejected": "Rejected",
+    "all": "All"
+  },
+  "search": {
+    "placeholder": "Return or order number, or name",
+    "label": "Search returns"
+  },
+  "empty": {
+    "title": "Nothing here",
+    "requested": "No new requests. Customers can ask for a return or exchange within 7 days of delivery.",
+    "pickup_scheduled": "No pickups waiting.",
+    "picked_up": "Nothing to check. Returned pieces show here once the courier brings them back.",
+    "other": "Try another tab, or clear the search."
+  },
+  "size": "Size {{size}}",
+  "waiting": "waiting · {{time}}",
+  "quoted": "“{{text}}”",
+  "reasons": {
+    "size-small": "Too small",
+    "size-large": "Too large",
+    "colour": "Colour not as expected",
+    "damaged": "Damaged or faulty",
+    "not-as-shown": "Looks different from the photos"
+  },
+  "rejectReasons": {
+    "worn": "Tags removed or piece has been worn",
+    "late": "Returned after the return window",
+    "wrong_item": "Different item sent back",
+    "damaged_after": "Item damaged after delivery",
+    "other": "Other"
+  },
+  "outcome": {
+    "exchange": "Exchange for <b>{{size}}</b>",
+    "refund": "Refund <b>{{amount}}</b>"
+  },
+  "nextStep": "Next step",
+  "back": "Returns",
+  "exchangeSent": "Exchange sent",
+  "steps": {
+    "requested": "Requested",
+    "pickup_scheduled": "Pickup booked",
+    "picked_up": "Picked up",
+    "rejected": "Rejected",
+    "refunded": "Refunded",
+    "exchanged": "New size sent"
+  },
+  "reject": {
+    "title": "Reject this request?",
+    "description": "Tell the customer why. Be kind; they may shop again.",
+    "reason": "Reason",
+    "choose": "Choose…",
+    "reasonRequired": "Choose a reason.",
+    "message": "Message to the customer (optional)",
+    "messageHint": "Leave empty to send the standard message below. Write it in English, like everything the customer sees.",
+    "confirm": "Reject request",
+    "done": "Request rejected. The customer has been told."
+  },
+  "check": {
+    "same": "Same piece and size as the order",
+    "tags": "Tags still on, not worn or washed",
+    "stains": "No new stains, tears or smells",
+    "restock": "Put the returned piece back in stock",
+    "rejectLink": "Something’s wrong with it: reject",
+    "exchangeTitle": "Check the piece, then send size {{size}}",
+    "inStock_one": "Size {{size}}: <b>{{count}} in stock</b>",
+    "inStock_other": "Size {{size}}: <b>{{count}} in stock</b>",
+    "send": "Send size {{size}}",
+    "soldOut": "Size {{size}} is sold out. Give a refund instead, or add stock to the product first.",
+    "switched": "Changed to a refund",
+    "refundInstead": "Refund instead",
+    "addStock": "Add stock",
+    "shipHelp": "Pack the new size and enter the courier and tracking number.",
+    "shipConfirm": "Mark exchange as sent",
+    "refundTitle": "Check the piece, then refund {{amount}}",
+    "paidOnline": "They paid by {{method}}, so the money goes back the same way through Razorpay, automatically.",
+    "paidCod": "This was cash on delivery, so send the money yourself by UPI and note the reference (UTR) here.",
+    "upiId": "Customer’s UPI ID:",
+    "askUpi": "Ask {{name}} for their UPI ID on WhatsApp",
+    "utr": "UPI reference (UTR)",
+    "utrPlaceholder": "12-digit number from your UPI app",
+    "refund": "Refund {{amount}}",
+    "markRefunded": "Mark as refunded",
+    "refunded": "Refund recorded. Return closed."
+  },
+  "detail": {
+    "exchange": "Exchange {{id}}",
+    "return": "Return {{id}}",
+    "asked": "Asked {{date}} · order <order>#{{number}}</order>",
+    "notFound": "Return not found",
+    "loadFailed": "It didn’t load. Please try again.",
+    "backToList": "Back to returns"
+  },
+  "review": {
+    "title": "Review the request",
+    "sameDay": "on the day it was delivered",
+    "daysAfter_one": "{{count}} day after delivery",
+    "daysAfter_other": "{{count}} days after delivery",
+    "inTime": "Asked {{when}} (within the {{days}}-day window)",
+    "late": "Asked {{when}} (outside the {{days}}-day window)",
+    "help": "Approving books a courier pickup from the customer’s address.",
+    "approve": "Approve and book pickup",
+    "approved": "Approved. Pickup booked.",
+    "reject": "Reject"
+  },
+  "pickup": {
+    "title": "Wait for the courier to collect it",
+    "help": "Once Shiprocket is connected this updates by itself. Until then, mark it when the courier confirms the pickup.",
+    "mark": "Mark as picked up",
+    "done": "Marked as picked up"
+  },
+  "done": {
+    "reference": "reference",
+    "sentBy": "Size {{size}} sent by {{courier}}",
+    "reason": "Reason: {{reason}}",
+    "told": "Told the customer: “{{text}}”"
+  },
+  "item": {
+    "title": "What’s coming back",
+    "sizeQty": "Size <b>{{size}}</b> · Qty <b>{{quantity}}</b>",
+    "reason": "Reason: “{{reason}}”",
+    "note": "Customer wrote: “{{text}}”",
+    "discount": "Price {{price}}, less {{less}} of the {{coupon}} discount on this piece.",
+    "coupon": "coupon"
+  },
+  "side": {
+    "progress": "Progress",
+    "customer": "Customer",
+    "profile": "View profile",
+    "call": "Call",
+    "pickupFrom": "Pickup from",
+    "order": "Original order",
+    "delivered": "Delivered {{date}}"
+  }
+}

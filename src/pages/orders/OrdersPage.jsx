@@ -1,5 +1,6 @@
 import { PhoneCall, Printer, ReceiptText, RotateCcw, X } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { StoredImage } from '@/components/media/StoredImage';
@@ -15,25 +16,15 @@ import { SearchBox } from '@/components/ui/SearchBox';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAdvanceOrder, useAdvanceOrders, useOrders } from '@/features/orders/ordersApi';
-import {
-  nextStatus,
-  ORDER_STATUS,
-  ORDER_TABS,
-  PAYMENT_METHODS,
-} from '@/features/orders/orderStatus';
-import { RETURN_STATUS } from '@/features/returns/returnStatus';
+import { nextStatus, ORDER_STATUS, ORDER_TABS } from '@/features/orders/orderStatus';
 import { cn } from '@/utils/cn';
 import { formatPrice, timeAgo } from '@/utils/format';
 
 const QUEUES = ['placed', 'confirmed', 'packed'];
 /** Steps that can be done for several orders at once (shipping needs a tracking number each). */
 const BULK = ['placed', 'confirmed'];
-const EMPTY = {
-  placed: ['No new orders to confirm', 'New orders show up here as soon as they’re placed.'],
-  confirmed: ['Nothing to pack', 'Confirmed orders wait here until they’re packed.'],
-  packed: ['Nothing waiting for the courier', 'Packed parcels wait here until they’re picked up.'],
-  transit: ['Nothing on the way', 'Parcels with the courier show here until delivered.'],
-};
+/** Tabs with their own empty message (orders:empty.<id>); the rest use orders:empty.other. */
+const EMPTY = ['placed', 'confirmed', 'packed', 'transit'];
 
 /** Up to three item photos, overlapping, plus "+2". */
 function ItemThumbs({ items }) {
@@ -56,12 +47,13 @@ function ItemThumbs({ items }) {
 }
 
 function Waiting({ since, status, now }) {
+  const { t } = useTranslation('orders');
   const hours = (now - since) / 3_600_000;
   const late = QUEUES.includes(status) && hours > 24;
   return (
     <span className={cn('text-xs', late ? 'font-medium text-rose' : 'text-muted')}>
       {QUEUES.includes(status)
-        ? `waiting ${timeAgo(since, now).replace(' ago', '')}`
+        ? t('waitingSince', { when: timeAgo(since, now) })
         : timeAgo(since, now)}
     </span>
   );
@@ -69,6 +61,7 @@ function Waiting({ since, status, now }) {
 
 /** The one button that moves this order on. */
 function NextStep({ order, onShip, className }) {
+  const { t } = useTranslation('orders');
   const advance = useAdvanceOrder();
   const to = nextStatus(order.status);
   if (!to || !QUEUES.includes(order.status)) {
@@ -80,7 +73,7 @@ function NextStep({ order, onShip, className }) {
           className,
         )}
       >
-        View
+        {t('common:actions.view')}
       </Link>
     );
   }
@@ -92,7 +85,10 @@ function NextStep({ order, onShip, className }) {
     advance.mutate(
       { id: order.id, to },
       {
-        onSuccess: () => toast.success(`#${order.number}: ${ORDER_STATUS[to].label.toLowerCase()}`),
+        onSuccess: () =>
+          toast.success(
+            t('movedOne', { number: order.number, status: t(`common:orderStatus.${to}`) }),
+          ),
         onError: (e) => toast.error(e.message),
       },
     );
@@ -105,7 +101,7 @@ function NextStep({ order, onShip, className }) {
       onClick={run}
       className={cn('whitespace-nowrap', className)}
     >
-      {ORDER_STATUS[to].action}
+      {t(`steps.${to}.action`)}
     </Button>
   );
 }
@@ -125,6 +121,7 @@ function ListSkeleton() {
 }
 
 export default function OrdersPage() {
+  const { t } = useTranslation('orders');
   const [params, setParams] = useSearchParams();
   const [page, setPage] = usePageParam();
   const filters = {
@@ -170,7 +167,8 @@ export default function OrdersPage() {
       {
         onSuccess: ({ done, skipped }) => {
           toast.success(
-            `${done} ${done === 1 ? 'order' : 'orders'} ${ORDER_STATUS[to].label.toLowerCase()}${skipped ? ` (${skipped} had already moved)` : ''}`,
+            t('movedMany', { count: done, status: t(`common:orderStatus.${to}`) }) +
+              (skipped ? ` ${t('skipped', { count: skipped })}` : ''),
           );
           setSelected([]);
         },
@@ -179,21 +177,15 @@ export default function OrdersPage() {
   };
 
   const slipsHref = `/orders/packing-slips?ids=${visibleSelected.join(',')}`;
-  const [emptyTitle, emptyText] = EMPTY[filters.status] ?? [
-    'No orders here',
-    'Try another tab, or clear the search.',
-  ];
+  const emptyKey = EMPTY.includes(filters.status) ? filters.status : 'other';
 
   return (
     <>
-      <PageHeader
-        title="Orders"
-        description="Work through the tabs left to right: confirm, pack, then hand to the courier. The oldest waits at the top."
-      />
+      <PageHeader title={t('common:nav.items.orders.label')} description={t('intro')} />
 
       <QueueTabs
-        label="Order stage"
-        tabs={ORDER_TABS}
+        label={t('tabsLabel')}
+        tabs={ORDER_TABS.map((tab) => ({ id: tab.id, label: t(`tabs.${tab.id || 'all'}`) }))}
         value={filters.status}
         onChange={(id) => setFilter('status', id)}
         counts={data?.counts}
@@ -204,29 +196,29 @@ export default function OrdersPage() {
         <SearchBox
           value={filters.q}
           onChange={(q) => setFilter('q', q)}
-          placeholder="Order number, name, phone or coupon"
-          label="Search orders"
+          placeholder={t('search.placeholder')}
+          label={t('search.label')}
         />
         <Select
-          aria-label="Payment"
+          aria-label={t('filters.payment')}
           value={filters.payment}
           onChange={(e) => setFilter('payment', e.target.value)}
           className="sm:w-52"
         >
-          <option value="">All payments</option>
-          <option value="cod">Cash on delivery</option>
-          <option value="prepaid">Paid online</option>
+          <option value="">{t('filters.allPayments')}</option>
+          <option value="cod">{t('common:payment.cod')}</option>
+          <option value="prepaid">{t('filters.paidOnline')}</option>
         </Select>
         <Select
-          aria-label="Date"
+          aria-label={t('filters.date')}
           value={filters.days}
           onChange={(e) => setFilter('days', e.target.value)}
           className="sm:w-44"
         >
-          <option value="">Any date</option>
-          <option value="1">Last 24 hours</option>
-          <option value="7">Last 7 days</option>
-          <option value="30">Last 30 days</option>
+          <option value="">{t('filters.anyDate')}</option>
+          <option value="1">{t('filters.last24h')}</option>
+          <option value="7">{t('filters.lastDays', { count: 7 })}</option>
+          <option value="30">{t('filters.lastDays', { count: 30 })}</option>
         </Select>
         {(filters.q || filters.payment || filters.days) && (
           <button
@@ -234,7 +226,7 @@ export default function OrdersPage() {
             onClick={() => setParams({ status: filters.status }, { replace: true })}
             className="inline-flex items-center gap-1.5 self-start text-sm text-gold-dark hover:underline sm:self-center"
           >
-            <X className="size-4" /> Clear filters
+            <X className="size-4" /> {t('filters.clear')}
           </button>
         )}
       </div>
@@ -242,14 +234,16 @@ export default function OrdersPage() {
       {/* Several at once */}
       {bulkable && visibleSelected.length > 0 && (
         <div className="sticky top-16 z-10 mb-3 flex flex-wrap items-center gap-3 border border-gold bg-gold-light/40 px-4 py-3 backdrop-blur">
-          <p className="text-sm font-medium text-ink">{visibleSelected.length} selected</p>
+          <p className="text-sm font-medium text-ink">
+            {t('bulk.selected', { count: visibleSelected.length })}
+          </p>
           <Button size="sm" variant="gold" loading={bulk.isPending} onClick={runBulk}>
-            {ORDER_STATUS[nextStatus(filters.status)].action}
+            {t(`steps.${nextStatus(filters.status)}.action`)}
             {visibleSelected.length > 1 ? ` (${visibleSelected.length})` : ''}
           </Button>
           {filters.status === 'confirmed' && (
             <Button as={Link} to={slipsHref} target="_blank" size="sm" variant="outline">
-              <Printer className="size-4" /> Print packing slips
+              <Printer className="size-4" /> {t('bulk.printSlips')}
             </Button>
           )}
           <button
@@ -257,7 +251,7 @@ export default function OrdersPage() {
             onClick={() => setSelected([])}
             className="ml-auto text-sm text-muted hover:text-ink"
           >
-            Clear
+            {t('bulk.clear')}
           </button>
         </div>
       )}
@@ -266,7 +260,11 @@ export default function OrdersPage() {
         <ListSkeleton />
       ) : items.length === 0 ? (
         <div className="border border-line bg-white">
-          <EmptyState icon={<ReceiptText />} title={emptyTitle} description={emptyText} />
+          <EmptyState
+            icon={<ReceiptText />}
+            title={t(`empty.${emptyKey}.title`)}
+            description={t(`empty.${emptyKey}.text`)}
+          />
         </div>
       ) : (
         <div
@@ -283,20 +281,22 @@ export default function OrdersPage() {
                   <th className="w-12 py-2.5 pl-5">
                     <input
                       type="checkbox"
-                      aria-label="Select all on this page"
+                      aria-label={t('table.selectAll')}
                       checked={allSelected}
                       onChange={() => setSelected(allSelected ? [] : items.map((o) => o.id))}
                       className="size-4 accent-primary"
                     />
                   </th>
                 )}
-                <th className={cn('py-2.5 font-medium', bulkable ? 'px-3' : 'px-5')}>Order</th>
-                <th className="px-3 py-2.5 font-medium">Customer</th>
-                <th className="px-3 py-2.5 font-medium">Items</th>
-                <th className="px-3 py-2.5 text-right font-medium">Amount</th>
-                <th className="px-3 py-2.5 font-medium">Status</th>
+                <th className={cn('py-2.5 font-medium', bulkable ? 'px-3' : 'px-5')}>
+                  {t('table.order')}
+                </th>
+                <th className="px-3 py-2.5 font-medium">{t('table.customer')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('table.items')}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{t('table.amount')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('table.status')}</th>
                 <th className="px-5 py-2.5 text-right">
-                  <span className="sr-only">Next step</span>
+                  <span className="sr-only">{t('table.nextStep')}</span>
                 </th>
               </tr>
             </thead>
@@ -313,7 +313,7 @@ export default function OrdersPage() {
                     <td className="py-3 pl-5">
                       <input
                         type="checkbox"
-                        aria-label={`Select order ${order.number}`}
+                        aria-label={t('table.select', { number: order.number })}
                         checked={visibleSelected.includes(order.id)}
                         onChange={() => toggle(order.id)}
                         className="size-4 accent-primary"
@@ -339,16 +339,18 @@ export default function OrdersPage() {
                     <span className="flex items-center gap-2.5">
                       <ItemThumbs items={order.items} />
                       <span className="text-xs text-muted">
-                        {order.units} {order.units === 1 ? 'piece' : 'pieces'}
+                        {t('pieces', { count: order.units })}
                       </span>
                     </span>
                   </td>
                   <td className="px-3 py-3 text-right">
                     <p className="font-medium text-ink tabular-nums">{formatPrice(order.total)}</p>
-                    <p className="text-xs text-muted">{PAYMENT_METHODS[order.paymentMethod]}</p>
+                    <p className="text-xs text-muted">
+                      {t(`common:payment.${order.paymentMethod}`)}
+                    </p>
                     {order.bigCod && order.status === 'placed' && (
                       <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-rose">
-                        <PhoneCall className="size-3" /> Call first
+                        <PhoneCall className="size-3" /> {t('callFirst')}
                       </p>
                     )}
                   </td>
@@ -356,8 +358,10 @@ export default function OrdersPage() {
                     <OrderStatusBadge status={order.status} />
                     {order.returnStatus && (
                       <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted">
-                        <RotateCcw className="size-3" /> Return:{' '}
-                        {RETURN_STATUS[order.returnStatus].label.toLowerCase()}
+                        <RotateCcw className="size-3" />{' '}
+                        {t('returnState', {
+                          status: t(`common:returnStatus.${order.returnStatus}`),
+                        })}
                       </p>
                     )}
                   </td>
@@ -376,7 +380,7 @@ export default function OrdersPage() {
                 {bulkable && (
                   <input
                     type="checkbox"
-                    aria-label={`Select order ${order.number}`}
+                    aria-label={t('table.select', { number: order.number })}
                     checked={visibleSelected.includes(order.id)}
                     onChange={() => toggle(order.id)}
                     className="mt-1 size-4 shrink-0 accent-primary"
@@ -395,7 +399,7 @@ export default function OrdersPage() {
                         {formatPrice(order.total)}
                       </span>
                       <span className="block text-xs text-muted">
-                        {order.paymentMethod === 'cod' ? 'COD' : 'Paid'}
+                        {order.paymentMethod === 'cod' ? 'COD' : t('paidShort')}
                       </span>
                     </span>
                   </div>
@@ -426,7 +430,7 @@ export default function OrdersPage() {
         <ShipModal
           open
           onOpenChange={(open) => !open && setShipping(null)}
-          title={`Ship #${shipping.number}`}
+          title={t('ship.titleFor', { number: shipping.number })}
           customerText={ORDER_STATUS.shipped.customer}
           pending={shipOne.isPending}
           onSubmit={(body) =>
@@ -434,7 +438,7 @@ export default function OrdersPage() {
               { id: shipping.id, to: 'shipped', ...body },
               {
                 onSuccess: () => {
-                  toast.success(`#${shipping.number} is on its way`);
+                  toast.success(t('ship.done', { number: shipping.number }));
                   setShipping(null);
                 },
                 onError: (e) => toast.error(e.message),

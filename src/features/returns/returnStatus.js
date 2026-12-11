@@ -1,62 +1,55 @@
 /**
- * Return and exchange requests, in plain words. Same idea as orderStatus:
- * `action` moves a request INTO the status; `customer` is what they're told.
+ * Return and exchange requests. Same idea as orderStatus: the admin words live
+ * in the wording files (common:returnStatus, returns:*); `customer` is what the
+ * shopper is told, in English, like everything they see.
  */
 export const RETURN_STATUS = {
   requested: {
-    label: 'To review',
     tone: 'gold',
     customer: 'We’ve got your return request and will reply within a day.',
   },
   pickup_scheduled: {
-    label: 'Pickup booked',
     tone: 'info',
-    action: 'Approve and book pickup',
     customer: 'Return approved. The courier will pick it up in 1–2 days. Keep the tags on.',
   },
   picked_up: {
-    label: 'To check',
     tone: 'info',
-    action: 'Mark as picked up',
     customer: 'We’ve collected your return. We’ll check it and update you.',
   },
   completed: {
-    label: 'Done',
     tone: 'success',
     customer: null, // depends on refund or exchange; see the screens
   },
   rejected: {
-    label: 'Rejected',
     tone: 'danger',
     customer: null,
   },
 };
 
+/** Tabs on the Returns page; names in returns:tabs.<id || 'all'>. */
 export const RETURN_TABS = [
-  { id: 'requested', label: 'To review' },
-  { id: 'pickup_scheduled', label: 'Pickup booked' },
-  { id: 'picked_up', label: 'To check' },
-  { id: 'completed', label: 'Done' },
-  { id: 'rejected', label: 'Rejected' },
-  { id: '', label: 'All' },
+  { id: 'requested' },
+  { id: 'pickup_scheduled' },
+  { id: 'picked_up' },
+  { id: 'completed' },
+  { id: 'rejected' },
+  { id: '' },
 ];
 
-/** Why the customer is sending it back (chosen by them on the website). */
-export const RETURN_REASONS = {
-  'size-small': 'Too small',
-  'size-large': 'Too large',
-  colour: 'Colour not as expected',
-  damaged: 'Damaged or faulty',
-  'not-as-shown': 'Looks different from the photos',
+/** Why the customer is sending it back (chosen by them on the website). Words in returns:reasons. */
+export const RETURN_REASONS = ['size-small', 'size-large', 'colour', 'damaged', 'not-as-shown'];
+
+/**
+ * Why a request was turned down, stored as a code. Admin words in
+ * returns:rejectReasons; the English below goes into the message to the shopper.
+ */
+export const REJECT_REASONS = {
+  worn: 'the tags were removed or the piece has been worn',
+  late: 'it was sent after the return window',
+  wrong_item: 'a different item was sent back',
+  damaged_after: 'the item was damaged after delivery',
+  other: 'it doesn’t meet our return policy',
 };
-
-export const REJECT_REASONS = [
-  'Tags removed or piece has been worn',
-  'Returned after the 7-day window',
-  'Different item sent back',
-  'Item damaged after delivery',
-  'Other',
-];
 
 /**
  * What goes back for returned pieces: what was paid for them, so their fair

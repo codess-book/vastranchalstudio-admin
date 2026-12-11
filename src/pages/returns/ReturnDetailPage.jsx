@@ -8,6 +8,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { StoredImage } from '@/components/media/StoredImage';
@@ -25,7 +26,6 @@ import { Card } from '@/components/ui/PageHeader';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
-import { PAYMENT_METHODS } from '@/features/orders/orderStatus';
 import {
   useApproveReturn,
   useCompleteReturn,
@@ -34,16 +34,11 @@ import {
   useReturn,
   useSwitchToRefund,
 } from '@/features/returns/returnsApi';
-import { REJECT_REASONS, RETURN_REASONS, RETURN_STATUS } from '@/features/returns/returnStatus';
-import { formatPrice } from '@/utils/format';
+import { REJECT_REASONS, RETURN_STATUS } from '@/features/returns/returnStatus';
+import { formatDate, formatPrice } from '@/utils/format';
 
 const longDate = (ms) =>
-  new Date(ms).toLocaleString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  formatDate(ms, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 const onError = (e) => toast.error(e.message);
 
@@ -61,6 +56,7 @@ function Panel({ eyebrow, title, children, message }) {
 }
 
 function RejectModal({ open, onOpenChange, ret }) {
+  const { t } = useTranslation('returns');
   const reject = useRejectReturn();
   const [reason, setReason] = useState('');
   const [message, setMessage] = useState('');
@@ -68,14 +64,14 @@ function RejectModal({ open, onOpenChange, ret }) {
   const text =
     message.trim() ||
     (reason
-      ? `We’re sorry, we can’t accept this return: ${reason.toLowerCase()}. ${ret.status === 'picked_up' ? 'We’ll send the piece back to you.' : ''}`.trim()
+      ? `We’re sorry, we can’t accept this return: ${REJECT_REASONS[reason]}. ${ret.status === 'picked_up' ? 'We’ll send the piece back to you.' : ''}`.trim()
       : '');
   return (
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title="Reject this request?"
-      description="Tell the customer why. Be kind; they may shop again."
+      title={t('reject.title')}
+      description={t('reject.description')}
     >
       <form
         noValidate
@@ -83,14 +79,14 @@ function RejectModal({ open, onOpenChange, ret }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!reason) {
-            setError('Choose a reason.');
+            setError(t('reject.reasonRequired'));
             return;
           }
           reject.mutate(
             { id: ret.id, reason, message: text },
             {
               onSuccess: () => {
-                toast.success('Request rejected. The customer has been told.');
+                toast.success(t('reject.done'));
                 onOpenChange(false);
               },
               onError,
@@ -99,7 +95,7 @@ function RejectModal({ open, onOpenChange, ret }) {
         }}
       >
         <Select
-          label="Reason"
+          label={t('reject.reason')}
           value={reason}
           error={error}
           onChange={(e) => {
@@ -107,14 +103,16 @@ function RejectModal({ open, onOpenChange, ret }) {
             setError(null);
           }}
         >
-          <option value="">Choose…</option>
-          {REJECT_REASONS.map((r) => (
-            <option key={r}>{r}</option>
+          <option value="">{t('reject.choose')}</option>
+          {Object.keys(REJECT_REASONS).map((r) => (
+            <option key={r} value={r}>
+              {t(`rejectReasons.${r}`)}
+            </option>
           ))}
         </Select>
         <Textarea
-          label="Message to the customer (optional)"
-          hint="Leave empty to send the standard message below."
+          label={t('reject.message')}
+          hint={t('reject.messageHint')}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           rows={3}
@@ -123,10 +121,10 @@ function RejectModal({ open, onOpenChange, ret }) {
         <CustomerMessage text={text} />
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Back
+            {t('common:actions.back')}
           </Button>
           <Button type="submit" className="bg-danger hover:bg-danger/90" loading={reject.isPending}>
-            Reject request
+            {t('reject.confirm')}
           </Button>
         </div>
       </form>
@@ -136,6 +134,7 @@ function RejectModal({ open, onOpenChange, ret }) {
 
 /** Stage 3: the piece is back; refund it or send the new size. */
 function CheckPanel({ ret, onReject }) {
+  const { t } = useTranslation('returns');
   const complete = useCompleteReturn();
   const switchToRefund = useSwitchToRefund();
   const [restock, setRestock] = useState(true);
@@ -147,14 +146,14 @@ function CheckPanel({ ret, onReject }) {
 
   const checklist = (
     <ul className="mb-4 space-y-1 text-sm text-muted">
-      <li>• Same piece and size as the order</li>
-      <li>• Tags still on, not worn or washed</li>
-      <li>• No new stains, tears or smells</li>
+      <li>{`• ${t('check.same')}`}</li>
+      <li>{`• ${t('check.tags')}`}</li>
+      <li>{`• ${t('check.stains')}`}</li>
     </ul>
   );
   const restockBox = (
     <Checkbox
-      label="Put the returned piece back in stock"
+      label={t('check.restock')}
       checked={restock}
       onChange={(e) => setRestock(e.target.checked)}
       className="mb-4"
@@ -162,7 +161,7 @@ function CheckPanel({ ret, onReject }) {
   );
   const rejectLink = (
     <button type="button" onClick={onReject} className="text-sm text-danger hover:underline">
-      Something’s wrong with it: reject
+      {t('check.rejectLink')}
     </button>
   );
 
@@ -170,8 +169,8 @@ function CheckPanel({ ret, onReject }) {
     const inStock = ret.exchangeStock > 0;
     return (
       <Panel
-        eyebrow="Next step"
-        title={`Check the piece, then send size ${item.exchangeSize}`}
+        eyebrow={t('nextStep')}
+        title={t('check.exchangeTitle', { size: item.exchangeSize })}
         message={
           inStock
             ? `Your exchange is on its way! Size ${item.exchangeSize} has been shipped.`
@@ -182,13 +181,18 @@ function CheckPanel({ ret, onReject }) {
         {inStock ? (
           <>
             <p className="mb-4 text-sm text-ink">
-              Size {item.exchangeSize}:{' '}
-              <span className="font-medium">{ret.exchangeStock} in stock</span>
+              <Trans
+                t={t}
+                i18nKey="check.inStock"
+                values={{ size: item.exchangeSize, count: ret.exchangeStock }}
+                count={ret.exchangeStock}
+                components={{ b: <span className="font-medium" /> }}
+              />
             </p>
             {restockBox}
             <div className="flex flex-wrap items-center gap-4">
               <Button variant="gold" onClick={() => setShipOpen(true)}>
-                Send size {item.exchangeSize}
+                {t('check.send', { size: item.exchangeSize })}
               </Button>
               {rejectLink}
             </div>
@@ -197,8 +201,7 @@ function CheckPanel({ ret, onReject }) {
           <div className="space-y-3">
             <p className="flex gap-2 bg-warning/10 px-3 py-2.5 text-sm text-warning">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              Size {item.exchangeSize} is sold out. Give a refund instead, or add stock to the
-              product first.
+              {t('check.soldOut', { size: item.exchangeSize })}
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <Button
@@ -206,18 +209,18 @@ function CheckPanel({ ret, onReject }) {
                 loading={switchToRefund.isPending}
                 onClick={() =>
                   switchToRefund.mutate(ret.id, {
-                    onSuccess: () => toast.success('Changed to a refund'),
+                    onSuccess: () => toast.success(t('check.switched')),
                     onError,
                   })
                 }
               >
-                Refund instead
+                {t('check.refundInstead')}
               </Button>
               <Link
                 to={`/products/${item.productId}`}
                 className="text-sm text-gold-dark hover:underline"
               >
-                Add stock
+                {t('check.addStock')}
               </Link>
               {rejectLink}
             </div>
@@ -226,9 +229,9 @@ function CheckPanel({ ret, onReject }) {
         <ShipModal
           open={shipOpen}
           onOpenChange={setShipOpen}
-          title={`Send size ${item.exchangeSize}`}
-          description="Pack the new size and enter the courier and tracking number."
-          confirmLabel="Mark exchange as sent"
+          title={t('check.send', { size: item.exchangeSize })}
+          description={t('check.shipHelp')}
+          confirmLabel={t('check.shipConfirm')}
           customerText={`Your exchange is on its way! Size ${item.exchangeSize} has been shipped.`}
           pending={complete.isPending}
           onSubmit={(body) =>
@@ -236,7 +239,7 @@ function CheckPanel({ ret, onReject }) {
               { id: ret.id, restock, ...body },
               {
                 onSuccess: () => {
-                  toast.success('Exchange sent');
+                  toast.success(t('exchangeSent'));
                   setShipOpen(false);
                 },
                 onError,
@@ -252,25 +255,21 @@ function CheckPanel({ ret, onReject }) {
   const upi = ret.refundTo && !original && ret.refundTo !== 'ask' ? ret.refundTo : null;
   return (
     <Panel
-      eyebrow="Next step"
-      title={`Check the piece, then refund ${formatPrice(ret.refundAmount)}`}
+      eyebrow={t('nextStep')}
+      title={t('check.refundTitle', { amount: formatPrice(ret.refundAmount) })}
       message={`Your refund of ${formatPrice(ret.refundAmount)} is done.${original ? ' It reaches your account in 5–7 working days.' : ''}`}
     >
       {checklist}
       {original ? (
         <p className="mb-4 text-sm text-muted">
-          They paid by {PAYMENT_METHODS[ret.order.paymentMethod]}, so the money goes back the same
-          way through Razorpay, automatically.
+          {t('check.paidOnline', { method: t(`common:payment.${ret.order.paymentMethod}`) })}
         </p>
       ) : (
         <div className="mb-4 space-y-3">
-          <p className="text-sm text-muted">
-            This was cash on delivery, so send the money yourself by UPI and note the reference
-            (UTR) here.
-          </p>
+          <p className="text-sm text-muted">{t('check.paidCod')}</p>
           {upi ? (
             <p className="text-sm text-ink">
-              Customer’s UPI ID: <span className="font-mono font-medium">{upi}</span>
+              {t('check.upiId')} <span className="font-mono font-medium">{upi}</span>
             </p>
           ) : (
             <a
@@ -279,14 +278,14 @@ function CheckPanel({ ret, onReject }) {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-sm text-gold-dark hover:underline"
             >
-              <MessageCircle className="size-4" /> Ask {first} for their UPI ID on WhatsApp
+              <MessageCircle className="size-4" /> {t('check.askUpi', { name: first })}
             </a>
           )}
           <Input
-            label="UPI reference (UTR)"
+            label={t('check.utr')}
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            placeholder="12-digit number from your UPI app"
+            placeholder={t('check.utrPlaceholder')}
             className="max-w-sm"
           />
         </div>
@@ -299,11 +298,13 @@ function CheckPanel({ ret, onReject }) {
           onClick={() =>
             complete.mutate(
               { id: ret.id, restock, reference },
-              { onSuccess: () => toast.success('Refund recorded. Return closed.'), onError },
+              { onSuccess: () => toast.success(t('check.refunded')), onError },
             )
           }
         >
-          {original ? `Refund ${formatPrice(ret.refundAmount)}` : 'Mark as refunded'}
+          {original
+            ? t('check.refund', { amount: formatPrice(ret.refundAmount) })
+            : t('check.markRefunded')}
         </Button>
         {rejectLink}
       </div>
@@ -312,6 +313,7 @@ function CheckPanel({ ret, onReject }) {
 }
 
 function ReturnView({ ret }) {
+  const { t } = useTranslation('returns');
   const approve = useApproveReturn();
   const pickedUp = useMarkPickedUp();
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -326,18 +328,7 @@ function ReturnView({ ret }) {
       : ['requested', 'pickup_scheduled', 'picked_up', 'completed'];
   const steps = flow.map((s) => ({
     key: s,
-    label:
-      s === 'requested'
-        ? 'Requested'
-        : s === 'completed'
-          ? exchange
-            ? 'New size sent'
-            : 'Refunded'
-          : s === 'picked_up'
-            ? 'Picked up'
-            : s === 'rejected'
-              ? 'Rejected'
-              : RETURN_STATUS[s].label,
+    label: t(`steps.${s === 'completed' ? (exchange ? 'exchanged' : 'refunded') : s}`),
     at: reached.get(s)?.at,
     by: reached.get(s)?.by,
     tone: s === 'rejected' ? 'danger' : undefined,
@@ -349,20 +340,26 @@ function ReturnView({ ret }) {
         to="/returns"
         className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Returns
+        <ArrowLeft className="size-4" /> {t('back')}
       </Link>
       <div className="mt-3 mb-8">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-serif text-3xl font-light text-ink sm:text-4xl">
-            {exchange ? 'Exchange' : 'Return'} {ret.id}
+            {t(exchange ? 'detail.exchange' : 'detail.return', { id: ret.id })}
           </h1>
           <ReturnStatusBadge status={ret.status} />
         </div>
         <p className="mt-1.5 text-sm text-muted">
-          Asked {longDate(ret.createdAt)} · order{' '}
-          <Link to={`/orders/${ret.order.id}`} className="text-gold-dark hover:underline">
-            #{ret.order.number}
-          </Link>
+          <Trans
+            t={t}
+            i18nKey="detail.asked"
+            values={{ date: longDate(ret.createdAt), number: ret.order.number }}
+            components={{
+              order: (
+                <Link to={`/orders/${ret.order.id}`} className="text-gold-dark hover:underline" />
+              ),
+            }}
+          />
         </p>
       </div>
 
@@ -370,8 +367,8 @@ function ReturnView({ ret }) {
         <div className="min-w-0 space-y-6">
           {ret.status === 'requested' && (
             <Panel
-              eyebrow="Next step"
-              title="Review the request"
+              eyebrow={t('nextStep')}
+              title={t('review.title')}
               message={RETURN_STATUS.pickup_scheduled.customer}
             >
               {ret.order.daysAfterDelivery !== null && (
@@ -387,31 +384,31 @@ function ReturnView({ ret }) {
                   ) : (
                     <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
                   )}
-                  Asked{' '}
-                  {ret.order.daysAfterDelivery === 0
-                    ? 'on the day it was delivered'
-                    : `${ret.order.daysAfterDelivery} ${ret.order.daysAfterDelivery === 1 ? 'day' : 'days'} after delivery`}{' '}
-                  ({late ? 'outside' : 'within'} the {ret.returnDays}-day window)
+                  {t(late ? 'review.late' : 'review.inTime', {
+                    when:
+                      ret.order.daysAfterDelivery === 0
+                        ? t('review.sameDay')
+                        : t('review.daysAfter', { count: ret.order.daysAfterDelivery }),
+                    days: ret.returnDays,
+                  })}
                 </p>
               )}
-              <p className="mb-4 text-sm text-muted">
-                Approving books a courier pickup from the customer’s address.
-              </p>
+              <p className="mb-4 text-sm text-muted">{t('review.help')}</p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button
                   variant="gold"
                   loading={approve.isPending}
                   onClick={() =>
                     approve.mutate(ret.id, {
-                      onSuccess: () => toast.success('Approved. Pickup booked.'),
+                      onSuccess: () => toast.success(t('review.approved')),
                       onError,
                     })
                   }
                 >
-                  {RETURN_STATUS.pickup_scheduled.action}
+                  {t('review.approve')}
                 </Button>
                 <Button variant="outline" onClick={() => setRejectOpen(true)}>
-                  Reject
+                  {t('review.reject')}
                 </Button>
               </div>
             </Panel>
@@ -419,25 +416,22 @@ function ReturnView({ ret }) {
 
           {ret.status === 'pickup_scheduled' && (
             <Panel
-              eyebrow="Next step"
-              title="Wait for the courier to collect it"
+              eyebrow={t('nextStep')}
+              title={t('pickup.title')}
               message={RETURN_STATUS.picked_up.customer}
             >
-              <p className="mb-4 text-sm text-muted">
-                Once Shiprocket is connected this updates by itself. Until then, mark it when the
-                courier confirms the pickup.
-              </p>
+              <p className="mb-4 text-sm text-muted">{t('pickup.help')}</p>
               <Button
                 variant="gold"
                 loading={pickedUp.isPending}
                 onClick={() =>
                   pickedUp.mutate(ret.id, {
-                    onSuccess: () => toast.success('Marked as picked up'),
+                    onSuccess: () => toast.success(t('pickup.done')),
                     onError,
                   })
                 }
               >
-                {RETURN_STATUS.picked_up.action}
+                {t('pickup.mark')}
               </Button>
             </Panel>
           )}
@@ -449,17 +443,18 @@ function ReturnView({ ret }) {
           {ret.status === 'completed' && (
             <section className="border border-success/30 bg-success/5 p-5">
               <p className="flex items-center gap-2 font-medium text-success">
-                <CheckCircle2 className="size-4" /> {exchange ? 'Exchange sent' : 'Refunded'}
+                <CheckCircle2 className="size-4" />{' '}
+                {exchange ? t('exchangeSent') : t('steps.refunded')}
               </p>
               {ret.refund && (
                 <p className="mt-1 text-sm text-ink">
-                  {formatPrice(ret.refundAmount)} · reference{' '}
+                  {`${formatPrice(ret.refundAmount)} · ${t('done.reference')} `}
                   <span className="font-mono">{ret.refund.reference}</span>
                 </p>
               )}
               {ret.exchangeShipment && (
                 <p className="mt-1 text-sm text-ink">
-                  Size {item.exchangeSize} sent by {ret.exchangeShipment.courier} ·{' '}
+                  {`${t('done.sentBy', { size: item.exchangeSize, courier: ret.exchangeShipment.courier })} · `}
                   <span className="font-mono">{ret.exchangeShipment.trackingId}</span>
                 </p>
               )}
@@ -469,16 +464,24 @@ function ReturnView({ ret }) {
           {ret.status === 'rejected' && (
             <section className="border border-danger/30 bg-danger/5 p-5">
               <p className="flex items-center gap-2 font-medium text-danger">
-                <XCircle className="size-4" /> Rejected
+                <XCircle className="size-4" /> {t('common:returnStatus.rejected')}
               </p>
-              <p className="mt-1 text-sm text-ink">Reason: {ret.rejectReason}</p>
+              <p className="mt-1 text-sm text-ink">
+                {t('done.reason', {
+                  reason: t(`rejectReasons.${ret.rejectReason}`, {
+                    defaultValue: ret.rejectReason,
+                  }),
+                })}
+              </p>
               {ret.rejectMessage && (
-                <p className="mt-1 text-sm text-muted">Told the customer: “{ret.rejectMessage}”</p>
+                <p className="mt-1 text-sm text-muted">
+                  {t('done.told', { text: ret.rejectMessage })}
+                </p>
               )}
             </section>
           )}
 
-          <Card title="What’s coming back">
+          <Card title={t('item.title')}>
             <div className="flex gap-4">
               <StoredImage
                 src={item.image}
@@ -492,17 +495,27 @@ function ReturnView({ ret }) {
                   {item.name}
                 </Link>
                 <p className="text-sm text-muted">
-                  Size <span className="font-semibold text-ink">{item.size}</span> · Qty{' '}
-                  <span className="font-semibold text-ink">{item.quantity}</span>
+                  <Trans
+                    t={t}
+                    i18nKey="item.sizeQty"
+                    values={{ size: item.size, quantity: item.quantity }}
+                    components={{ b: <span className="font-semibold text-ink" /> }}
+                  />
                 </p>
-                <p className="text-sm text-ink">Reason: “{RETURN_REASONS[item.reason]}”</p>
-                {item.note && <p className="text-sm text-muted">Customer wrote: “{item.note}”</p>}
+                <p className="text-sm text-ink">
+                  {t('item.reason', { reason: t(`reasons.${item.reason}`) })}
+                </p>
+                {item.note && (
+                  <p className="text-sm text-muted">{t('item.note', { text: item.note })}</p>
+                )}
                 <Outcome item={item} refundAmount={ret.refundAmount} />
                 {item.action === 'return' && ret.refundAmount < item.price * item.quantity && (
                   <p className="text-xs text-muted">
-                    Price {formatPrice(item.price * item.quantity)}, less{' '}
-                    {formatPrice(item.price * item.quantity - ret.refundAmount)} of the{' '}
-                    {ret.order.coupon ?? 'coupon'} discount on this piece.
+                    {t('item.discount', {
+                      price: formatPrice(item.price * item.quantity),
+                      less: formatPrice(item.price * item.quantity - ret.refundAmount),
+                      coupon: ret.order.coupon ?? t('item.coupon'),
+                    })}
                   </p>
                 )}
               </div>
@@ -511,22 +524,22 @@ function ReturnView({ ret }) {
         </div>
 
         <aside className="space-y-6">
-          <Card title="Progress">
+          <Card title={t('side.progress')}>
             <Timeline steps={steps} />
           </Card>
           <Card
-            title="Customer"
+            title={t('side.customer')}
             action={
               <Link
                 to={`/customers/${ret.order.customerId}`}
                 className="text-xs text-gold-dark hover:underline"
               >
-                View profile
+                {t('side.profile')}
               </Link>
             }
           >
             <p className="font-medium text-ink">{ret.order.customer.name}</p>
-            <p className="text-sm text-ink tabular-nums">+91 {ret.order.customer.phone}</p>
+            <p className="text-sm text-ink tabular-nums">{`+91 ${ret.order.customer.phone}`}</p>
             <div className="mt-3 flex gap-2">
               <Button
                 as="a"
@@ -534,7 +547,7 @@ function ReturnView({ ret }) {
                 variant="outline"
                 size="sm"
               >
-                <Phone className="size-4" /> Call
+                <Phone className="size-4" /> {t('side.call')}
               </Button>
               <Button
                 as="a"
@@ -548,7 +561,7 @@ function ReturnView({ ret }) {
               </Button>
             </div>
           </Card>
-          <Card title="Pickup from">
+          <Card title={t('side.pickupFrom')}>
             <address className="text-sm leading-relaxed text-ink not-italic">
               {ret.order.address.name}
               <br />
@@ -557,13 +570,15 @@ function ReturnView({ ret }) {
               {ret.order.address.city}, {ret.order.address.state} {ret.order.address.pincode}
             </address>
           </Card>
-          <Card title="Original order">
+          <Card title={t('side.order')}>
             <p className="text-sm text-ink">
               #{ret.order.number} · {formatPrice(ret.order.total)}
             </p>
-            <p className="text-sm text-muted">{PAYMENT_METHODS[ret.order.paymentMethod]}</p>
+            <p className="text-sm text-muted">{t(`common:payment.${ret.order.paymentMethod}`)}</p>
             {ret.order.deliveredAt && (
-              <p className="text-sm text-muted">Delivered {longDate(ret.order.deliveredAt)}</p>
+              <p className="text-sm text-muted">
+                {t('side.delivered', { date: longDate(ret.order.deliveredAt) })}
+              </p>
             )}
           </Card>
         </aside>
@@ -575,6 +590,7 @@ function ReturnView({ ret }) {
 }
 
 export default function ReturnDetailPage() {
+  const { t } = useTranslation('returns');
   const { id } = useParams();
   const { data, isPending, isError, error } = useReturn(id);
   if (isPending) {
@@ -589,11 +605,11 @@ export default function ReturnDetailPage() {
     return (
       <EmptyState
         icon={<RotateCcw />}
-        title="Return not found"
-        description={error.status === 404 ? error.message : 'It didn’t load. Please try again.'}
+        title={t('detail.notFound')}
+        description={error.status === 404 ? error.message : t('detail.loadFailed')}
         action={
           <Button as={Link} to="/returns" variant="outline">
-            Back to returns
+            {t('detail.backToList')}
           </Button>
         }
       />

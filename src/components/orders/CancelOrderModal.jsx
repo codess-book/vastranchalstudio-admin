@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CustomerMessage } from '@/components/orders/CustomerMessage';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -9,6 +10,7 @@ import { CANCEL_REASONS, ORDER_STATUS } from '@/features/orders/orderStatus';
 import { formatPrice } from '@/utils/format';
 
 export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit }) {
+  const { t } = useTranslation('orders');
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [restock, setRestock] = useState(true);
@@ -18,11 +20,11 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
   const submit = (e) => {
     e.preventDefault();
     if (!reason) {
-      setError('Choose why it’s being cancelled.');
+      setError(t('cancel.reasonError'));
       return;
     }
-    if (reason === 'Other' && !note.trim()) {
-      setError('Write a short reason.');
+    if (reason === 'other' && !note.trim()) {
+      setError(t('cancel.noteError'));
       return;
     }
     onSubmit({ reason, note, restock });
@@ -32,12 +34,12 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={`Cancel order #${order.number}?`}
-      description="This can’t be undone. The customer will be told straight away."
+      title={t('cancel.title', { number: order.number })}
+      description={t('cancel.description')}
     >
       <form onSubmit={submit} noValidate className="space-y-5">
         <Select
-          label="Why?"
+          label={t('cancel.why')}
           value={reason}
           onChange={(e) => {
             setReason(e.target.value);
@@ -45,36 +47,34 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
           }}
           error={error && !reason ? error : null}
         >
-          <option value="">Choose a reason…</option>
+          <option value="">{t('cancel.choose')}</option>
           {CANCEL_REASONS.map((r) => (
             <option key={r} value={r}>
-              {r}
+              {t(`cancelReasons.${r}`)}
             </option>
           ))}
         </Select>
         <Textarea
-          label="Note (only your team sees it)"
+          label={t('cancel.note')}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={2}
           className="[&_textarea]:min-h-20"
-          error={error && reason === 'Other' ? error : null}
+          error={error && reason === 'other' ? error : null}
         />
         <div>
           <Checkbox
-            label="Put the pieces back in stock"
+            label={t('cancel.restock')}
             checked={restock}
             onChange={(e) => setRestock(e.target.checked)}
           />
-          <p className="mt-1 pl-6.5 text-xs text-muted">
-            Untick if the pieces are damaged or already gone.
-          </p>
+          <p className="mt-1 pl-6.5 text-xs text-muted">{t('cancel.restockHint')}</p>
         </div>
         {prepaid && (
           <p className="bg-info/10 px-3 py-2.5 text-xs leading-relaxed text-info">
-            {formatPrice(order.total)} goes back to the customer’s{' '}
-            {order.paymentMethod === 'upi' ? 'UPI account' : 'card'} automatically, usually in 5–7
-            working days.
+            {t(order.paymentMethod === 'upi' ? 'cancel.refundUpi' : 'cancel.refundCard', {
+              amount: formatPrice(order.total),
+            })}
           </p>
         )}
         <CustomerMessage
@@ -82,10 +82,10 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
         />
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Keep the order
+            {t('cancel.keep')}
           </Button>
           <Button type="submit" className="bg-danger hover:bg-danger/90" loading={pending}>
-            Cancel order
+            {t('cancel.button')}
           </Button>
         </div>
       </form>

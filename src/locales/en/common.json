@@ -222,5 +222,12 @@
     "cod": "Cash on delivery",
     "upi": "UPI",
     "card": "Card"
+  },
+  "returnStatus": {
+    "requested": "To review",
+    "pickup_scheduled": "Pickup booked",
+    "picked_up": "To check",
+    "completed": "Done",
+    "rejected": "Rejected"
   }
 }

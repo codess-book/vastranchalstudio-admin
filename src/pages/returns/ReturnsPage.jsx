@@ -1,4 +1,5 @@
 import { RotateCcw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { StoredImage } from '@/components/media/StoredImage';
 import { Outcome } from '@/components/returns/Outcome';
@@ -11,19 +12,14 @@ import { QueueTabs } from '@/components/ui/QueueTabs';
 import { SearchBox } from '@/components/ui/SearchBox';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useReturns } from '@/features/returns/returnsApi';
-import { RETURN_REASONS, RETURN_TABS } from '@/features/returns/returnStatus';
+import { RETURN_TABS } from '@/features/returns/returnStatus';
 import { cn } from '@/utils/cn';
 import { timeAgo } from '@/utils/format';
 
 const QUEUES = ['requested', 'pickup_scheduled', 'picked_up'];
-const EMPTY = {
-  requested:
-    'No new requests. Customers can ask for a return or exchange within 7 days of delivery.',
-  pickup_scheduled: 'No pickups waiting.',
-  picked_up: 'Nothing to check. Returned pieces show here once the courier brings them back.',
-};
 
 export default function ReturnsPage() {
+  const { t } = useTranslation('returns');
   const [params, setParams] = useSearchParams();
   const status = params.has('status') ? params.get('status') : 'requested';
   const q = params.get('q') ?? '';
@@ -44,13 +40,10 @@ export default function ReturnsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Returns & exchanges"
-        description="Review each request, book the pickup, check the piece when it comes back, then refund or send the new size."
-      />
+      <PageHeader title={t('title')} description={t('description')} />
       <QueueTabs
-        label="Return stage"
-        tabs={RETURN_TABS}
+        label={t('tabsLabel')}
+        tabs={RETURN_TABS.map((tab) => ({ id: tab.id, label: t(`tabs.${tab.id || 'all'}`) }))}
         value={status}
         onChange={(id) => set('status', id)}
         counts={data?.counts}
@@ -60,8 +53,8 @@ export default function ReturnsPage() {
         <SearchBox
           value={q}
           onChange={(v) => set('q', v)}
-          placeholder="Return or order number, or name"
-          label="Search returns"
+          placeholder={t('search.placeholder')}
+          label={t('search.label')}
         />
       </div>
 
@@ -75,8 +68,8 @@ export default function ReturnsPage() {
         <div className="border border-line bg-white">
           <EmptyState
             icon={<RotateCcw />}
-            title="Nothing here"
-            description={EMPTY[status] ?? 'Try another tab, or clear the search.'}
+            title={t('empty.title')}
+            description={!q && QUEUES.includes(status) ? t(`empty.${status}`) : t('empty.other')}
           />
         </div>
       ) : (
@@ -104,18 +97,20 @@ export default function ReturnsPage() {
                         {r.item.name}
                       </span>
                       <span className="block text-xs text-muted">
-                        Size {r.item.size} · {r.customer} · #{r.orderNumber}
+                        {[t('size', { size: r.item.size }), r.customer, `#${r.orderNumber}`].join(
+                          ' · ',
+                        )}
                       </span>
                       <span className="block text-xs text-muted">
-                        {r.id} ·{' '}
+                        {`${r.id} · `}
                         {QUEUES.includes(r.status)
-                          ? `waiting ${timeAgo(r.waitingSince).replace(' ago', '')}`
+                          ? t('waiting', { time: timeAgo(r.waitingSince) })
                           : timeAgo(r.waitingSince)}
                       </span>
                     </span>
                   </span>
                   <span className="text-sm text-muted lg:block">
-                    “{RETURN_REASONS[r.item.reason]}”
+                    {t('quoted', { text: t(`reasons.${r.item.reason}`) })}
                   </span>
                   <Outcome item={r.item} refundAmount={r.refundAmount} />
                   <ReturnStatusBadge status={r.status} />

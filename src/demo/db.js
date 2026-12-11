@@ -16,7 +16,7 @@ import { createRandom } from './random';
  * Every feature reads it through its own *Api.js module, which mimics the
  * real endpoint; swapping to the backend touches only those modules.
  */
-const VERSION = 5;
+const VERSION = 7;
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const HISTORY_DAYS = 120;
@@ -107,12 +107,8 @@ const STREETS = [
   'Malviya Nagar',
 ];
 const COURIERS = ['Delhivery', 'Blue Dart', 'Xpressbees', 'DTDC'];
-const CANCEL_REASONS = [
-  'Ordered by mistake',
-  'Found a better price',
-  'Delivery is too slow',
-  'Changed my mind',
-];
+// Reasons are codes; the admin shows them in its language (orders:cancelReasons).
+const CANCEL_REASONS = ['ordered_by_mistake', 'better_price', 'too_slow', 'changed_mind'];
 const RETURN_REASONS = ['size-small', 'size-large', 'colour', 'damaged', 'not-as-shown'];
 
 const startOfDay = (ms) => {
@@ -298,7 +294,7 @@ function seed(now) {
         ];
         order.cancel = {
           by: byCustomer ? 'customer' : 'store',
-          reason: byCustomer ? rnd.pick(CANCEL_REASONS) : 'Out of stock',
+          reason: byCustomer ? rnd.pick(CANCEL_REASONS) : 'out_of_stock',
           restocked: true,
         };
       }
@@ -395,8 +391,7 @@ function seed(now) {
                   trackingId: String(rnd.int(1000_0000_0000, 9999_9999_9999)),
                 }
               : null,
-          rejectReason:
-            status === 'rejected' ? 'Tags were removed and the piece has been worn.' : null,
+          rejectReason: status === 'rejected' ? 'worn' : null,
         };
       }
 

@@ -1,13 +1,9 @@
 import { Check } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { formatDate } from '@/utils/format';
 
 const when = (ms) =>
-  new Date(ms).toLocaleString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  formatDate(ms, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /**
  * Steps with a dot each: done (gold tick), current (ring) and still to come
