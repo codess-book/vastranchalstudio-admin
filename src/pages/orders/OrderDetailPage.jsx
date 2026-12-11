@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Card } from '@/components/ui/PageHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { Textarea } from '@/components/ui/Textarea';
+import { Notes } from '@/components/ui/Notes';
 import { COD_CALL_ABOVE } from '@/features/dashboard/dashboardApi';
 import {
   useAddOrderNote,
@@ -118,57 +118,20 @@ function NextStepPanel({ order, onShip }) {
   );
 }
 
-function Notes({ order }) {
+function OrderNotes({ order }) {
   const add = useAddOrderNote();
-  const [text, setText] = useState('');
-  const notes = order.notes ?? [];
   return (
-    <Card
-      title="Team notes"
+    <Notes
+      notes={order.notes}
+      pending={add.isPending}
       description="Only your team sees these. E.g. “Customer asked for gift wrap”."
-    >
-      {notes.length > 0 && (
-        <ul className="mb-4 space-y-3">
-          {notes.map((note) => (
-            <li key={note.at} className="border-l-2 border-gold-light pl-3">
-              <p className="text-sm whitespace-pre-line text-ink">{note.text}</p>
-              <p className="text-xs text-muted">
-                {note.by} · {timeAgo(note.at)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!text.trim()) return;
-          add.mutate(
-            { id: order.id, text },
-            { onSuccess: () => setText(''), onError: (err) => toast.error(err.message) },
-          );
-        }}
-        className="space-y-2"
-      >
-        <Textarea
-          aria-label="New note"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Write a note…"
-          rows={2}
-          className="[&_textarea]:min-h-20"
-        />
-        <Button
-          type="submit"
-          size="sm"
-          variant="outline"
-          loading={add.isPending}
-          disabled={!text.trim()}
-        >
-          Add note
-        </Button>
-      </form>
-    </Card>
+      onAdd={(text, { onSuccess }) =>
+        add.mutate(
+          { id: order.id, text },
+          { onSuccess, onError: (err) => toast.error(err.message) },
+        )
+      }
+    />
   );
 }
 
@@ -371,7 +334,7 @@ function OrderView({ order }) {
             </div>
           </Card>
 
-          <Notes order={order} />
+          <OrderNotes order={order} />
         </div>
 
         <aside className="space-y-6">
@@ -379,7 +342,19 @@ function OrderView({ order }) {
             <Timeline steps={steps} />
           </Card>
 
-          <Card title="Customer">
+          <Card
+            title="Customer"
+            action={
+              order.customerId && (
+                <Link
+                  to={`/customers/${order.customerId}`}
+                  className="text-xs text-gold-dark hover:underline"
+                >
+                  View profile
+                </Link>
+              )
+            }
+          >
             <p className="font-medium text-ink">{order.customer.name}</p>
             <p className="text-sm text-muted">{order.customer.email}</p>
             <p className="mt-1 text-sm text-ink tabular-nums">+91 {order.customer.phone}</p>
@@ -399,11 +374,18 @@ function OrderView({ order }) {
               </Button>
             </div>
             <p className="mt-4 border-t border-line pt-3 text-xs text-muted">
-              {order.customerStats.orders} {order.customerStats.orders === 1 ? 'order' : 'orders'} ·{' '}
-              {formatPrice(order.customerStats.spent)} spent
+              {order.customerStats.orders} {order.customerStats.orders === 1 ? 'order' : 'orders'}
+              {order.customerStats.spent !== undefined &&
+                ` · ${formatPrice(order.customerStats.spent)} spent`}
               {order.customerStats.returns > 0 &&
                 ` · ${order.customerStats.returns} ${order.customerStats.returns === 1 ? 'return' : 'returns'}`}
             </p>
+            {order.customerStats.codOff && (
+              <p className="mt-2 flex gap-1.5 text-xs text-warning">
+                <Ban className="mt-px size-3.5 shrink-0" />
+                Cash on delivery is off for this customer ({order.customerStats.codOff.reason}).
+              </p>
+            )}
           </Card>
 
           <Card

@@ -515,7 +515,17 @@ function ReturnView({ ret }) {
           <Card title="Progress">
             <Timeline steps={steps} />
           </Card>
-          <Card title="Customer">
+          <Card
+            title="Customer"
+            action={
+              <Link
+                to={`/customers/${ret.order.customerId}`}
+                className="text-xs text-gold-dark hover:underline"
+              >
+                View profile
+              </Link>
+            }
+          >
             <p className="font-medium text-ink">{ret.order.customer.name}</p>
             <p className="text-sm text-ink tabular-nums">+91 {ret.order.customer.phone}</p>
             <div className="mt-3 flex gap-2">

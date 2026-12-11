@@ -19,6 +19,8 @@ export const PERMISSIONS = Object.freeze({
   ORDERS: 'orders.manage',
   RETURNS: 'returns.manage',
   CUSTOMERS: 'customers.view',
+  /** Download the customer list (phone numbers, emails). Owner only. */
+  CUSTOMERS_EXPORT: 'customers.export',
   PRODUCTS: 'products.manage',
   CATEGORIES: 'categories.manage',
   CONTENT: 'content.manage',

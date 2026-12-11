@@ -1,6 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDb, updateDb } from '@/demo/db';
+import { can, PERMISSIONS as P } from '@/config/permissions';
 import { actor, ApiError, wait } from '@/demo/http';
+import { sessionStore } from '@/features/auth/session';
+import { summarize } from '@/features/customers/customersApi';
 import { COD_CALL_ABOVE } from '@/features/dashboard/dashboardApi';
 import { canCancel, nextStatus, ORDER_STATUS, ORDER_TABS } from './orderStatus';
 
@@ -88,16 +91,17 @@ export async function getOrder(id) {
   const order = db.orders.find((o) => o.id === id);
   if (!order) throw new ApiError(404, 'This order doesn’t exist.');
   const image = imageFor(db);
-  const customerOrders = db.orders.filter((o) => o.customerId === order.customerId);
+  const customer = db.customers.find((c) => c.id === order.customerId);
+  const stats = summarize(db.orders.filter((o) => o.customerId === order.customerId));
   return {
     ...order,
     items: order.items.map((i) => ({ ...i, image: image(i.productId) })),
     customerStats: {
-      orders: customerOrders.length,
-      spent: customerOrders
-        .filter((o) => o.status !== 'cancelled')
-        .reduce((sum, o) => sum + o.total, 0),
-      returns: customerOrders.filter((o) => o.returnRequest).length,
+      orders: stats.orders,
+      returns: stats.returns,
+      // Sales figures only for people who may see them.
+      ...(can(sessionStore.get().user, P.REPORTS) && { spent: stats.spent }),
+      codOff: customer?.codOff ?? null,
     },
   };
 }

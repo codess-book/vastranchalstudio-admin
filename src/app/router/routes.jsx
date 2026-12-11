@@ -15,7 +15,6 @@ const comingSoon = page(() => import('@/pages/ComingSoonPage'));
 
 /** Sections built in the next steps; each shows what it will be for. */
 const UPCOMING = [
-  'customers',
   'coupons',
   'categories',
   'stock-alerts',
@@ -91,6 +90,18 @@ export const router = createBrowserRouter([
                     path: ':id',
                     handle: { nav: '/returns', trail: ['Sales', 'Returns', 'Return'] },
                     lazy: page(() => import('@/pages/returns/ReturnDetailPage')),
+                  },
+                ],
+              },
+              {
+                path: 'customers',
+                handle: { nav: '/customers' },
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/customers/CustomersPage')) },
+                  {
+                    path: ':id',
+                    handle: { nav: '/customers', trail: ['Sales', 'Customers', 'Customer'] },
+                    lazy: page(() => import('@/pages/customers/CustomerDetailPage')),
                   },
                 ],
               },

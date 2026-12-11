@@ -109,6 +109,17 @@ export const GUIDE_GROUPS = [
         ],
       },
       {
+        id: 'customer',
+        title: 'Look up a customer, or stop cash on delivery for someone',
+        to: '/customers',
+        steps: [
+          'Open Customers and search by name, phone (the last 4 digits are enough) or email.',
+          'Open someone to see every order and return, their usual size and what they buy most.',
+          'Add a team note for anything the next person should know, like “Prefers a call before delivery”.',
+          'If they keep refusing parcels, click “Turn off cash on delivery” and choose why. They can still order and pay online, and “Turn back on” undoes it.',
+        ],
+      },
+      {
         id: 'coupon',
         title: 'Create a discount code',
         to: '/coupons',
