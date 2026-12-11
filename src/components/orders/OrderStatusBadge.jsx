@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ORDER_STATUS } from '@/features/orders/orderStatus';
 import { cn } from '@/utils/cn';
 
@@ -10,17 +11,18 @@ const TONES = {
 };
 
 export function OrderStatusBadge({ status, className }) {
-  const meta = ORDER_STATUS[status] ?? { label: status, tone: 'neutral' };
+  const { t } = useTranslation();
+  const tone = ORDER_STATUS[status]?.tone ?? 'neutral';
   return (
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs leading-none font-medium whitespace-nowrap',
-        TONES[meta.tone],
+        TONES[tone],
         className,
       )}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {meta.label}
+      {t(`orderStatus.${status}`, { defaultValue: status })}
     </span>
   );
 }

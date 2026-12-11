@@ -1,4 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Card } from '@/components/ui/PageHeader';
 import { can, PERMISSIONS as P } from '@/config/permissions';
@@ -6,56 +7,42 @@ import { createPersistentStore } from '@/lib/createPersistentStore';
 import { cn } from '@/utils/cn';
 
 /**
- * First-run checklist. Ticks are manual for now; once the API exists each
+ * First-run checklist (words: dashboard:setup.<id>). Ticks are manual for now; once the API exists each
  * step is marked done from real data (e.g. "has at least one product").
  */
 const SETUP_STEPS = [
   {
     id: 'details',
-    title: 'Add your store details',
-    why: 'Business name, address and GSTIN print on every invoice.',
     to: '/settings?tab=legal',
     permission: P.SETTINGS,
   },
   {
     id: 'categories',
-    title: 'Set up categories and their cover photos',
-    why: 'They build the menu and the “Shop by category” arches on the home page.',
     to: '/categories',
     permission: P.CATEGORIES,
   },
   {
     id: 'products',
-    title: 'Add your first products',
-    why: 'Photos, sizes, stock and prices. New ones show in “New arrivals” by themselves.',
     to: '/products',
     permission: P.PRODUCTS,
   },
   {
     id: 'banners',
-    title: 'Upload the home page slideshow',
-    why: 'The first thing every visitor sees. 3 to 5 of your best photos.',
     to: '/banners',
     permission: P.CONTENT,
   },
   {
     id: 'reels',
-    title: 'Add your Instagram reels',
-    why: 'Videos for “Watch & shop”, each linked to the products in it.',
     to: '/reels',
     permission: P.CONTENT,
   },
   {
     id: 'pages',
-    title: 'Check About us and the policy pages',
-    why: 'Payment providers ask for clear return and refund policies.',
     to: '/pages',
     permission: P.CONTENT,
   },
   {
     id: 'team',
-    title: 'Invite your team',
-    why: 'Give packing staff their own sign-in instead of sharing yours.',
     to: '/team',
     permission: P.TEAM,
   },
@@ -65,6 +52,7 @@ const doneStore = createPersistentStore('vsa:setup-done', []);
 
 /** Hidden once every step is ticked; returns null for roles with no steps. */
 export function SetupChecklist({ user, className }) {
+  const { t } = useTranslation('dashboard');
   const done = doneStore.useValue();
   const steps = SETUP_STEPS.filter((step) => can(user, step.permission));
   const finished = steps.filter((step) => done.includes(step.id)).length;
@@ -75,8 +63,8 @@ export function SetupChecklist({ user, className }) {
 
   return (
     <Card
-      title="Set up your store"
-      description={`${finished} of ${steps.length} done. Tick a step once it’s finished.`}
+      title={t('setup.title')}
+      description={t('setup.progress', { done: finished, total: steps.length })}
       bodyClassName="p-0"
       className={className}
       action={
@@ -91,13 +79,14 @@ export function SetupChecklist({ user, className }) {
       <ol className="divide-y divide-line">
         {steps.map((step) => {
           const isDone = done.includes(step.id);
+          const title = t(`setup.${step.id}.title`);
           return (
             <li key={step.id} className="flex items-start gap-4 px-5 py-4">
               <button
                 type="button"
                 onClick={() => toggle(step.id)}
                 aria-pressed={isDone}
-                aria-label={isDone ? `Mark “${step.title}” not done` : `Mark “${step.title}” done`}
+                aria-label={t(isDone ? 'setup.markNotDone' : 'setup.markDone', { step: title })}
                 className={cn(
                   'mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border transition-colors',
                   isDone ? 'border-success bg-success text-white' : 'border-line hover:border-gold',
@@ -112,16 +101,16 @@ export function SetupChecklist({ user, className }) {
                     isDone ? 'text-muted line-through' : 'text-ink',
                   )}
                 >
-                  {step.title}
+                  {title}
                 </p>
-                <p className="mt-0.5 text-xs text-muted">{step.why}</p>
+                <p className="mt-0.5 text-xs text-muted">{t(`setup.${step.id}.why`)}</p>
               </div>
               {!isDone && (
                 <Link
                   to={step.to}
                   className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium tracking-[0.12em] text-gold-dark uppercase hover:underline"
                 >
-                  Start <ArrowRight className="size-3.5" />
+                  {t('setup.start')} <ArrowRight className="size-3.5" />
                 </Link>
               )}
             </li>

@@ -1,5 +1,7 @@
 {
-  "language": { "label": "Language" },
+  "language": {
+    "label": "Language"
+  },
   "time": {
     "justNow": "just now",
     "minutesAgo_one": "{{count}} min ago",
@@ -9,7 +11,12 @@
     "yesterday": "yesterday"
   },
   "nav": {
-    "groups": { "sales": "Sales", "catalog": "Catalog", "website": "Website", "admin": "Admin" },
+    "groups": {
+      "sales": "Sales",
+      "catalog": "Catalog",
+      "website": "Website",
+      "admin": "Admin"
+    },
     "items": {
       "dashboard": {
         "label": "Dashboard",
@@ -27,7 +34,10 @@
         "label": "Customers",
         "hint": "Who bought what, their addresses and order history."
       },
-      "coupons": { "label": "Coupons", "hint": "Discount codes like WELCOME10 for the checkout." },
+      "coupons": {
+        "label": "Coupons",
+        "hint": "Discount codes like WELCOME10 for the checkout."
+      },
       "products": {
         "label": "Products",
         "hint": "Add products with photos, sizes, stock and prices."
@@ -56,13 +66,22 @@
         "label": "Lookbook",
         "hint": "The styled looks in the dark Lookbook section of the home page."
       },
-      "pages": { "label": "Pages", "hint": "About us, policies and FAQs." },
-      "team": { "label": "Team", "hint": "Who can sign in to this admin and what they can do." },
+      "pages": {
+        "label": "Pages",
+        "hint": "About us, policies and FAQs."
+      },
+      "team": {
+        "label": "Team",
+        "hint": "Who can sign in to this admin and what they can do."
+      },
       "settings": {
         "label": "Settings",
         "hint": "Store details, contact numbers, social links and the top bar text."
       },
-      "help": { "label": "Help & guide", "hint": "How to do common jobs, step by step." }
+      "help": {
+        "label": "Help & guide",
+        "hint": "How to do common jobs, step by step."
+      }
     }
   },
   "trail": {
@@ -83,9 +102,18 @@
     "notFound": "Not found"
   },
   "roles": {
-    "super_admin": { "label": "Owner", "description": "Full access, including team and settings" },
-    "manager": { "label": "Manager", "description": "Catalog, orders, customers and storefront" },
-    "staff": { "label": "Staff", "description": "Orders, returns and customer support" },
+    "super_admin": {
+      "label": "Owner",
+      "description": "Full access, including team and settings"
+    },
+    "manager": {
+      "label": "Manager",
+      "description": "Catalog, orders, customers and storefront"
+    },
+    "staff": {
+      "label": "Staff",
+      "description": "Orders, returns and customer support"
+    },
     "member": "team member"
   },
   "layout": {
@@ -106,7 +134,10 @@
     "taglineEnd": "run.",
     "footer": "Team access only. Sign-ins and changes are logged."
   },
-  "password": { "show": "Show password", "hide": "Hide password" },
+  "password": {
+    "show": "Show password",
+    "hide": "Hide password"
+  },
   "actions": {
     "close": "Close",
     "cancel": "Cancel",
@@ -177,5 +208,19 @@
   "routeError": {
     "title": "Something went wrong",
     "text": "Please refresh the page or try again in a moment."
+  },
+  "orderStatus": {
+    "placed": "New",
+    "confirmed": "Confirmed",
+    "packed": "Packed",
+    "shipped": "Shipped",
+    "out_for_delivery": "Out for delivery",
+    "delivered": "Delivered",
+    "cancelled": "Cancelled"
+  },
+  "payment": {
+    "cod": "Cash on delivery",
+    "upi": "UPI",
+    "card": "Card"
   }
 }

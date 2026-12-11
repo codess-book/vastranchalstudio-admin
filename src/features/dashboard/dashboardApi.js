@@ -11,16 +11,16 @@ const { DAY, HOUR, startOfDay } = demoTime;
 /** Big cash-on-delivery orders worth a quick confirmation call. */
 export const COD_CALL_ABOVE = 5000;
 
-export const RANGES = [
-  { id: 'today', label: 'Today', compare: 'vs same time yesterday' },
-  { id: '7d', label: '7 days', compare: 'vs previous 7 days' },
-  { id: '30d', label: '30 days', compare: 'vs previous 30 days' },
-  { id: '90d', label: '3 months', compare: 'vs previous 3 months' },
-];
+/** Date ranges; their words are dashboard:ranges.<id> and dashboard:compare.<id>. */
+export const RANGES = ['today', '7d', '30d', '90d'];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The current period, the one before it, and how to slice it into columns. */
+/**
+ * The current period, the one before it, and how to slice it into columns.
+ * Columns carry times only; the screen writes them in the admin language.
+ * bucket: 'hour' (today), 'weekday' (7 days), 'day' (30 days) or 'week' (3 months).
+ */
 function periodFor(range, now) {
   const today = startOfDay(now);
   if (range === 'today') {
@@ -29,11 +29,10 @@ function periodFor(range, now) {
       end: now,
       prevStart: today - DAY,
       prevEnd: now - DAY,
+      bucket: 'hour',
       buckets: Array.from({ length: new Date(now).getHours() + 1 }, (_, h) => ({
         start: today + h * HOUR,
         end: today + (h + 1) * HOUR,
-        label: hourLabel(h),
-        full: `${hourLabel(h)} to ${hourLabel(h + 1)}`,
       })),
     };
   }
@@ -42,30 +41,17 @@ function periodFor(range, now) {
   const start = today - (days - 1) * DAY;
   const buckets = [];
   for (let t = start; t <= today; t += step * DAY) {
-    const end = Math.min(t + step * DAY, today + DAY);
-    buckets.push({
-      start: t,
-      end,
-      label: dayLabel(t, range === '7d'),
-      full: step === 1 ? longDay(t) : `${dayLabel(t)} to ${dayLabel(Math.min(end - DAY, today))}`,
-    });
+    buckets.push({ start: t, end: Math.min(t + step * DAY, today + DAY) });
   }
-  return { start, end: now, prevStart: start - days * DAY, prevEnd: start, buckets };
+  return {
+    start,
+    end: now,
+    prevStart: start - days * DAY,
+    prevEnd: start,
+    bucket: range === '7d' ? 'weekday' : step === 1 ? 'day' : 'week',
+    buckets,
+  };
 }
-
-function hourLabel(h) {
-  const hour = h % 24;
-  if (hour === 0) return '12am';
-  if (hour === 12) return '12pm';
-  return hour < 12 ? `${hour}am` : `${hour - 12}pm`;
-}
-const dayLabel = (ms, weekday = false) =>
-  new Date(ms).toLocaleDateString(
-    'en-IN',
-    weekday ? { weekday: 'short' } : { day: 'numeric', month: 'short' },
-  );
-const longDay = (ms) =>
-  new Date(ms).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
 const counts = (order) => order.status !== 'cancelled';
 
@@ -93,8 +79,8 @@ export async function fetchDashboard(range) {
   const series = period.buckets.map((bucket) => {
     const list = current.list.filter((o) => o.placedAt >= bucket.start && o.placedAt < bucket.end);
     return {
-      label: bucket.label,
-      full: bucket.full,
+      start: bucket.start,
+      end: bucket.end,
       sales: list.reduce((sum, o) => sum + o.total, 0),
       orders: list.length,
     };
@@ -120,7 +106,8 @@ export async function fetchDashboard(range) {
       row.units += item.quantity;
       row.revenue += revenue;
       byProduct.set(item.slug, row);
-      const label = product ? categoryLabel(product.category) : 'Other';
+      // Category names are the store's own words (null: no longer in a category).
+      const label = product ? categoryLabel(product.category) : null;
       byCategory.set(label, (byCategory.get(label) ?? 0) + revenue);
     }
   }
@@ -147,6 +134,7 @@ export async function fetchDashboard(range) {
       newCustomers: [current.newCustomers, previous.newCustomers],
     },
     series,
+    bucket: period.bucket,
     topProducts: [...byProduct.values()]
       .sort((a, b) => b.units - a.units || b.revenue - a.revenue)
       .slice(0, 5),

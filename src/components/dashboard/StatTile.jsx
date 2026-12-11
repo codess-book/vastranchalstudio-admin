@@ -1,10 +1,12 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
 /** Change vs the period before, as an arrow, a percent and a word: never colour alone. */
 function Delta({ current, previous, compare }) {
+  const { t } = useTranslation('dashboard');
   if (!previous) {
-    return <p className="mt-2 text-xs text-muted">{current ? 'Nothing to compare yet' : '—'}</p>;
+    return <p className="mt-2 text-xs text-muted">{current ? t('delta.nothingToCompare') : '—'}</p>;
   }
   const change = (current - previous) / previous;
   const rounded = Math.round(change * 100);
@@ -20,7 +22,7 @@ function Delta({ current, previous, compare }) {
         )}
       >
         <Icon className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
-        <span className="sr-only">{flat ? 'No change' : up ? 'Up' : 'Down'}</span>
+        <span className="sr-only">{t(flat ? 'delta.same' : up ? 'delta.up' : 'delta.down')}</span>
         {flat ? '0%' : `${Math.abs(rounded)}%`}
       </span>
       {compare}

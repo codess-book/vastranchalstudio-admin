@@ -1,0 +1,151 @@
+{
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "intro": {
+    "withSales": "What needs you today, and how the store is selling.",
+    "staff": "Orders and returns that need you today."
+  },
+  "salesTitle": "How the store is selling",
+  "dates": "Dates",
+  "ranges": { "today": "Today", "7d": "7 days", "30d": "30 days", "90d": "3 months" },
+  "compare": {
+    "today": "vs same time yesterday",
+    "7d": "vs previous 7 days",
+    "30d": "vs previous 30 days",
+    "90d": "vs previous 3 months"
+  },
+  "loading": "Loading numbers",
+  "loadFailed": "The numbers didn’t load.",
+  "kpi": {
+    "sales": "Sales",
+    "orders": "Orders",
+    "average": "Average order",
+    "newCustomers": "New customers"
+  },
+  "delta": {
+    "nothingToCompare": "Nothing to compare yet",
+    "same": "No change",
+    "up": "Up",
+    "down": "Down"
+  },
+  "ordersCount_one": "{{count}} order",
+  "ordersCount_other": "{{count}} orders",
+  "itemsCount_one": "{{count}} item",
+  "itemsCount_other": "{{count}} items",
+  "chart": {
+    "byHour": "Sales by hour",
+    "byDay": "Sales by day",
+    "byWeek": "Sales by week",
+    "description": "Cancelled orders are left out. Point at a column to see its numbers.",
+    "showAs": "Show as",
+    "chart": "Chart",
+    "table": "Table",
+    "when": "When",
+    "hourRange": "{{from}} to {{to}}",
+    "weekRange": "{{from}} to {{to}}"
+  },
+  "bestSellers": {
+    "title": "Best sellers",
+    "description": "Most pieces sold in these dates.",
+    "empty": "No sales for these dates yet.",
+    "sold": "sold"
+  },
+  "byCategory": "Sales by category",
+  "noCategory": "No category",
+  "payments": { "title": "How customers pay", "description": "Share of orders." },
+  "meterEmpty": "Nothing yet for these dates.",
+  "updated": "Updated {{when}}. Refreshes every minute while this page is open.",
+  "mapCard": {
+    "title": "Where is each photo from?",
+    "text": "A map of your home page showing where to change every photo, video and line of text."
+  },
+  "attention": {
+    "title": "Needs your attention",
+    "description": "Work waiting on you right now, oldest first.",
+    "allClear": "All caught up. Nothing is waiting on you.",
+    "nothing": "Nothing waiting.",
+    "toConfirm": {
+      "title_one": "New order to confirm",
+      "title_other": "New orders to confirm",
+      "why": "Check the details and confirm, so the customer knows it is coming."
+    },
+    "bigCod": {
+      "title_one": "Big cash-on-delivery order to call",
+      "title_other": "Big cash-on-delivery orders to call",
+      "why": "Over {{amount}}. A quick call cuts down on refused parcels."
+    },
+    "toPack": {
+      "title_one": "Order to pack",
+      "title_other": "Orders to pack",
+      "why": "Confirmed and waiting. Print the packing slip from the order."
+    },
+    "toShip": {
+      "title_one": "Packed, ready for the courier",
+      "title_other": "Packed, ready for the courier",
+      "why": "Book the pickup so they leave today."
+    },
+    "returns": {
+      "title_one": "Return request to review",
+      "title_other": "Return requests to review",
+      "why": "Approve to book the pickup, or reply with a reason."
+    },
+    "lowStock": {
+      "title_one": "Size running low",
+      "title_other": "Sizes running low",
+      "why": "Only 1 or 2 pieces left. Restock or they will show as sold out."
+    },
+    "wanted": {
+      "title_one": "Shopper wants sold-out sizes ({{sizes}} sizes)",
+      "title_other": "Shoppers want sold-out sizes ({{sizes}} sizes)",
+      "why": "They tapped “Notify me”. Restock and they get a message."
+    }
+  },
+  "recent": {
+    "title": "Latest orders",
+    "description": "The newest first. Open one to confirm or pack it.",
+    "all": "All orders",
+    "order": "Order",
+    "customer": "Customer",
+    "payment": "Payment",
+    "amount": "Amount",
+    "status": "Status"
+  },
+  "setup": {
+    "title": "Set up your store",
+    "progress": "{{done}} of {{total}} done. Tick a step once it’s finished.",
+    "markDone": "Mark “{{step}}” done",
+    "markNotDone": "Mark “{{step}}” not done",
+    "start": "Start",
+    "details": {
+      "title": "Add your store details",
+      "why": "Business name, address and GSTIN print on every invoice."
+    },
+    "categories": {
+      "title": "Set up categories and their cover photos",
+      "why": "They build the menu and the “Shop by category” arches on the home page."
+    },
+    "products": {
+      "title": "Add your first products",
+      "why": "Photos, sizes, stock and prices. New ones show in “New arrivals” by themselves."
+    },
+    "banners": {
+      "title": "Upload the home page slideshow",
+      "why": "The first thing every visitor sees. 3 to 5 of your best photos."
+    },
+    "reels": {
+      "title": "Add your Instagram reels",
+      "why": "Videos for “Watch & shop”, each linked to the products in it."
+    },
+    "pages": {
+      "title": "Check About us and the policy pages",
+      "why": "Payment providers ask for clear return and refund policies."
+    },
+    "team": {
+      "title": "Invite your team",
+      "why": "Give packing staff their own sign-in instead of sharing yours."
+    }
+  }
+}

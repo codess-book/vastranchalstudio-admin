@@ -1,11 +1,14 @@
+import { useTranslation } from 'react-i18next';
+
 /**
  * Shares of a whole as labelled bars: one hue on a light track, the number
  * written beside it, so it reads without the bar.
  *
  *   rows: [{ label: 'Sarees', share: 0.42, value: '₹1.2L' }]
  */
-export function MeterList({ rows, empty = 'Nothing yet for these dates.' }) {
-  if (rows.length === 0) return <p className="text-sm text-muted">{empty}</p>;
+export function MeterList({ rows, empty }) {
+  const { t } = useTranslation('dashboard');
+  if (rows.length === 0) return <p className="text-sm text-muted">{empty ?? t('meterEmpty')}</p>;
   return (
     <ul className="space-y-3.5">
       {rows.map((row) => (

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
 /** Rounds an axis top up to 1, 2, 2.5 or 5 × a power of ten. */
@@ -24,6 +25,7 @@ export function ColumnChart({
   showTable = false,
   className,
 }) {
+  const { t } = useTranslation('dashboard');
   const [active, setActive] = useState(null);
   const id = useId();
   const ticks = niceTicks(Math.max(...data.map((d) => d.value)));
@@ -36,9 +38,9 @@ export function ColumnChart({
         <table className="w-full text-sm">
           <thead className="sticky top-0 bg-white text-left text-xs text-muted">
             <tr className="border-b border-line">
-              <th className="py-2 font-medium">When</th>
+              <th className="py-2 font-medium">{t('chart.when')}</th>
               <th className="py-2 text-right font-medium">{valueName}</th>
-              <th className="py-2 text-right font-medium">Orders</th>
+              <th className="py-2 text-right font-medium">{t('kpi.orders')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">

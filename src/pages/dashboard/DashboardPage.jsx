@@ -1,5 +1,6 @@
 import { ArrowRight, BarChart3, Map, Table2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { ColumnChart } from '@/components/charts/ColumnChart';
 import { AttentionList } from '@/components/dashboard/AttentionList';
@@ -13,15 +14,46 @@ import { Card, PageHeader } from '@/components/ui/PageHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { can, PERMISSIONS as P } from '@/config/permissions';
 import { RANGES, useDashboard } from '@/features/dashboard/dashboardApi';
-import { PAYMENT_METHODS } from '@/features/orders/orderStatus';
 import { useAdminAuth } from '@/features/auth/session';
 import { cn } from '@/utils/cn';
-import { formatCount, formatPrice, formatPriceShort, timeAgo } from '@/utils/format';
+import {
+  formatCount,
+  formatDate,
+  formatPrice,
+  formatPriceShort,
+  formatTime,
+  timeAgo,
+} from '@/utils/format';
 
 const greeting = () => {
   const hour = new Date().getHours();
-  return hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
 };
+
+/** A chart column's short label and its full name, in the admin language. */
+function columnLabels(t, bucket, { start, end }) {
+  const day = { day: 'numeric', month: 'short' };
+  if (bucket === 'hour') {
+    const label = formatTime(start).replace(':00', '');
+    return {
+      label,
+      full: t('chart.hourRange', { from: label, to: formatTime(end).replace(':00', '') }),
+    };
+  }
+  if (bucket === 'week') {
+    return {
+      label: formatDate(start, day),
+      full: t('chart.weekRange', {
+        from: formatDate(start, day),
+        to: formatDate(Math.min(end - 1, Date.now()), day),
+      }),
+    };
+  }
+  return {
+    label: formatDate(start, bucket === 'weekday' ? { weekday: 'short' } : day),
+    full: formatDate(start, { weekday: 'short', ...day }),
+  };
+}
 
 /** Two-way switch drawn as a segmented control. */
 function Segmented({ label, options, value, onChange, className }) {
@@ -52,8 +84,9 @@ function Segmented({ label, options, value, onChange, className }) {
 }
 
 function DashboardSkeleton() {
+  const { t } = useTranslation('dashboard');
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading numbers">
+    <div className="space-y-6" aria-busy="true" aria-label={t('loading')}>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-28" />
@@ -65,17 +98,18 @@ function DashboardSkeleton() {
 }
 
 function SalesReport({ range }) {
+  const { t } = useTranslation('dashboard');
   const { data, isPending, isError, refetch, isPlaceholderData, isFetching } = useDashboard(range);
   const [view, setView] = useState('chart');
-  const meta = RANGES.find((r) => r.id === range);
+  const compare = t(`compare.${range}`);
 
   if (isPending) return <DashboardSkeleton />;
   if (isError) {
     return (
       <Card>
-        <p className="text-sm text-ink">The numbers didn’t load.</p>
+        <p className="text-sm text-ink">{t('loadFailed')}</p>
         <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
-          Try again
+          {t('common:actions.tryAgain')}
         </Button>
       </Card>
     );
@@ -83,10 +117,9 @@ function SalesReport({ range }) {
 
   const { kpis, series } = data;
   const chartData = series.map((d) => ({
-    label: d.label,
-    full: d.full,
+    ...columnLabels(t, data.bucket, d),
     value: d.sales,
-    detail: `${d.orders} ${d.orders === 1 ? 'order' : 'orders'}`,
+    detail: t('ordersCount', { count: d.orders }),
   }));
 
   return (
@@ -98,103 +131,102 @@ function SalesReport({ range }) {
     >
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile
-          label="Sales"
+          label={t('kpi.sales')}
           value={formatPrice(kpis.sales[0])}
           current={kpis.sales[0]}
           previous={kpis.sales[1]}
-          compare={meta.compare}
+          compare={compare}
         />
         <StatTile
-          label="Orders"
+          label={t('kpi.orders')}
           value={formatCount(kpis.orders[0])}
           current={kpis.orders[0]}
           previous={kpis.orders[1]}
-          compare={meta.compare}
+          compare={compare}
         />
         <StatTile
-          label="Average order"
+          label={t('kpi.average')}
           value={formatPrice(kpis.average[0])}
           current={kpis.average[0]}
           previous={kpis.average[1]}
-          compare={meta.compare}
+          compare={compare}
         />
         <StatTile
-          label="New customers"
+          label={t('kpi.newCustomers')}
           value={formatCount(kpis.newCustomers[0])}
           current={kpis.newCustomers[0]}
           previous={kpis.newCustomers[1]}
-          compare={meta.compare}
+          compare={compare}
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card
-          title={
-            range === 'today' ? 'Sales by hour' : range === '90d' ? 'Sales by week' : 'Sales by day'
-          }
-          description="Cancelled orders are left out. Point at a column to see its numbers."
+          title={t(
+            range === 'today' ? 'chart.byHour' : range === '90d' ? 'chart.byWeek' : 'chart.byDay',
+          )}
+          description={t('chart.description')}
           action={
             <Segmented
-              label="Show as"
+              label={t('chart.showAs')}
               value={view}
               onChange={setView}
               options={[
-                { id: 'chart', label: 'Chart', icon: BarChart3 },
-                { id: 'table', label: 'Table', icon: Table2 },
+                { id: 'chart', label: t('chart.chart'), icon: BarChart3 },
+                { id: 'table', label: t('chart.table'), icon: Table2 },
               ]}
             />
           }
         >
           <ColumnChart
             data={chartData}
-            valueName="Sales"
+            valueName={t('kpi.sales')}
             formatValue={formatPrice}
             formatTick={formatPriceShort}
             showTable={view === 'table'}
           />
         </Card>
 
-        <Card title="Best sellers" description="Most pieces sold in these dates.">
+        <Card title={t('bestSellers.title')} description={t('bestSellers.description')}>
           <TopProducts products={data.topProducts} />
         </Card>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <RecentOrders orders={data.recentOrders} now={data.generatedAt} />
         <div className="space-y-6">
-          <Card title="Sales by category">
+          <Card title={t('byCategory')}>
             <MeterList
               rows={data.categories.map((c) => ({
-                label: c.label,
+                label: c.label ?? t('noCategory'),
                 share: c.share,
                 value: formatPriceShort(c.revenue),
               }))}
             />
           </Card>
-          <Card title="How customers pay" description="Share of orders.">
+          <Card title={t('payments.title')} description={t('payments.description')}>
             <MeterList
               rows={data.payments.map((p) => ({
-                label: PAYMENT_METHODS[p.method],
+                label: t(`common:payment.${p.method}`),
                 share: p.share,
-                value: `${p.orders} orders`,
+                value: t('ordersCount', { count: p.orders }),
               }))}
             />
           </Card>
         </div>
       </div>
 
-      <p className="text-xs text-muted">
-        Updated {timeAgo(data.generatedAt)}. Refreshes every minute while this page is open.
-      </p>
+      <p className="text-xs text-muted">{t('updated', { when: timeAgo(data.generatedAt) })}</p>
     </div>
   );
 }
 
 export default function DashboardPage() {
+  const { t } = useTranslation('dashboard');
   const { user } = useAdminAuth();
   const [hello] = useState(greeting);
   const [params, setParams] = useSearchParams();
-  const range = RANGES.some((r) => r.id === params.get('range')) ? params.get('range') : '7d';
+  const range = RANGES.includes(params.get('range')) ? params.get('range') : '7d';
   const seesSales = can(user, P.REPORTS);
   // Attention counts and latest orders come from the same call; any range will do.
   const { data } = useDashboard(range);
@@ -214,14 +246,10 @@ export default function DashboardPage() {
       <PageHeader
         title={
           <>
-            {hello}, <em className="text-gold-dark">{user.name.split(' ')[0]}</em>
+            {t(`greeting.${hello}`)}, <em className="text-gold-dark">{user.name.split(' ')[0]}</em>
           </>
         }
-        description={
-          seesSales
-            ? 'What needs you today, and how the store is selling.'
-            : 'Orders and returns that need you today.'
-        }
+        description={seesSales ? t('intro.withSales') : t('intro.staff')}
       />
 
       <div className="space-y-8">
@@ -235,13 +263,13 @@ export default function DashboardPage() {
           <section aria-labelledby="sales-title" className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 id="sales-title" className="font-serif text-2xl text-ink">
-                How the store is selling
+                {t('salesTitle')}
               </h2>
               <Segmented
-                label="Dates"
+                label={t('dates')}
                 value={range}
                 onChange={setRange}
-                options={RANGES}
+                options={RANGES.map((id) => ({ id, label: t(`ranges.${id}`) }))}
                 className="max-w-full overflow-x-auto"
               />
             </div>
@@ -262,10 +290,8 @@ export default function DashboardPage() {
               <Map className="size-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-serif text-xl text-ink">Where is each photo from?</span>
-              <span className="mt-0.5 block text-sm text-muted">
-                A map of your home page showing where to change every photo, video and line of text.
-              </span>
+              <span className="block font-serif text-xl text-ink">{t('mapCard.title')}</span>
+              <span className="mt-0.5 block text-sm text-muted">{t('mapCard.text')}</span>
             </span>
             <ArrowRight className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-gold-dark" />
           </Link>
