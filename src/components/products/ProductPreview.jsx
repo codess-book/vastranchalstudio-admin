@@ -2,7 +2,7 @@ import { Check, Heart, Minus } from 'lucide-react';
 import { useState } from 'react';
 import { StoredImage } from '@/components/media/StoredImage';
 import {
-  CATEGORIES,
+  findCategory,
   COLORS,
   discountPercent,
   NEW_WITHIN_DAYS,
@@ -20,7 +20,7 @@ export function ProductCardPreview({ product }) {
   const [hover, setHover] = useState(false);
   const [front, back] = product.images;
   const off = discountPercent(product.price, product.mrp);
-  const category = CATEGORIES[product.category]?.label;
+  const category = findCategory(product.category)?.label;
 
   return (
     <article
@@ -91,7 +91,7 @@ export function ProductCardPreview({ product }) {
 export function WhereItShows({ product, createdAt }) {
   const [now] = useState(() => Date.now());
   const live = product.status === 'active';
-  const category = CATEGORIES[product.category];
+  const category = findCategory(product.category);
   const off = discountPercent(product.price, product.mrp);
   // A product not saved yet counts as brand new.
   const ageDays = createdAt ? (now - createdAt) / 86_400_000 : 0;

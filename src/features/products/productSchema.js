@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CATEGORIES } from '@/config/catalog';
+import { findCategory } from '@/config/catalog';
 
 const money = (what) =>
   z
@@ -21,7 +21,10 @@ export const productSchema = z
       .trim()
       .max(80, 'Keep the web address under 80 letters')
       .regex(/^[a-z0-9-]*$/, 'Use only small letters, numbers and dashes'),
-    category: z.enum(Object.keys(CATEGORIES), { error: 'Choose a category' }),
+    category: z
+      .string({ error: 'Choose a category' })
+      .min(1, 'Choose a category')
+      .refine((id) => Boolean(findCategory(id)), 'That category was removed. Choose another.'),
     status: z.enum(['active', 'draft', 'hidden']),
     images: z
       .array(

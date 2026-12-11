@@ -35,10 +35,10 @@ export const GUIDE_GROUPS = [
         title: 'Change a category photo (the arches on the home page)',
         to: '/categories',
         steps: [
-          'Open Categories and click the category, for example Sarees.',
-          'Under Cover photo, click Replace and upload a portrait photo (1200 × 1500).',
+          'Open Categories and click Edit next to the category, for example Sarees.',
+          'Under Cover photo, click Replace and upload a portrait photo (1200 × 1700).',
           'Check the preview: the top of the photo is rounded, so keep the face in the middle.',
-          'Click Save. The photo changes on the home page and on the category page.',
+          'Click “Save changes”. The photo changes on the home page and on the category page.',
         ],
       },
       {

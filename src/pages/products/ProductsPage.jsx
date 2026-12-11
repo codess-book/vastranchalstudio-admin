@@ -6,10 +6,12 @@ import { PriceCell, ProductStatusBadge, StockCell } from '@/components/products/
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Pagination } from '@/components/ui/Pagination';
+import { usePageParam } from '@/lib/usePageParam';
 import { SearchBox } from '@/components/ui/SearchBox';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { CATEGORIES } from '@/config/catalog';
+import { useCategories } from '@/features/categories/categoriesApi';
 import { useProducts } from '@/features/products/productsApi';
 import { cn } from '@/utils/cn';
 import { timeAgo } from '@/utils/format';
@@ -45,11 +47,14 @@ function ListSkeleton() {
 
 export default function ProductsPage() {
   const [params, setParams] = useSearchParams();
+  const [page, setPage] = usePageParam();
+  const { data: categories } = useCategories();
   const filters = {
     q: params.get('q') ?? '',
     category: params.get('category') ?? '',
     status: params.get('status') ?? '',
     stock: params.get('stock') ?? '',
+    page,
   };
   const { data, isPending, isFetching, isPlaceholderData } = useProducts(filters);
   const filtered = Boolean(filters.q || filters.category || filters.stock);
@@ -58,6 +63,7 @@ export default function ProductsPage() {
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
+        next.delete('page');
         if (value) next.set(key, value);
         else next.delete(key);
         return next;
@@ -130,8 +136,8 @@ export default function ProductsPage() {
           className="sm:w-56"
         >
           <option value="">All categories</option>
-          {Object.entries(CATEGORIES).map(([id, c]) => (
-            <option key={id} value={id}>
+          {(categories ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
               {c.label}
             </option>
           ))}
@@ -197,7 +203,7 @@ export default function ProductsPage() {
           )}
         >
           <p className="border-b border-line px-5 py-3 text-xs text-muted" aria-live="polite">
-            {data.items.length} {data.items.length === 1 ? 'product' : 'products'}
+            {data.pagination.total} {data.pagination.total === 1 ? 'product' : 'products'}
           </p>
 
           {/* Wide screens: table */}
@@ -293,6 +299,11 @@ export default function ProductsPage() {
               </li>
             ))}
           </ul>
+          <Pagination
+            pagination={data.pagination}
+            onPageChange={setPage}
+            noun={['product', 'products']}
+          />
         </div>
       )}
     </>

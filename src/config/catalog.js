@@ -4,21 +4,16 @@
  * until both read them from the backend.
  */
 
-/** Categories as the storefront menu groups them. Managed in step 6 (Categories). */
-export const CATEGORIES = {
-  sarees: { label: 'Sarees', group: 'Ethnic', sizeSet: 'free' },
-  kurtis: { label: 'Kurtis & Kurta Sets', group: 'Ethnic', sizeSet: 'apparel' },
-  suits: { label: 'Suits & Salwar', group: 'Ethnic', sizeSet: 'apparel' },
-  lehengas: { label: 'Lehengas', group: 'Ethnic', sizeSet: 'lehenga' },
-  dupattas: { label: 'Dupattas', group: 'Ethnic', sizeSet: 'free' },
-  tops: { label: 'Tops & Shirts', group: 'Western', sizeSet: 'apparel' },
-  dresses: { label: 'Dresses', group: 'Western', sizeSet: 'apparel' },
-  'co-ords': { label: 'Co-ord Sets', group: 'Western', sizeSet: 'apparel' },
-  bottoms: { label: 'Jeans & Trousers', group: 'Western', sizeSet: 'waist' },
-  skirts: { label: 'Skirts', group: 'Western', sizeSet: 'apparel' },
-};
+import { getContent } from '@/demo/content';
 
-export const categoryLabel = (id) => CATEGORIES[id]?.label ?? 'No category';
+/**
+ * Categories are edited in Categories (step 6) and kept with the website
+ * content. These read the current list synchronously for labels and rules;
+ * screens that show the list use useCategories() so they refresh.
+ */
+export const allCategories = () => getContent().categories;
+export const findCategory = (id) => allCategories().find((c) => c.id === id) ?? null;
+export const categoryLabel = (id) => findCategory(id)?.label ?? 'No category';
 
 /** Ready-made size lists; the team can still add or remove sizes. */
 export const SIZE_SETS = {

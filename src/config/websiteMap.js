@@ -55,7 +55,7 @@ export const HOME_SECTIONS = [
     title: 'Shop by category',
     kind: 'photo',
     what: 'Arch-shaped photos, one for each category. Each category’s cover photo is shown here and at the top of its category page.',
-    size: 'Portrait 1200 × 1500. Keep the face and outfit in the middle: the top is rounded.',
+    size: 'Portrait 1200 × 1700. Keep the face and outfit in the middle: the top is rounded.',
     editTo: '/categories',
     editLabel: 'Categories → Cover photo',
   },

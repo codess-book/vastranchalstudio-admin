@@ -20,7 +20,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
 import {
   BADGES,
-  CATEGORIES,
+  findCategory,
   COLORS,
   discountPercent,
   gstRateFor,
@@ -28,6 +28,7 @@ import {
   SIZE_SETS,
 } from '@/config/catalog';
 import { env } from '@/config/env';
+import { useCategories } from '@/features/categories/categoriesApi';
 import { emptyProduct, productSchema } from '@/features/products/productSchema';
 import {
   PRODUCT_STATUS,
@@ -131,6 +132,7 @@ function ProductForm({ product }) {
   const navigate = useNavigate();
   const save = useSaveProduct();
   const isNew = !product.id;
+  const { data: categories } = useCategories();
 
   const form = useForm({
     resolver: zodResolver(productSchema),
@@ -164,7 +166,8 @@ function ProductForm({ product }) {
   // Choosing a category on a new product fills in its usual sizes.
   useEffect(() => {
     if (!isNew || !watched.category || getValues('sizes').length > 0) return;
-    const set = SIZE_SETS[CATEGORIES[watched.category].sizeSet];
+    const set = SIZE_SETS[findCategory(watched.category)?.sizeSet];
+    if (!set) return;
     setValue(
       'sizes',
       set.sizes.map((size) => ({ size, stock: 0 })),
@@ -316,11 +319,12 @@ function ProductForm({ product }) {
                   <option value="">Choose…</option>
                   {['Ethnic', 'Western'].map((group) => (
                     <optgroup key={group} label={`${group} wear`}>
-                      {Object.entries(CATEGORIES)
-                        .filter(([, c]) => c.group === group)
-                        .map(([id, c]) => (
-                          <option key={id} value={id}>
+                      {(categories ?? [])
+                        .filter((c) => c.group === group)
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
                             {c.label}
+                            {c.visible ? '' : ' (hidden)'}
                           </option>
                         ))}
                     </optgroup>
