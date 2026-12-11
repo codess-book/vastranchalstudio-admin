@@ -7,7 +7,7 @@ import { createPersistentStore } from '@/lib/createPersistentStore';
  * shoppers see. Kept apart from the orders database so editing content never
  * reseeds sales data. The backend stores the same shapes.
  */
-const VERSION = 3;
+const VERSION = 4;
 
 const table = (title, columns, rows) => ({ title, columns, rows });
 
@@ -137,7 +137,13 @@ function seed() {
     }),
     category('skirts', 'Skirts', 'Western', 'apparel'),
   ];
-  return { version: VERSION, categories, home: seedHome(), reels: seedReels() };
+  return {
+    version: VERSION,
+    categories,
+    home: seedHome(),
+    reels: seedReels(),
+    lookbook: seedLookbook(),
+  };
 }
 
 const photo = (key, alt, width = 1200, height = 1600) => ({
@@ -255,11 +261,79 @@ function seedReels() {
   ];
 }
 
+/** The dark Lookbook band on the home page, as the storefront shows it today. */
+function seedLookbook() {
+  const look = (id, title, label, to, key, alt) => ({
+    id,
+    title,
+    label,
+    to,
+    image: { url: `demo:${key}`, alt, width: null, height: null },
+  });
+  return {
+    visible: true,
+    eyebrow: 'The Lookbook · Festive ’26',
+    heading: ['The art', 'of *drape*'],
+    text: 'Six looks, from bridal blush to easy weekend linen. Each one styled head to toe and ready to shop.',
+    looks: [
+      look(
+        'l1',
+        'Blush Bridal',
+        'Lehengas',
+        '/collections/lehengas',
+        'hero-lehenga',
+        'Blush pink bridal lehenga',
+      ),
+      look(
+        'l2',
+        'Garden Party',
+        'Co-ord Sets',
+        '/collections/co-ords',
+        'cat-co-ords',
+        'Floral printed co-ord set',
+      ),
+      look(
+        'l3',
+        'Temple Gold',
+        'Sarees',
+        '/collections/sarees',
+        'cat-sarees',
+        'Silk saree draped in the traditional style',
+      ),
+      look(
+        'l4',
+        'Ivory Evening',
+        'Dresses',
+        '/collections/dresses',
+        'hero-western',
+        'Ivory draped evening gown',
+      ),
+      look(
+        'l5',
+        'Courtyard Story',
+        'Lehengas',
+        '/collections/lehengas',
+        'cat-lehengas',
+        'Embroidered lehenga in a palace doorway',
+      ),
+      look(
+        'l6',
+        'Everyday Ease',
+        'Kurta Sets',
+        '/collections/kurtis',
+        'p3',
+        'Block print cotton kurta set',
+      ),
+    ],
+  };
+}
+
 /** Older saved content gains the parts added since, keeping what was edited. */
 function upgrade(content) {
   let next = content;
   if (next.version === 1) next = { ...next, version: 2, home: seedHome() };
   if (next.version === 2) next = { ...next, version: 3, reels: seedReels() };
+  if (next.version === 3) next = { ...next, version: 4, lookbook: seedLookbook() };
   return next;
 }
 

@@ -105,6 +105,7 @@ function Slides({ slides }) {
           {...(full ? { disabled: true } : { as: Link, to: '/banners/slides/new' })}
           variant="gold"
           size="sm"
+          className="shrink-0"
         >
           <Plus className="size-4" /> Add slide
         </Button>

@@ -32,6 +32,17 @@ export const GUIDE_GROUPS = [
         ],
       },
       {
+        id: 'lookbook',
+        title: 'Change a look in the Lookbook',
+        to: '/lookbook',
+        steps: [
+          'Open Lookbook and click the look you want to change, or “Add look” for a new one.',
+          'Upload a portrait photo (1200 × 1600). Every second look has a rounded top, so keep the face in the middle.',
+          'Give it a short name, like “Blush Bridal”, and choose what it opens: a category or a product.',
+          'Click “Save changes”. Back on the Lookbook page, the arrows change the order. The heading and text at the start are edited at the bottom of that page.',
+        ],
+      },
+      {
         id: 'category-photo',
         title: 'Change a category photo (the arches on the home page)',
         to: '/categories',

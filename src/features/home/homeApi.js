@@ -23,15 +23,16 @@ export function slideState(slide, on = today()) {
 
 const liveCount = (slides) => slides.filter((s) => slideState(s).live).length;
 
-/** "/collections/sarees" or "https://…". Anything else is a typo. */
-function checkLink(to, field = 'to') {
-  if (!to) throw new ApiError(422, 'Choose where the button goes.', field);
+/** "/collections/sarees" or "https://…". Anything else is a typo. Shared by every content editor. */
+export function checkLink(to, field = 'to', missing = 'Choose where the button goes.') {
+  if (!to) throw new ApiError(422, missing, field);
   if (!to.startsWith('/') && !/^https:\/\//.test(to)) {
     throw new ApiError(422, 'Links start with / (a page on your website) or https://.', field);
   }
 }
 
-const text = (value, max, field, label) => {
+/** Trimmed text, refused when longer than max. */
+export const text = (value, max, field, label) => {
   const v = (value ?? '').trim();
   if (v.length > max) throw new ApiError(422, `Keep ${label} under ${max} letters.`, field);
   return v;
