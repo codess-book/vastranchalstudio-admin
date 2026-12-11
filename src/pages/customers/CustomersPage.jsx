@@ -15,6 +15,7 @@ import { can, PERMISSIONS as P } from '@/config/permissions';
 import { useAdminAuth } from '@/features/auth/session';
 import { CUSTOMER_SORTS, CUSTOMER_TABS } from '@/features/customers/customerRules';
 import { useCustomers, useExportCustomers } from '@/features/customers/customersApi';
+import { useSettings } from '@/features/settings/settingsApi';
 import { cn } from '@/utils/cn';
 import { formatPrice, timeAgo } from '@/utils/format';
 
@@ -61,6 +62,7 @@ export default function CustomersPage() {
     page,
   };
   const { data, isPending, isFetching, isPlaceholderData } = useCustomers(filters);
+  const settings = useSettings().data;
   const exporter = useExportCustomers();
 
   const tabs = CUSTOMER_TABS.filter((t) => money || !t.money);
@@ -115,7 +117,11 @@ export default function CustomersPage() {
         onChange={(id) => setFilter('tab', id)}
         counts={data?.counts}
       />
-      {activeTab?.help && <p className="-mt-1 mb-4 text-xs text-muted">{activeTab.help}.</p>}
+      {activeTab?.help && (typeof activeTab.help === 'string' || settings) && (
+        <p className="-mt-1 mb-4 text-xs text-muted">
+          {typeof activeTab.help === 'function' ? activeTab.help(settings) : activeTab.help}.
+        </p>
+      )}
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchBox

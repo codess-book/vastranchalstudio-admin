@@ -1,4 +1,4 @@
-import { ROLES } from '@/config/permissions';
+import { can, ROLES } from '@/config/permissions';
 import { sessionStore } from '@/features/auth/session';
 
 /** Pretend network delay, so loading states get exercised in the demo. */
@@ -35,4 +35,12 @@ export function paginate(list, page = 1, pageSize = PAGE_SIZE) {
     items: list.slice((current - 1) * pageSize, current * pageSize),
     pagination: { page: current, pageSize, total, pageCount },
   };
+}
+
+/** The signed-in team member (the backend reads it from the session cookie). */
+export const currentUser = () => sessionStore.get().user;
+
+/** Refuses with 403 unless the signed-in person may do this, like the backend. */
+export function requirePermission(permission, message = 'You don’t have access to this.') {
+  if (!can(currentUser(), permission)) throw new ApiError(403, message);
 }

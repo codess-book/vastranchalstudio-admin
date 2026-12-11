@@ -23,10 +23,10 @@ import { Card } from '@/components/ui/PageHeader';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { can, PERMISSIONS as P } from '@/config/permissions';
-import { STORE } from '@/config/store';
 import { useAdminAuth } from '@/features/auth/session';
 import { COD_OFF_REASONS } from '@/features/customers/customerRules';
 import { useAddCustomerNote, useCustomer, useSetCod } from '@/features/customers/customersApi';
+import { useSettings } from '@/features/settings/settingsApi';
 import { PAYMENT_METHODS } from '@/features/orders/orderStatus';
 import { cn } from '@/utils/cn';
 import { formatPrice, timeAgo } from '@/utils/format';
@@ -172,8 +172,9 @@ function CustomerView({ customer }) {
   const addNote = useAddCustomerNote();
   const { stats } = customer;
   const first = customer.name.split(' ')[0];
+  const storeName = useSettings().data?.store.name ?? 'us';
   const phone = `+91 ${customer.phone}`;
-  const whatsapp = `https://wa.me/91${customer.phone}?text=${encodeURIComponent(`Hi ${first}, this is ${STORE.name}.`)}`;
+  const whatsapp = `https://wa.me/91${customer.phone}?text=${encodeURIComponent(`Hi ${first}, this is ${storeName}.`)}`;
   const [allOrders, setAllOrders] = useState(false);
   const orders = allOrders ? customer.orders : customer.orders.slice(0, ORDERS_SHOWN);
 

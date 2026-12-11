@@ -3,13 +3,13 @@ import { categoryLabel } from '@/config/catalog';
 import { can, PERMISSIONS as P } from '@/config/permissions';
 import { getDb, updateDb } from '@/demo/db';
 import { actor, ApiError, paginate, wait } from '@/demo/http';
+import { getSettings } from '@/demo/settings';
 import { sessionStore } from '@/features/auth/session';
 import {
   CUSTOMER_SORTS,
   CUSTOMER_TABS,
   NEW_WITHIN_DAYS,
   QUIET_AFTER_DAYS,
-  TOP_SPEND,
   toCsv,
 } from './customerRules';
 
@@ -59,7 +59,7 @@ const ordersByCustomer = (db) => {
 const tagsFor = (customer, stats, now) => ({
   isNew: customer.createdAt >= now - NEW_WITHIN_DAYS * DAY,
   isRepeat: stats.orders >= 2,
-  isTop: stats.spent >= TOP_SPEND,
+  isTop: stats.spent >= getSettings().customers.topSpend,
   isQuiet: stats.lastOrderAt !== null && stats.lastOrderAt < now - QUIET_AFTER_DAYS * DAY,
 });
 

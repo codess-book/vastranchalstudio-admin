@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowUp, CalendarClock, Plus } from 'lucide-react';
-import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import {
@@ -26,6 +25,7 @@ import {
   useSaveEdits,
   useSaveStory,
 } from '@/features/home/homeApi';
+import { useDraft } from '@/lib/useDraft';
 import { cn } from '@/utils/cn';
 
 const TABS = [
@@ -38,25 +38,6 @@ const TABS = [
 const STARS_HINT = 'Put *stars* around a word to make it gold and italic, like *tradition*.';
 const shortDate = (iso) =>
   new Date(`${iso}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-
-/** Local copy of saved content, with "changed?" and the field errors from saving. */
-function useDraft(saved) {
-  const [base, setBase] = useState(saved);
-  const [draft, setDraft] = useState(saved);
-  const [errors, setErrors] = useState({});
-  return {
-    draft,
-    setDraft,
-    errors,
-    setErrors,
-    dirty: JSON.stringify(draft) !== JSON.stringify(base),
-    undo: () => {
-      setDraft(base);
-      setErrors({});
-    },
-    saved: () => setBase(draft),
-  };
-}
 
 const failed = (setErrors) => (err) => {
   if (err.field) setErrors({ [err.field]: err.message });

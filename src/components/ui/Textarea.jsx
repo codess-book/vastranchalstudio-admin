@@ -1,7 +1,10 @@
 import { useId } from 'react';
 import { cn } from '@/utils/cn';
 
-/** Multi-line text with label, hint, error and an optional character count. */
+/**
+ * Multi-line text with label, hint, error and a character count when it has
+ * maxLength (counted from value; pass count when the field is uncontrolled).
+ */
 export function Textarea({ label, hint, error, count, maxLength, id, className, ...props }) {
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -37,7 +40,7 @@ export function Textarea({ label, hint, error, count, maxLength, id, className, 
         )}
         {maxLength && (
           <span className="shrink-0 text-muted tabular-nums">
-            {count ?? 0} / {maxLength}
+            {count ?? (typeof props.value === 'string' ? props.value.length : 0)} / {maxLength}
           </span>
         )}
       </div>

@@ -14,7 +14,7 @@ const page = (load) => async () => ({ Component: (await load()).default });
 const comingSoon = page(() => import('@/pages/ComingSoonPage'));
 
 /** Sections built in the next steps; each shows what it will be for. */
-const UPCOMING = ['coupons', 'stock-alerts', 'pages', 'team', 'settings'];
+const UPCOMING = ['coupons', 'stock-alerts', 'team'];
 
 export const router = createBrowserRouter([
   {
@@ -145,6 +145,33 @@ export const router = createBrowserRouter([
                     lazy: page(() => import('@/pages/lookbook/LookEditorPage')),
                   },
                 ],
+              },
+              {
+                path: 'pages',
+                handle: { nav: '/pages' },
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/pages/PagesPage')) },
+                  {
+                    path: 'about',
+                    handle: { nav: '/pages', trail: ['Website', 'Pages', 'About us'] },
+                    lazy: page(() => import('@/pages/pages/AboutEditorPage')),
+                  },
+                  {
+                    path: 'faq',
+                    handle: { nav: '/pages', trail: ['Website', 'Pages', 'FAQs'] },
+                    lazy: page(() => import('@/pages/pages/FaqEditorPage')),
+                  },
+                  {
+                    path: 'policies/:slug',
+                    handle: { nav: '/pages', trail: ['Website', 'Pages', 'Policy'] },
+                    lazy: page(() => import('@/pages/pages/PolicyEditorPage')),
+                  },
+                ],
+              },
+              {
+                path: 'settings',
+                handle: { nav: '/settings' },
+                lazy: page(() => import('@/pages/settings/SettingsPage')),
               },
               {
                 path: 'categories',

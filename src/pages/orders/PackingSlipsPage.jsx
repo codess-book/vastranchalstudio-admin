@@ -6,9 +6,9 @@ import { StoredImage } from '@/components/media/StoredImage';
 import { Button } from '@/components/ui/Button';
 import { Spinner } from '@/components/ui/Spinner';
 import { can, PERMISSIONS as P } from '@/config/permissions';
-import { STORE } from '@/config/store';
 import { useAdminAuth } from '@/features/auth/session';
 import { getOrder, orderKeys } from '@/features/orders/ordersApi';
+import { formatPhone, useSettings } from '@/features/settings/settingsApi';
 import ForbiddenPage from '@/pages/ForbiddenPage';
 import { formatPrice } from '@/utils/format';
 
@@ -16,7 +16,9 @@ const date = (ms) =>
   new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** One A4 page per order: what to pack, where it goes and what to collect. */
-function Slip({ order }) {
+function Slip({ order, settings }) {
+  const { store, legal, returns } = settings;
+  const from = legal.address;
   const cod = order.paymentMethod === 'cod';
   const a = order.address;
   return (
@@ -25,9 +27,15 @@ function Slip({ order }) {
         <div>
           <Logo variant="full" height={46} />
           <p className="mt-2 text-xs text-muted">
-            {STORE.website} · {STORE.phone}
+            {store.website} · {formatPhone(store.phone)}
           </p>
-          {STORE.address && <p className="text-xs text-muted">{STORE.address}</p>}
+          {from.line1 && (
+            <p className="text-xs text-muted">
+              {[from.line1, from.line2, from.city, `${from.state} ${from.pincode}`]
+                .filter(Boolean)
+                .join(', ')}
+            </p>
+          )}
         </div>
         <div className="text-right">
           <p className="text-xs tracking-[0.2em] text-muted uppercase">Packing slip</p>
@@ -101,11 +109,11 @@ function Slip({ order }) {
           <p className="border-t border-ink/50 pt-2 text-muted">Checked by</p>
         </div>
         <p className="mt-8 text-center font-serif text-lg">
-          Thank you for shopping with {STORE.name}.
+          Thank you for shopping with {store.name}.
         </p>
         <p className="mt-1 text-center text-xs text-muted">
-          Need a different size? Request a return or exchange within {STORE.returnDays} days at{' '}
-          {STORE.website}/account/orders
+          Need a different size? Request a return{returns.exchanges ? ' or exchange' : ''} within{' '}
+          {returns.returnDays} days at {store.website}/account/orders
         </p>
       </div>
     </article>
@@ -120,8 +128,10 @@ export default function PackingSlipsPage() {
     queries: ids.map((id) => ({ queryKey: orderKeys.detail(id), queryFn: () => getOrder(id) })),
   });
 
+  const settings = useSettings();
+
   if (!can(user, P.ORDERS)) return <ForbiddenPage />;
-  const loading = results.some((r) => r.isPending);
+  const loading = results.some((r) => r.isPending) || settings.isPending;
   const orders = results.filter((r) => r.data).map((r) => r.data);
 
   return (
@@ -143,7 +153,7 @@ export default function PackingSlipsPage() {
       ) : (
         <div className="space-y-8 print:space-y-0">
           {orders.map((order) => (
-            <Slip key={order.id} order={order} />
+            <Slip key={order.id} order={order} settings={settings.data} />
           ))}
         </div>
       )}

@@ -14,7 +14,7 @@ export const HOME_SECTIONS = [
     title: 'Top bar',
     kind: 'text',
     what: 'The thin dark strip at the very top of every page, e.g. “Cash on delivery available · 100% secure payments”.',
-    editTo: '/settings',
+    editTo: '/settings?tab=topBar',
     editLabel: 'Settings → Top bar',
   },
   {
@@ -108,8 +108,8 @@ export const HOME_SECTIONS = [
     title: 'Promises strip',
     kind: 'auto',
     what: 'Cash on delivery, easy returns, secure payments. It follows your store rules, such as the return days.',
-    editTo: '/settings',
-    editLabel: 'Settings → Store rules',
+    editTo: '/settings?tab=returns',
+    editLabel: 'Settings → Returns, Delivery & COD',
   },
   {
     id: 'footer',
@@ -117,7 +117,7 @@ export const HOME_SECTIONS = [
     kind: 'text',
     what: 'The dark bottom of every page: phone number, WhatsApp, Instagram and links to your policy pages.',
     editTo: '/settings',
-    editLabel: 'Settings → Contact & social',
+    editLabel: 'Settings → Store details',
   },
 ];
 
@@ -151,8 +151,8 @@ export const OTHER_PAGES = [
       { text: 'Product photos and prices', from: 'Automatic, from Products', to: null },
       {
         text: 'Delivery charge and free-delivery limit',
-        from: 'Settings → Store rules',
-        to: '/settings',
+        from: 'Settings → Delivery & COD',
+        to: '/settings?tab=shipping',
       },
       { text: 'Coupon codes', from: 'Coupons', to: '/coupons' },
     ],
@@ -174,8 +174,8 @@ export const OTHER_PAGES = [
     items: [
       {
         text: 'Business name, address and GSTIN',
-        from: 'Settings → Store details',
-        to: '/settings',
+        from: 'Settings → Business & GST',
+        to: '/settings?tab=legal',
       },
     ],
   },

@@ -4,10 +4,8 @@
  */
 export const NEW_WITHIN_DAYS = 30;
 export const QUIET_AFTER_DAYS = 90;
-/** Spent at least this much (after refunds) to be a top customer. Becomes a store setting in step 6. */
-export const TOP_SPEND = 30_000;
 
-/** money: only for people who may see sales figures (REPORTS). */
+/** money: only for people who may see sales figures (REPORTS). help may need the settings. */
 export const CUSTOMER_TABS = [
   { id: '', label: 'All' },
   { id: 'new', label: 'New', help: `Joined in the last ${NEW_WITHIN_DAYS} days` },
@@ -15,7 +13,8 @@ export const CUSTOMER_TABS = [
   {
     id: 'top',
     label: 'Top',
-    help: `Spent ₹${TOP_SPEND.toLocaleString('en-IN')} or more`,
+    // The amount is a store setting (Settings → Customers).
+    help: (s) => `Spent ₹${s.customers.topSpend.toLocaleString('en-IN')} or more`,
     money: true,
   },
   {

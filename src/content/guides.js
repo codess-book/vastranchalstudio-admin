@@ -43,6 +43,17 @@ export const GUIDE_GROUPS = [
         ],
       },
       {
+        id: 'pages',
+        title: 'Change About us, the FAQs or a policy',
+        to: '/pages',
+        steps: [
+          'Open Pages and click the page, for example Returns & exchange.',
+          'Change the words. A blank line starts a new paragraph; lines starting with “- ” become bullets.',
+          'Words in curly brackets, like {returnDays}, fill themselves in from Settings. Keep the brackets: change the number in Settings instead.',
+          'Check the preview, then click “Save changes”. “Last updated” on the policy changes to today.',
+        ],
+      },
+      {
         id: 'category-photo',
         title: 'Change a category photo (the arches on the home page)',
         to: '/categories',
@@ -59,8 +70,18 @@ export const GUIDE_GROUPS = [
         to: '/settings',
         steps: [
           'Open Settings.',
-          'Contact & social: phone, WhatsApp and Instagram. Top bar: the line at the very top of the website.',
-          'Click Save. Every page uses the new details.',
+          'Store details: phone, WhatsApp, email and Instagram. Top bar: the line at the very top of the website.',
+          'Click “Save changes”. Every page uses the new details.',
+        ],
+      },
+      {
+        id: 'store-rules',
+        title: 'Change delivery charges, cash on delivery or the return days',
+        to: '/settings?tab=shipping',
+        steps: [
+          'Open Settings → Delivery & COD for the free-delivery amount, the delivery charge and the largest cash-on-delivery order.',
+          'Settings → Returns for how many days customers have to ask for a return, and whether you offer exchanges.',
+          'Click “Save changes”. Checkout, the policy pages, FAQs and packing slips all update by themselves.',
         ],
       },
     ],

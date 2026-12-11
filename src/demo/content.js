@@ -1,4 +1,5 @@
 import { createPersistentStore } from '@/lib/createPersistentStore';
+import { SEED_ABOUT, SEED_FAQ, SEED_POLICIES } from './pagesSeed';
 
 /**
  * DEMO website content: categories, home banners, reels, lookbook and pages.
@@ -7,7 +8,7 @@ import { createPersistentStore } from '@/lib/createPersistentStore';
  * shoppers see. Kept apart from the orders database so editing content never
  * reseeds sales data. The backend stores the same shapes.
  */
-const VERSION = 4;
+const VERSION = 5;
 
 const table = (title, columns, rows) => ({ title, columns, rows });
 
@@ -143,6 +144,7 @@ function seed() {
     home: seedHome(),
     reels: seedReels(),
     lookbook: seedLookbook(),
+    pages: seedPages(),
   };
 }
 
@@ -328,12 +330,16 @@ function seedLookbook() {
   };
 }
 
+/** About us, FAQs and policies (see pagesSeed.js). */
+const seedPages = () => ({ about: SEED_ABOUT, faq: SEED_FAQ, policies: SEED_POLICIES });
+
 /** Older saved content gains the parts added since, keeping what was edited. */
 function upgrade(content) {
   let next = content;
   if (next.version === 1) next = { ...next, version: 2, home: seedHome() };
   if (next.version === 2) next = { ...next, version: 3, reels: seedReels() };
   if (next.version === 3) next = { ...next, version: 4, lookbook: seedLookbook() };
+  if (next.version === 4) next = { ...next, version: 5, pages: seedPages() };
   return next;
 }
 

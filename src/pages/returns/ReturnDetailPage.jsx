@@ -25,7 +25,6 @@ import { Card } from '@/components/ui/PageHeader';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
-import { STORE } from '@/config/store';
 import { PAYMENT_METHODS } from '@/features/orders/orderStatus';
 import {
   useApproveReturn,
@@ -275,7 +274,7 @@ function CheckPanel({ ret, onReject }) {
             </p>
           ) : (
             <a
-              href={`https://wa.me/91${ret.order.customer.phone}?text=${encodeURIComponent(`Hi ${first}, this is ${STORE.name}. Please share your UPI ID so we can send your refund of ${formatPrice(ret.refundAmount)}.`)}`}
+              href={`https://wa.me/91${ret.order.customer.phone}?text=${encodeURIComponent(`Hi ${first}, this is ${ret.storeName}. Please share your UPI ID so we can send your refund of ${formatPrice(ret.refundAmount)}.`)}`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-sm text-gold-dark hover:underline"
@@ -318,7 +317,7 @@ function ReturnView({ ret }) {
   const [rejectOpen, setRejectOpen] = useState(false);
   const item = ret.items[0];
   const exchange = item.action === 'exchange';
-  const late = ret.order.daysAfterDelivery > STORE.returnDays;
+  const late = ret.order.daysAfterDelivery > ret.returnDays;
 
   const reached = new Map(ret.history.map((h) => [h.status, h]));
   const flow =
@@ -392,7 +391,7 @@ function ReturnView({ ret }) {
                   {ret.order.daysAfterDelivery === 0
                     ? 'on the day it was delivered'
                     : `${ret.order.daysAfterDelivery} ${ret.order.daysAfterDelivery === 1 ? 'day' : 'days'} after delivery`}{' '}
-                  ({late ? 'outside' : 'within'} the {STORE.returnDays}-day window)
+                  ({late ? 'outside' : 'within'} the {ret.returnDays}-day window)
                 </p>
               )}
               <p className="mb-4 text-sm text-muted">

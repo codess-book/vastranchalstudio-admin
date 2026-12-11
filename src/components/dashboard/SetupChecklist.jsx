@@ -14,7 +14,7 @@ const SETUP_STEPS = [
     id: 'details',
     title: 'Add your store details',
     why: 'Business name, address and GSTIN print on every invoice.',
-    to: '/settings',
+    to: '/settings?tab=legal',
     permission: P.SETTINGS,
   },
   {

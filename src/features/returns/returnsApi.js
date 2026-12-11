@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDb, updateDb } from '@/demo/db';
+import { getSettings } from '@/demo/settings';
 import { actor, ApiError, paginate, wait } from '@/demo/http';
 import { refundFor, RETURN_TABS } from './returnStatus';
 
@@ -82,8 +83,12 @@ export async function getReturn(id) {
   const r = order.returnRequest;
   const deliveredAt = order.history.find((h) => h.status === 'delivered')?.at ?? null;
   const product = db.products.find((p) => p.id === r.items[0].productId);
+  const settings = getSettings();
   return {
     ...r,
+    // The return window and store name, for the decision and the WhatsApp message.
+    returnDays: settings.returns.returnDays,
+    storeName: settings.store.name,
     items: r.items.map((i) => ({ ...i, image: imageFor(db, i.productId) })),
     order: {
       id: order.id,
