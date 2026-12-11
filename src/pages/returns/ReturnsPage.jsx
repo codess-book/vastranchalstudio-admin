@@ -1,0 +1,124 @@
+import { RotateCcw } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router';
+import { StoredImage } from '@/components/media/StoredImage';
+import { Outcome } from '@/components/returns/Outcome';
+import { ReturnStatusBadge } from '@/components/returns/ReturnStatusBadge';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { QueueTabs } from '@/components/ui/QueueTabs';
+import { SearchBox } from '@/components/ui/SearchBox';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useReturns } from '@/features/returns/returnsApi';
+import { RETURN_REASONS, RETURN_TABS } from '@/features/returns/returnStatus';
+import { cn } from '@/utils/cn';
+import { timeAgo } from '@/utils/format';
+
+const QUEUES = ['requested', 'pickup_scheduled', 'picked_up'];
+const EMPTY = {
+  requested:
+    'No new requests. Customers can ask for a return or exchange within 7 days of delivery.',
+  pickup_scheduled: 'No pickups waiting.',
+  picked_up: 'Nothing to check. Returned pieces show here once the courier brings them back.',
+};
+
+export default function ReturnsPage() {
+  const [params, setParams] = useSearchParams();
+  const status = params.has('status') ? params.get('status') : 'requested';
+  const q = params.get('q') ?? '';
+  const { data, isPending, isFetching, isPlaceholderData } = useReturns({ status, q });
+
+  const set = (key, value) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (key === 'status' || value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: key === 'q' },
+    );
+
+  return (
+    <>
+      <PageHeader
+        title="Returns & exchanges"
+        description="Review each request, book the pickup, check the piece when it comes back, then refund or send the new size."
+      />
+      <QueueTabs
+        label="Return stage"
+        tabs={RETURN_TABS}
+        value={status}
+        onChange={(id) => set('status', id)}
+        counts={data?.counts}
+        highlight={QUEUES}
+      />
+      <div className="mb-5">
+        <SearchBox
+          value={q}
+          onChange={(v) => set('q', v)}
+          placeholder="Return or order number, or name"
+          label="Search returns"
+        />
+      </div>
+
+      {isPending ? (
+        <div className="space-y-px border border-line bg-white" aria-busy="true">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-20" />
+          ))}
+        </div>
+      ) : data.items.length === 0 ? (
+        <div className="border border-line bg-white">
+          <EmptyState
+            icon={<RotateCcw />}
+            title="Nothing here"
+            description={EMPTY[status] ?? 'Try another tab, or clear the search.'}
+          />
+        </div>
+      ) : (
+        <ul
+          className={cn(
+            'divide-y divide-line border border-line bg-white shadow-card transition-opacity',
+            isPlaceholderData && isFetching && 'opacity-60',
+          )}
+        >
+          {data.items.map((r) => (
+            <li key={r.id}>
+              <Link
+                to={`/returns/${r.id}`}
+                className="grid gap-3 px-5 py-4 transition-colors hover:bg-cream/50 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_auto] lg:gap-6"
+              >
+                <span className="flex min-w-0 items-center gap-4">
+                  <StoredImage
+                    src={r.item.image}
+                    loading="lazy"
+                    className="h-16 w-12 shrink-0 object-cover object-top"
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-ink">
+                      {r.item.name}
+                    </span>
+                    <span className="block text-xs text-muted">
+                      Size {r.item.size} · {r.customer} · #{r.orderNumber}
+                    </span>
+                    <span className="block text-xs text-muted">
+                      {r.id} ·{' '}
+                      {QUEUES.includes(r.status)
+                        ? `waiting ${timeAgo(r.waitingSince).replace(' ago', '')}`
+                        : timeAgo(r.waitingSince)}
+                    </span>
+                  </span>
+                </span>
+                <span className="text-sm text-muted lg:block">
+                  “{RETURN_REASONS[r.item.reason]}”
+                </span>
+                <Outcome item={r.item} refundAmount={r.refundAmount} />
+                <ReturnStatusBadge status={r.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

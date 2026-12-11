@@ -1,5 +1,6 @@
 import { createPersistentStore } from '@/lib/createPersistentStore';
 import { SEED_PRODUCTS } from './catalog';
+import { refundFor } from '@/features/returns/returnStatus';
 import { createRandom } from './random';
 
 /**
@@ -15,7 +16,7 @@ import { createRandom } from './random';
  * Every feature reads it through its own *Api.js module, which mimics the
  * real endpoint; swapping to the backend touches only those modules.
  */
-const VERSION = 2;
+const VERSION = 5;
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const HISTORY_DAYS = 120;
@@ -235,8 +236,11 @@ function seed(now) {
       ]);
 
       // The full journey, then cut at "now".
-      const confirmAt =
-        placedAt + (rnd.chance(0.6) ? rnd.int(20, 90) * 60_000 : rnd.int(2, 14) * HOUR);
+      // Most of today's last few hours of orders still wait for someone to confirm them.
+      const waiting = now - placedAt < 10 * HOUR && rnd.chance(0.75);
+      const confirmAt = waiting
+        ? Number.POSITIVE_INFINITY
+        : placedAt + (rnd.chance(0.6) ? rnd.int(20, 90) * 60_000 : rnd.int(2, 14) * HOUR);
       const packAt = confirmAt + rnd.int(4, 22) * HOUR;
       const shipAt = packAt + rnd.int(5, 20) * HOUR;
       const outAt = shipAt + rnd.int(40, 90) * HOUR;
@@ -249,7 +253,17 @@ function seed(now) {
         ['out_for_delivery', outAt],
         ['delivered', deliverAt],
       ];
-      let history = journey.filter(([, at]) => at <= now).map(([status, at]) => ({ status, at }));
+      const courierName = rnd.pick(COURIERS);
+      const STAFF = ['Neha (Owner)', 'Rohit (Manager)', 'Aman (Staff)'];
+      const actor = (status) =>
+        status === 'placed'
+          ? 'Customer'
+          : ['shipped', 'out_for_delivery', 'delivered'].includes(status)
+            ? courierName
+            : rnd.pick(STAFF);
+      let history = journey
+        .filter(([, at]) => at <= now)
+        .map(([status, at]) => ({ status, at, by: actor(status) }));
 
       const order = {
         id: `o${100000 + orders.length}`,
@@ -265,18 +279,27 @@ function seed(now) {
         total: subtotal - discount + shipping,
         paymentMethod,
         placedAt,
+        paymentRef:
+          paymentMethod === 'cod' ? null : `pay_${rnd.int(10 ** 13, 10 ** 14 - 1).toString(36)}`,
         courier: null,
         cancel: null,
+        notes: [],
         returnRequest: null,
       };
 
       // About 5% are cancelled before they ship.
-      if (history.length < 4 && placedAt < now - 2 * HOUR && rnd.chance(0.05)) {
-        const at = Math.min(now, placedAt + rnd.int(1, 20) * HOUR);
-        history = [...history.filter((h) => h.at < at), { status: 'cancelled', at }];
+      const cancelAt = placedAt + rnd.int(1, 20) * HOUR;
+      if (rnd.chance(0.05) && cancelAt < shipAt && cancelAt <= now) {
+        const at = cancelAt;
+        const byCustomer = rnd.chance(0.75);
+        history = [
+          ...history.filter((h) => h.at < at),
+          { status: 'cancelled', at, by: byCustomer ? 'Customer' : 'Neha (Owner)' },
+        ];
         order.cancel = {
-          by: rnd.chance(0.75) ? 'customer' : 'store',
-          reason: rnd.pick(CANCEL_REASONS),
+          by: byCustomer ? 'customer' : 'store',
+          reason: byCustomer ? rnd.pick(CANCEL_REASONS) : 'Out of stock',
+          restocked: true,
         };
       }
 
@@ -284,7 +307,7 @@ function seed(now) {
       order.status = history[history.length - 1].status;
       if (history.some((h) => h.status === 'shipped')) {
         order.courier = {
-          name: rnd.pick(COURIERS),
+          name: courierName,
           trackingId: String(rnd.int(1000_0000_0000, 9999_9999_9999)),
         };
       }
@@ -302,26 +325,78 @@ function seed(now) {
         const createdAt = Math.min(now - HOUR, deliverAt + rnd.int(6, 110) * HOUR);
         const age = now - createdAt;
         const item = items[0];
+        const seedProduct = SEED_PRODUCTS.find((p) => p.slug === item.slug);
+        const otherSizes = seedProduct.sizes.filter((s) => s !== item.size);
+        const exchange = otherSizes.length > 0 && rnd.chance(0.35);
+        const reason = exchange ? rnd.pick(['size-small', 'size-large']) : rnd.pick(RETURN_REASONS);
+        // Too small: one size up. Too large: one size down.
+        const at = seedProduct.sizes.indexOf(item.size);
+        const exchangeTo =
+          seedProduct.sizes[reason === 'size-small' ? at + 1 : at - 1] ?? otherSizes[0];
+        const status =
+          age < 20 * HOUR
+            ? 'requested'
+            : age < 2 * DAY
+              ? 'pickup_scheduled'
+              : age < 4 * DAY
+                ? 'picked_up'
+                : rnd.chance(0.12)
+                  ? 'rejected'
+                  : 'completed';
+        const steps = ['requested', 'pickup_scheduled', 'picked_up', 'completed'];
+        const reached =
+          status === 'rejected'
+            ? ['requested', 'rejected']
+            : steps.slice(0, steps.indexOf(status) + 1);
+        const rHistory = reached.map((s, i) => ({
+          status: s,
+          at: Math.min(now - 30 * 60_000, createdAt + i * rnd.int(14, 30) * HOUR),
+          by: s === 'requested' ? 'Customer' : s === 'picked_up' ? courierName : rnd.pick(STAFF),
+        }));
         order.returnRequest = {
           id: `R${order.number.slice(2)}`,
           createdAt,
-          status:
-            age < 20 * HOUR
-              ? 'requested'
-              : age < 2 * DAY
-                ? 'pickup_scheduled'
-                : age < 4 * DAY
-                  ? 'picked_up'
-                  : 'completed',
+          status,
+          history: rHistory,
           items: [
             {
+              productId: item.productId,
               slug: item.slug,
+              name: item.name,
+              size: item.size,
+              price: item.price,
               quantity: 1,
-              reason: rnd.pick(RETURN_REASONS),
-              action: rnd.chance(0.35) && item.size !== 'Free Size' ? 'exchange' : 'return',
+              reason,
+              note:
+                reason === 'damaged'
+                  ? 'A few sequins came off near the hem.'
+                  : reason === 'colour'
+                    ? 'The colour is darker than in the photos.'
+                    : '',
+              action: exchange ? 'exchange' : 'return',
+              exchangeSize: exchange ? exchangeTo : null,
             },
           ],
-          refundAmount: item.price,
+          refundAmount: exchange ? 0 : refundFor(order, item, 1),
+          // COD orders are refunded to the UPI ID the customer gives.
+          refundTo: exchange
+            ? null
+            : paymentMethod === 'cod'
+              ? `${customer.name.split(' ')[0].toLowerCase()}@okaxis`
+              : 'original',
+          refund:
+            status === 'completed' && !exchange
+              ? { reference: `UTR${rnd.int(10 ** 9, 10 ** 10 - 1)}`, at: rHistory.at(-1).at }
+              : null,
+          exchangeShipment:
+            status === 'completed' && exchange
+              ? {
+                  courier: courierName,
+                  trackingId: String(rnd.int(1000_0000_0000, 9999_9999_9999)),
+                }
+              : null,
+          rejectReason:
+            status === 'rejected' ? 'Tags were removed and the piece has been worn.' : null,
         };
       }
 

@@ -1,5 +1,4 @@
-import { PackageSearch, Plus, Search, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { PackageSearch, Plus, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { StoredImage } from '@/components/media/StoredImage';
 import { ProductActions } from '@/components/products/ProductActions';
@@ -7,6 +6,7 @@ import { PriceCell, ProductStatusBadge, StockCell } from '@/components/products/
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { SearchBox } from '@/components/ui/SearchBox';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { CATEGORIES } from '@/config/catalog';
@@ -26,36 +26,6 @@ const STOCK_FILTERS = [
   { id: 'low', label: 'Some sizes running low' },
   { id: 'out', label: 'Some sizes sold out' },
 ];
-
-/** Search box that updates the address bar a moment after typing stops. */
-function SearchBox({ value, onChange }) {
-  const [text, setText] = useState(value);
-  const [synced, setSynced] = useState(value);
-  if (value !== synced) {
-    // Back/forward changed the address: show what it says.
-    setSynced(value);
-    setText(value);
-  }
-  useEffect(() => {
-    if (text === value) return undefined;
-    const timer = setTimeout(() => onChange(text), 250);
-    return () => clearTimeout(timer);
-  }, [text, value, onChange]);
-
-  return (
-    <div className="relative min-w-0 flex-1 sm:max-w-sm">
-      <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
-      <input
-        type="search"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Search by name"
-        aria-label="Search products"
-        className="h-12 w-full border border-line bg-white pr-4 pl-10 text-[0.9375rem] text-ink outline-none placeholder:text-muted/70 hover:border-muted/50 focus:border-primary"
-      />
-    </div>
-  );
-}
 
 function ListSkeleton() {
   return (
@@ -147,7 +117,12 @@ export default function ProductsPage() {
 
       {/* Filters: one row */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <SearchBox value={filters.q} onChange={(q) => setFilter('q', q)} />
+        <SearchBox
+          value={filters.q}
+          onChange={(q) => setFilter('q', q)}
+          placeholder="Search by name"
+          label="Search products"
+        />
         <Select
           aria-label="Category"
           value={filters.category}

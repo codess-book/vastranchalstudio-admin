@@ -90,11 +90,11 @@ export const GUIDE_GROUPS = [
         title: 'Pack and ship an order',
         to: '/orders',
         steps: [
-          'Open Orders. New orders are at the top under “To confirm”.',
-          'Check the items and address, then click Confirm. For cash on delivery, call the customer first if the order looks unusual.',
-          'When it’s packed, click “Mark packed” and print the invoice to put in the parcel.',
-          'After handing it to the courier, click “Mark shipped” and enter the courier name and tracking number.',
-          'The customer gets the tracking details on WhatsApp and SMS automatically.',
+          'Open Orders. New orders wait under “To confirm”, oldest first.',
+          'Check the items and address, then click “Confirm order”. Orders marked “Call first” are big cash-on-delivery orders: call the customer before confirming.',
+          'Under “To pack”, tick the orders and click “Print packing slips”. Pack each parcel with its slip, then click “Mark as packed”.',
+          'Under “To ship”, click “Hand to courier” and enter the courier name and tracking number.',
+          'Each step shows the message the customer gets, so you always know what they were told.',
         ],
       },
       {
@@ -102,10 +102,10 @@ export const GUIDE_GROUPS = [
         title: 'Handle a return or exchange',
         to: '/returns',
         steps: [
-          'Open Returns and click the request. Look at the customer’s photos and reason.',
-          'Click Approve (pickup gets booked) or Reject with a short reason the customer will see.',
-          'When the parcel comes back, check it and click “Passed quality check”.',
-          'For a refund, click Refund: online payments go back automatically; for cash on delivery, pay the customer’s UPI ID shown on the request. For an exchange, click “Ship exchange”.',
+          'Open Returns. New requests wait under “To review”. Click one to see the pieces, the reason and whether it is inside the 7-day window.',
+          'Click “Approve and book pickup”, or Reject with a short reason the customer will see.',
+          'When the courier collects it, click “Mark as picked up”.',
+          'When the parcel reaches you, tick the checklist. For a refund: online payments go back automatically; for cash on delivery, send it by UPI and type the UTR. For an exchange, click “Send size …” and enter the tracking number, or “Refund instead” if that size is sold out.',
         ],
       },
       {

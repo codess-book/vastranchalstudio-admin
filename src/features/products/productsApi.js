@@ -2,6 +2,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { categoryLabel, LOW_STOCK } from '@/config/catalog';
 import { env } from '@/config/env';
 import { getDb, updateDb } from '@/demo/db';
+import { ApiError, wait } from '@/demo/http';
+
+export { ApiError };
 
 /**
  * Products. Mirrors the backend:
@@ -12,16 +15,6 @@ import { getDb, updateDb } from '@/demo/db';
  *   POST   /admin/products/:id/duplicate
  *   DELETE /admin/products/:id
  */
-const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
-
-export class ApiError extends Error {
-  constructor(status, message, field) {
-    super(message);
-    this.status = status;
-    this.field = field;
-  }
-}
-
 export const PRODUCT_STATUS = {
   active: { label: 'Live', help: 'Shoppers can see and buy it.' },
   draft: { label: 'Draft', help: 'Only your team sees it. Finish it, then make it live.' },

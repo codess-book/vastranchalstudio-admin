@@ -15,8 +15,6 @@ const comingSoon = page(() => import('@/pages/ComingSoonPage'));
 
 /** Sections built in the next steps; each shows what it will be for. */
 const UPCOMING = [
-  'orders',
-  'returns',
   'customers',
   'coupons',
   'categories',
@@ -46,6 +44,11 @@ export const router = createBrowserRouter([
       {
         element: <RequireAdmin />,
         children: [
+          // Printable pages: no sidebar or top bar (they check permission themselves).
+          {
+            path: '/orders/packing-slips',
+            lazy: page(() => import('@/pages/orders/PackingSlipsPage')),
+          },
           {
             path: '/',
             lazy: async () => ({
@@ -66,6 +69,30 @@ export const router = createBrowserRouter([
                 path: 'help',
                 handle: { nav: '/help' },
                 lazy: page(() => import('@/pages/help/HelpPage')),
+              },
+              {
+                path: 'orders',
+                handle: { nav: '/orders' },
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/orders/OrdersPage')) },
+                  {
+                    path: ':id',
+                    handle: { nav: '/orders', trail: ['Sales', 'Orders', 'Order'] },
+                    lazy: page(() => import('@/pages/orders/OrderDetailPage')),
+                  },
+                ],
+              },
+              {
+                path: 'returns',
+                handle: { nav: '/returns' },
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/returns/ReturnsPage')) },
+                  {
+                    path: ':id',
+                    handle: { nav: '/returns', trail: ['Sales', 'Returns', 'Return'] },
+                    lazy: page(() => import('@/pages/returns/ReturnDetailPage')),
+                  },
+                ],
               },
               {
                 path: 'products',
