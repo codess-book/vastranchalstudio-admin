@@ -25,9 +25,10 @@ export const GUIDE_GROUPS = [
         steps: [
           'Open Reels and click “Add reel”.',
           'Upload the video: vertical (9:16), MP4, up to 60 seconds. Use the original file from your phone for the best quality.',
-          'Write a short caption, like “Bridal blush, in motion”.',
-          'Tag the products shown in the video so shoppers can buy them.',
-          'Optional: paste the link to the same post on Instagram. Click Save.',
+          'We take a cover photo from the video. To pick your own, upload one under “Cover photo”.',
+          'Write the line shown on the video, like “Bridal blush, in motion”.',
+          'Tag the products shown in the video (up to 4) so shoppers can buy them. The first one shows on the video card; the arrow moves another to first place.',
+          'Optional: paste the link to the same post on Instagram. Click “Add reel”. Back on the list, the arrows change the order.',
         ],
       },
       {

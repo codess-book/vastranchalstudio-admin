@@ -26,3 +26,7 @@ export function timeAgo(ms, now = Date.now()) {
   if (ms >= today - 86_400_000) return 'yesterday';
   return new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
+
+/** 75 → "1:15" (a video's length). */
+export const formatDuration = (seconds) =>
+  `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;

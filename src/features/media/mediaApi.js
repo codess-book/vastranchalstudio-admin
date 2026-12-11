@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Photo uploads.
+ * Photo and video uploads.
  *
  * Demo: files are shrunk in the browser and kept in IndexedDB, and the
  * saved address is "media:<id>". With the backend, uploadImage() asks it
  * for a signed Cloudinary upload, sends the file straight to Cloudinary
  * and returns the https URL; nothing else changes.
  *
- * Saved addresses: "demo:p1" (bundled placeholder), "media:<id>" (demo
- * upload) or a plain URL.
+ * Saved addresses: "demo:p1" (bundled placeholder photo), "demo:reels/p1"
+ * (bundled placeholder video), "media:<id>" (demo upload) or a plain URL.
  */
-const bundled = import.meta.glob('/src/assets/demo/*.webp', { eager: true, import: 'default' });
+const bundled = {
+  ...import.meta.glob('/src/assets/demo/*.webp', { eager: true, import: 'default' }),
+  ...import.meta.glob('/src/assets/demo/reels/*.mp4', { eager: true, import: 'default' }),
+};
 const MAX_EDGE = 2000;
 
 const DB_NAME = 'vsa-media';
@@ -62,6 +65,62 @@ export async function uploadImage(file) {
   return { url: `media:${id}`, width, height };
 }
 
+/** Reads a video's length and size, and takes a cover frame from it. */
+function readVideo(file) {
+  return new Promise((resolve, reject) => {
+    const src = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    const done = (fn) => (value) => {
+      URL.revokeObjectURL(src);
+      video.removeAttribute('src');
+      fn(value);
+    };
+    const fail = done(reject);
+    const ok = done(resolve);
+    video.onerror = () => fail(new Error('unreadable'));
+    video.onloadedmetadata = () => {
+      if (!video.videoWidth || !Number.isFinite(video.duration)) {
+        fail(new Error('unreadable'));
+        return;
+      }
+      // A frame a little way in: the very first one is often black.
+      video.currentTime = Math.min(1, video.duration / 3);
+    };
+    video.onseeked = async () => {
+      const width = video.videoWidth;
+      const height = video.videoHeight;
+      const scale = Math.min(1, 1080 / width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const frame = await new Promise((r) => canvas.toBlob(r, 'image/webp', 0.84));
+      ok({ width, height, duration: video.duration, frame });
+    };
+    video.src = src;
+  });
+}
+
+/**
+ * Uploads a video and returns { video: { url, width, height, duration, size },
+ * poster: { url, width, height } }, the poster being a frame from the video.
+ * With the backend the video goes to Cloudinary, which makes the poster.
+ */
+export async function uploadVideo(file) {
+  const { width, height, duration, frame } = await readVideo(file);
+  const id = crypto.randomUUID();
+  const posterId = crypto.randomUUID();
+  await idb('readwrite', (store) => store.put(file, id));
+  await idb('readwrite', (store) => store.put(frame, posterId));
+  return {
+    video: { url: `media:${id}`, width, height, duration: Math.round(duration), size: file.size },
+    poster: { url: `media:${posterId}`, width, height },
+  };
+}
+
 const objectUrls = new Map();
 
 async function resolveMedia(id) {
@@ -76,7 +135,7 @@ async function resolveMedia(id) {
   return objectUrls.get(id);
 }
 
-/** Turns a saved photo address into something an <img> can show. */
+/** Turns a saved photo or video address into something an <img> or <video> can show. */
 export function useImageSrc(url) {
   const sync = !url?.startsWith('media:');
   const [loaded, setLoaded] = useState({ url: null, src: null });
@@ -91,7 +150,10 @@ export function useImageSrc(url) {
   }, [url, sync]);
 
   if (!url) return null;
-  if (url.startsWith('demo:')) return bundled[`/src/assets/demo/${url.slice(5)}.webp`] ?? null;
+  if (url.startsWith('demo:')) {
+    const key = `/src/assets/demo/${url.slice(5)}`;
+    return bundled[`${key}.webp`] ?? bundled[`${key}.mp4`] ?? null;
+  }
   if (sync) return url;
   return loaded.url === url ? loaded.src : null;
 }

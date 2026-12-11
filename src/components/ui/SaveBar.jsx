@@ -4,13 +4,16 @@ import { Modal } from '@/components/ui/Modal';
 
 /**
  * The bar pinned to the bottom of an editor: "Unsaved changes", Undo and
- * Save. Also asks before leaving the page with unsaved changes.
+ * Save. Also asks before leaving the page with unsaved changes, except
+ * when the page itself leaves on purpose: navigate(to, { state: { leave: true } })
+ * (after deleting what was being edited).
  */
 export function SaveBar({ dirty, saving, onUndo, label = 'Save changes', isNew = false }) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       dirty &&
       !saving &&
+      !nextLocation.state?.leave &&
       (currentLocation.pathname !== nextLocation.pathname ||
         currentLocation.search !== nextLocation.search),
   );

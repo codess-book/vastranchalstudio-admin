@@ -87,7 +87,7 @@ function DeleteCategory({ category }) {
               remove.mutate(category.id, {
                 onSuccess: () => {
                   toast.success(`${category.label} deleted`);
-                  navigate('/categories', { replace: true });
+                  navigate('/categories', { replace: true, state: { leave: true } });
                 },
                 onError: (e) => toast.error(e.message),
               })

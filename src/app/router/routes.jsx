@@ -14,7 +14,7 @@ const page = (load) => async () => ({ Component: (await load()).default });
 const comingSoon = page(() => import('@/pages/ComingSoonPage'));
 
 /** Sections built in the next steps; each shows what it will be for. */
-const UPCOMING = ['coupons', 'stock-alerts', 'reels', 'lookbook', 'pages', 'team', 'settings'];
+const UPCOMING = ['coupons', 'stock-alerts', 'lookbook', 'pages', 'team', 'settings'];
 
 export const router = createBrowserRouter([
   {
@@ -109,6 +109,23 @@ export const router = createBrowserRouter([
                     path: 'slides/:id',
                     handle: { nav: '/banners', trail: ['Website', 'Home banners', 'Slide'] },
                     lazy: page(() => import('@/pages/banners/SlideEditorPage')),
+                  },
+                ],
+              },
+              {
+                path: 'reels',
+                handle: { nav: '/reels' },
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/reels/ReelsPage')) },
+                  {
+                    path: 'new',
+                    handle: { nav: '/reels', trail: ['Website', 'Reels', 'Add'] },
+                    lazy: page(() => import('@/pages/reels/ReelEditorPage')),
+                  },
+                  {
+                    path: ':id',
+                    handle: { nav: '/reels', trail: ['Website', 'Reels', 'Reel'] },
+                    lazy: page(() => import('@/pages/reels/ReelEditorPage')),
                   },
                 ],
               },

@@ -1,0 +1,174 @@
+import { Clapperboard, MapPin, RefreshCw, Ruler, Trash2, TriangleAlert } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import { toast } from 'sonner';
+import { StoredVideo } from '@/components/media/StoredVideo';
+import { Spinner } from '@/components/ui/Spinner';
+import { uploadVideo } from '@/features/media/mediaApi';
+import { VIDEO_RULES, videoWarnings } from '@/features/reels/reelsApi';
+import { cn } from '@/utils/cn';
+import { formatDuration } from '@/utils/format';
+
+const formatMb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
+/**
+ * One reel video: says where it shows and the best size, checks length and
+ * file size before uploading, and warns about the wrong shape.
+ *
+ * value: { video, poster } (either may be null); onChange gets the same.
+ */
+export function VideoField({ label, value, onChange, where, size, error }) {
+  const inputId = useId();
+  const fileRef = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const { video, poster } = value;
+  const warnings = videoWarnings(video);
+
+  const upload = async (file) => {
+    if (!file) return;
+    if (!VIDEO_RULES.types.includes(file.type)) {
+      toast.error('Use an MP4 video (the kind Instagram and phones save).');
+      return;
+    }
+    if (file.size > VIDEO_RULES.maxMb * 1024 * 1024) {
+      toast.error(`That video is ${formatMb(file.size)}. Keep it under ${VIDEO_RULES.maxMb} MB.`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const uploaded = await uploadVideo(file);
+      if (uploaded.video.duration > VIDEO_RULES.maxSeconds) {
+        toast.error(
+          `That video is ${formatDuration(uploaded.video.duration)} long. Reels can be up to ${VIDEO_RULES.maxSeconds} seconds: trim it first.`,
+        );
+        return;
+      }
+      // The cover is a frame of this video: its shape is already checked above.
+      onChange({
+        video: uploaded.video,
+        poster: { url: uploaded.poster.url, alt: poster?.alt ?? '' },
+      });
+    } catch {
+      toast.error(`“${file.name}” couldn’t be read. Try exporting it again as MP4.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className="text-sm font-medium text-ink">{label}</p>
+        {where && (
+          <p className="mt-1 flex gap-1.5 text-xs text-muted">
+            <MapPin className="mt-px size-3.5 shrink-0 text-gold-dark" /> {where}
+          </p>
+        )}
+        {size && (
+          <p className="mt-0.5 flex gap-1.5 text-xs text-muted">
+            <Ruler className="mt-px size-3.5 shrink-0 text-gold-dark" /> Best: {size}
+          </p>
+        )}
+      </div>
+
+      <input
+        ref={fileRef}
+        id={inputId}
+        type="file"
+        accept={VIDEO_RULES.types.join(',')}
+        className="sr-only"
+        onChange={(e) => {
+          upload(e.target.files?.[0]);
+          e.target.value = '';
+        }}
+      />
+
+      {video ? (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <StoredVideo
+            src={video.url}
+            poster={poster?.url}
+            controls
+            muted
+            playsInline
+            preload="metadata"
+            className="aspect-[9/16] w-40 shrink-0 bg-espresso object-cover"
+          />
+          <div className="min-w-0 flex-1 space-y-3">
+            <dl className="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <dt className="text-muted">Length</dt>
+                <dd className="font-medium text-ink">{formatDuration(video.duration)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Size</dt>
+                <dd className="font-medium text-ink">
+                  {video.width} × {video.height}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted">File</dt>
+                <dd className="font-medium text-ink">{formatMb(video.size)}</dd>
+              </div>
+            </dl>
+            <div className="flex flex-wrap gap-2">
+              <label
+                htmlFor={inputId}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-line bg-white px-3 text-xs font-medium tracking-[0.1em] text-ink uppercase hover:border-ink"
+              >
+                {busy ? <Spinner className="size-3.5" /> : <RefreshCw className="size-3.5" />}
+                Replace
+              </label>
+              <button
+                type="button"
+                onClick={() => onChange({ video: null, poster: null })}
+                className="inline-flex h-9 items-center gap-1.5 px-3 text-xs text-danger hover:underline"
+              >
+                <Trash2 className="size-3.5" /> Remove
+              </button>
+            </div>
+            {warnings.map((w) => (
+              <p key={w} className="flex gap-1.5 text-xs text-warning">
+                <TriangleAlert className="mt-px size-3.5 shrink-0" /> {w}
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <label
+          htmlFor={inputId}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            upload(e.dataTransfer.files?.[0]);
+          }}
+          className={cn(
+            'flex cursor-pointer flex-col items-center justify-center gap-2 border border-dashed px-6 py-10 text-center transition-colors',
+            dragging ? 'border-gold bg-gold-light/30' : 'border-line bg-cream/40 hover:border-gold',
+            error && 'border-danger',
+          )}
+        >
+          {busy ? (
+            <Spinner className="size-6 text-gold-dark" />
+          ) : (
+            <Clapperboard className="size-6 text-gold-dark" />
+          )}
+          <span className="text-sm text-ink">
+            {busy
+              ? 'Uploading… big videos take a minute'
+              : 'Click to choose a video, or drop it here'}
+          </span>
+          <span className="text-xs text-muted">
+            MP4, up to {VIDEO_RULES.maxSeconds} seconds and {VIDEO_RULES.maxMb} MB
+          </span>
+        </label>
+      )}
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </div>
+  );
+}

@@ -7,7 +7,7 @@ import { createPersistentStore } from '@/lib/createPersistentStore';
  * shoppers see. Kept apart from the orders database so editing content never
  * reseeds sales data. The backend stores the same shapes.
  */
-const VERSION = 2;
+const VERSION = 3;
 
 const table = (title, columns, rows) => ({ title, columns, rows });
 
@@ -137,7 +137,7 @@ function seed() {
     }),
     category('skirts', 'Skirts', 'Western', 'apparel'),
   ];
-  return { version: VERSION, categories, home: seedHome() };
+  return { version: VERSION, categories, home: seedHome(), reels: seedReels() };
 }
 
 const photo = (key, alt, width = 1200, height = 1600) => ({
@@ -226,10 +226,40 @@ function seedHome() {
   };
 }
 
+/**
+ * The "Watch & shop" reels, as the storefront shows them today (reelsApi.js).
+ * Product ids are those the demo database gives the seed products
+ * (p2001 + their place in src/demo/catalog.js); importing that file here
+ * would make a circular import.
+ */
+function seedReels() {
+  const reel = (id, clip, caption, productIds, duration = 9) => ({
+    id,
+    video: { url: `demo:reels/${clip}`, width: 540, height: 960, duration, size: 700_000 },
+    poster: { url: `demo:${clip}`, alt: '', width: null, height: null },
+    caption,
+    instagramUrl: '',
+    productIds,
+    visible: true,
+  });
+  return [
+    reel('r1', 'hero-saree', 'Temple-border silk, draped for the festive season', [
+      'p2003',
+      'p2007',
+    ]),
+    reel('r2', 'hero-lehenga', 'Bridal blush, in motion', ['p2013']),
+    reel('r3', 'p3', 'Block print, two ways: workday to weekend', ['p2009', 'p2011']),
+    reel('r4', 'hero-western', 'The ivory gown for evening plans', ['p2019']),
+    reel('r5', 'p4', 'Linen co-ords for slow summer days', ['p2015', 'p2016']),
+    reel('r6', 'p1', 'Plum Kanjivaram, every zari detail', ['p2001']),
+  ];
+}
+
 /** Older saved content gains the parts added since, keeping what was edited. */
 function upgrade(content) {
   let next = content;
   if (next.version === 1) next = { ...next, version: 2, home: seedHome() };
+  if (next.version === 2) next = { ...next, version: 3, reels: seedReels() };
   return next;
 }
 

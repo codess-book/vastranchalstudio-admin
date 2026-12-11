@@ -225,7 +225,7 @@ function SlideForm({ slide, number }) {
                 onSuccess: () => {
                   toast.success('Slide deleted');
                   setBase(form);
-                  navigate('/banners', { replace: true });
+                  navigate('/banners', { replace: true, state: { leave: true } });
                 },
                 onError: (e) => {
                   setConfirm(false);
