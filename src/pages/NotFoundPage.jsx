@@ -1,16 +1,17 @@
 import { Link } from 'react-router';
+import { Button } from '@/components/ui/Button';
 
 export default function NotFoundPage() {
   return (
-    <section className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="text-sm font-semibold tracking-widest text-primary">404</p>
-      <h1 className="font-serif text-4xl text-ink">Page not found</h1>
-      <p className="max-w-md text-muted">
-        The page you are looking for doesn&apos;t exist or has been moved.
+    <section className="flex flex-col items-center px-6 py-20 text-center">
+      <p className="text-xs font-semibold tracking-[0.3em] text-gold-dark">404</p>
+      <h1 className="mt-3 font-serif text-4xl text-ink">Page not found</h1>
+      <p className="mt-2 max-w-md text-sm text-muted">
+        This page doesn&apos;t exist or has moved. Use the menu to find what you need.
       </p>
-      <Link to="/" className="mt-2 bg-primary px-6 py-3 text-sm text-white hover:bg-primary-dark">
-        Back to home
-      </Link>
+      <Button as={Link} to="/" className="mt-8">
+        Back to dashboard
+      </Button>
     </section>
   );
 }

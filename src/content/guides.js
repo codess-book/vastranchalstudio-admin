@@ -1,0 +1,123 @@
+/**
+ * Step-by-step guides for the store team, in plain words. Each step names
+ * the exact buttons on screen: when a screen changes, update its guide here.
+ */
+export const GUIDE_GROUPS = [
+  {
+    title: 'Your website',
+    guides: [
+      {
+        id: 'slideshow',
+        title: 'Change the big photos at the top of the home page',
+        to: '/banners',
+        steps: [
+          'Open Home banners and choose the Slideshow tab.',
+          'Click “Add slide”, or click a slide to change it.',
+          'Upload a computer photo (landscape, 1920 × 1080) and a phone photo (portrait, 1080 × 1350). The preview shows how both will look.',
+          'Type the small line, the big heading and the button text, then pick where the button goes (for example Sarees).',
+          'Drag the slides to change their order, then click Save. The website updates straight away.',
+        ],
+      },
+      {
+        id: 'reel',
+        title: 'Add a video (reel) to the home page',
+        to: '/reels',
+        steps: [
+          'Open Reels and click “Add reel”.',
+          'Upload the video: vertical (9:16), MP4, up to 60 seconds. Use the original file from your phone for the best quality.',
+          'Write a short caption, like “Bridal blush, in motion”.',
+          'Tag the products shown in the video so shoppers can buy them.',
+          'Optional: paste the link to the same post on Instagram. Click Save.',
+        ],
+      },
+      {
+        id: 'category-photo',
+        title: 'Change a category photo (the arches on the home page)',
+        to: '/categories',
+        steps: [
+          'Open Categories and click the category, for example Sarees.',
+          'Under Cover photo, click Replace and upload a portrait photo (1200 × 1500).',
+          'Check the preview: the top of the photo is rounded, so keep the face in the middle.',
+          'Click Save. The photo changes on the home page and on the category page.',
+        ],
+      },
+      {
+        id: 'contact',
+        title: 'Change the phone number, Instagram link or top bar text',
+        to: '/settings',
+        steps: [
+          'Open Settings.',
+          'Contact & social: phone, WhatsApp and Instagram. Top bar: the line at the very top of the website.',
+          'Click Save. Every page uses the new details.',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Products',
+    guides: [
+      {
+        id: 'add-product',
+        title: 'Add a new product',
+        to: '/products',
+        steps: [
+          'Open Products and click “Add product”.',
+          'Under Photos, click “Add photos”. The first one is the main photo (full outfit, front); the second shows when shoppers point at the product. Drag or use the arrows to change the order.',
+          'Fill in the name, category and description, then the selling price and MRP (the price before discount).',
+          'Under Sizes and stock, type how many pieces you have of each size. Choosing the category fills in the usual sizes.',
+          'Add colours and details like fabric and wash care. The preview on the right shows how it will look and where it will appear.',
+          'Under “On the website”, choose Live and click “Add and make live”, or leave it as Draft and click “Save draft” to finish later.',
+        ],
+      },
+      {
+        id: 'stock',
+        title: 'A size sold out, or new stock arrived',
+        to: '/products?stock=out',
+        steps: [
+          'Open Products, pick “Some sizes sold out” or “Some sizes running low” to find them, and open the product.',
+          'Under Sizes and stock, change the number for that size (or use + and −), then click “Save changes”. At 0 the size shows as sold out on the website.',
+          'Shoppers can ask to be told when it’s back. See them under Stock alerts.',
+          'When you add stock again, click “Notify waiting shoppers” to send them a WhatsApp message.',
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Orders and returns',
+    guides: [
+      {
+        id: 'ship',
+        title: 'Pack and ship an order',
+        to: '/orders',
+        steps: [
+          'Open Orders. New orders are at the top under “To confirm”.',
+          'Check the items and address, then click Confirm. For cash on delivery, call the customer first if the order looks unusual.',
+          'When it’s packed, click “Mark packed” and print the invoice to put in the parcel.',
+          'After handing it to the courier, click “Mark shipped” and enter the courier name and tracking number.',
+          'The customer gets the tracking details on WhatsApp and SMS automatically.',
+        ],
+      },
+      {
+        id: 'return',
+        title: 'Handle a return or exchange',
+        to: '/returns',
+        steps: [
+          'Open Returns and click the request. Look at the customer’s photos and reason.',
+          'Click Approve (pickup gets booked) or Reject with a short reason the customer will see.',
+          'When the parcel comes back, check it and click “Passed quality check”.',
+          'For a refund, click Refund: online payments go back automatically; for cash on delivery, pay the customer’s UPI ID shown on the request. For an exchange, click “Ship exchange”.',
+        ],
+      },
+      {
+        id: 'coupon',
+        title: 'Create a discount code',
+        to: '/coupons',
+        steps: [
+          'Open Coupons and click “Add coupon”.',
+          'Type the code (like FESTIVE15), pick percent or rupees off and the minimum order.',
+          'Set the start and end dates and, if you like, a usage limit. Click Save.',
+        ],
+      },
+    ],
+  },
+];

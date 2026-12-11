@@ -1,25 +1,193 @@
 @import 'tailwindcss';
 
-/* Brand design tokens: each becomes a utility (bg-primary, text-muted, font-serif...). */
+/*
+ * Vastranchal design tokens, shared with the storefront ("Arch & Gold").
+ * The admin is a working tool, so it leans on the neutral surfaces: an
+ * espresso sidebar, a soft canvas behind white cards, gold only for small
+ * highlights, and the serif kept for page titles.
+ */
 @theme {
-  --color-primary: #490138;
-  --color-primary-dark: #300025;
-  --color-cream: #f9f6f1;
-  --color-ink: #292326;
-  --color-muted: #82787e;
-  --color-line: #eae4e7;
+  --color-primary: #2b201c;
+  --color-primary-dark: #17110e;
+  --color-rose: #a8344d;
 
-  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: Georgia, 'Times New Roman', serif;
+  --color-gold-light: #ecdcc0;
+  --color-gold: #b8864b;
+  --color-gold-dark: #8a5f2c;
+  --color-champagne: #dcc08e;
+
+  --color-espresso: #1c1512;
+  --color-espresso-soft: #2a201c;
+
+  --color-cream: #f8f3ec;
+  --color-cream-dark: #efe6d8;
+  /* Page background behind cards and tables. */
+  --color-canvas: #f5f2ee;
+
+  --color-ink: #231c20;
+  --color-muted: #6b6166;
+  --color-line: #e8e1e4;
+
+  --color-success: #1f7a4d;
+  --color-danger: #b3261e;
+  --color-warning: #a35f00;
+  --color-info: #2f5d8a;
+
+  /* Charts: one validated hue for a single series, a light step for tracks. */
+  --color-chart: #bc8540;
+  --color-chart-track: #f1e4cf;
+
+  --font-sans: 'Jost Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond Variable', Georgia, 'Times New Roman', serif;
+
+  --shadow-soft: 0 8px 30px rgb(35 28 32 / 0.08);
+  --shadow-lift: 0 14px 40px rgb(35 28 32 / 0.14);
+  --shadow-card: 0 1px 2px rgb(35 28 32 / 0.05);
+
+  --animate-fade-in: fade-in 200ms ease-out;
+  --animate-fade-out: fade-out 150ms ease-in;
+  --animate-zoom-in: zoom-in 200ms ease-out;
+  --animate-zoom-out: zoom-out 150ms ease-in;
+  --animate-slide-in-left: slide-in-left 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-out-left: slide-out-left 200ms ease-in;
+  --animate-slide-in-right: slide-in-right 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-out-right: slide-out-right 200ms ease-in;
+  --animate-slide-in-bottom: slide-in-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-slide-out-bottom: slide-out-bottom 200ms ease-in;
+  --animate-shimmer: shimmer 7s ease-in-out infinite;
+  --animate-glow: glow 9s ease-in-out infinite alternate;
+  --animate-kenburns: kenburns 30s ease-out forwards;
+  --animate-rise: rise 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-draw: draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+
+  /* Sign-in: blocks rise into place one after another (set animation-delay). */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* An SVG line drawing itself (needs pathLength="1" and dasharray 1). */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes kenburns {
+    from {
+      scale: 1.12;
+    }
+    to {
+      scale: 1;
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    55% {
+      transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+      transform: translateX(220%) skewX(-18deg);
+    }
+  }
+  @keyframes glow {
+    from {
+      opacity: 0.55;
+      scale: 1;
+    }
+    to {
+      opacity: 0.9;
+      scale: 1.08;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes zoom-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes zoom-out {
+    to {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-out-left {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-out-right {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-in-bottom {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes slide-out-bottom {
+    to {
+      transform: translateY(100%);
+    }
+  }
 }
 
 @layer base {
+  /* 17px base: the admin is read for hours, and Jost runs small. Every size
+     is in rem, so text and spacing grow together (and follow the browser's
+     own font-size setting). */
   html {
-    scroll-behavior: smooth;
+    font-size: 112.5%;
   }
 
   body {
     min-width: 320px;
-    @apply bg-cream font-sans text-ink antialiased;
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  /* Keyboard focus is always visible; mouse clicks stay clean. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

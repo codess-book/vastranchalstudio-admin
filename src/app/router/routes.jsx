@@ -1,25 +1,102 @@
 import { createBrowserRouter } from 'react-router';
-import { RootLayout } from '@/layouts/RootLayout';
+// The sign-in layout has no path, so it can't be lazy (React Router only
+// lazy-loads a layout's Component when the route has a path).
+import { AuthLayout } from '@/layouts/AuthLayout';
 import { RouteErrorPage } from '@/pages/RouteErrorPage';
+import { RequireAdmin } from './RequireAdmin';
 
 /**
  * Pages are lazy-loaded so each route ships as its own chunk.
+ * handle.nav links a page to its sidebar entry, whose permission guards it.
  */
+const page = (load) => async () => ({ Component: (await load()).default });
+
+const comingSoon = page(() => import('@/pages/ComingSoonPage'));
+
+/** Sections built in the next steps; each shows what it will be for. */
+const UPCOMING = [
+  'orders',
+  'returns',
+  'customers',
+  'coupons',
+  'categories',
+  'stock-alerts',
+  'banners',
+  'reels',
+  'lookbook',
+  'pages',
+  'team',
+  'settings',
+];
+
 export const router = createBrowserRouter([
   {
-    path: '/',
-    element: <RootLayout />,
     errorElement: <RouteErrorPage />,
     children: [
       {
-        index: true,
-        lazy: async () => ({
-          Component: (await import('@/pages/dashboard/DashboardPage')).default,
-        }),
+        element: <AuthLayout />,
+        children: [
+          { path: '/login', lazy: page(() => import('@/pages/auth/LoginPage')) },
+          {
+            path: '/forgot-password',
+            lazy: page(() => import('@/pages/auth/ForgotPasswordPage')),
+          },
+        ],
       },
       {
-        path: '*',
-        lazy: async () => ({ Component: (await import('@/pages/NotFoundPage')).default }),
+        element: <RequireAdmin />,
+        children: [
+          {
+            path: '/',
+            lazy: async () => ({
+              Component: (await import('@/layouts/AdminLayout')).AdminLayout,
+            }),
+            children: [
+              {
+                index: true,
+                handle: { nav: '/' },
+                lazy: page(() => import('@/pages/dashboard/DashboardPage')),
+              },
+              {
+                path: 'website',
+                handle: { nav: '/website' },
+                lazy: page(() => import('@/pages/website/WebsitePage')),
+              },
+              {
+                path: 'help',
+                handle: { nav: '/help' },
+                lazy: page(() => import('@/pages/help/HelpPage')),
+              },
+              {
+                path: 'products',
+                handle: { nav: '/products' },
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/products/ProductsPage')) },
+                  {
+                    path: 'new',
+                    handle: { nav: '/products', trail: ['Catalog', 'Products', 'Add'] },
+                    lazy: page(() => import('@/pages/products/ProductEditorPage')),
+                  },
+                  {
+                    path: ':id',
+                    handle: { nav: '/products', trail: ['Catalog', 'Products', 'Edit'] },
+                    lazy: page(() => import('@/pages/products/ProductEditorPage')),
+                  },
+                ],
+              },
+              ...UPCOMING.map((path) => ({
+                path: `${path}/*`,
+                handle: { nav: `/${path}` },
+                lazy: comingSoon,
+              })),
+              {
+                path: '*',
+                handle: { trail: ['Not found'] },
+                lazy: page(() => import('@/pages/NotFoundPage')),
+              },
+            ],
+          },
+        ],
       },
     ],
   },
