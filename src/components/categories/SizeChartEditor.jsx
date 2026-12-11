@@ -1,10 +1,12 @@
 import { Plus, Trash2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Textarea';
 
 const cellInput =
   'h-9 w-full min-w-0 border border-line bg-white px-2 text-sm text-ink tabular-nums outline-none focus:border-ink';
 
+// Shoppers read the chart, so a new one starts with English names.
 const blankTable = (sizes) => ({
   title: 'Size chart',
   columns: ['Bust', 'Waist', 'Hip', 'Length'],
@@ -17,6 +19,7 @@ const blankTable = (sizes) => ({
  * row is [size, ...one number per column].
  */
 export function SizeChartEditor({ value, onChange, defaultSizes }) {
+  const { t: tr } = useTranslation('categories');
   const tables = value.tables ?? [];
   const setTables = (next) => onChange({ ...value, tables: next });
   const setTable = (i, change) =>
@@ -25,19 +28,20 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
   return (
     <div className="space-y-6">
       <Textarea
-        label="Note above the chart (optional)"
+        label={tr('chart.note')}
         value={value.note ?? ''}
         onChange={(e) => onChange({ ...value, note: e.target.value })}
         rows={2}
-        placeholder="e.g. The blouse is semi-stitched, so it can be altered up to the size shown."
+        placeholder={tr('chart.notePlaceholder')}
+        hint={tr('common:form.inEnglish')}
       />
 
       {tables.map((t, i) => (
         <fieldset key={i} className="min-w-0 border border-line p-4">
-          <legend className="sr-only">Table {i + 1}</legend>
+          <legend className="sr-only">{tr('chart.table', { n: i + 1 })}</legend>
           <div className="mb-3 flex items-center gap-3">
             <input
-              aria-label="Table name"
+              aria-label={tr('chart.tableName')}
               value={t.title}
               onChange={(e) => setTable(i, () => ({ title: e.target.value }))}
               className="h-9 min-w-0 flex-1 border-b border-line bg-transparent text-sm font-medium text-ink outline-none focus:border-ink"
@@ -47,7 +51,7 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
               onClick={() => setTables(tables.filter((_, index) => index !== i))}
               className="inline-flex items-center gap-1 text-xs text-danger hover:underline"
             >
-              <Trash2 className="size-3.5" /> Remove table
+              <Trash2 className="size-3.5" /> {tr('chart.removeTable')}
             </button>
           </div>
 
@@ -55,12 +59,14 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
             <table className="w-max min-w-full border-separate border-spacing-1 text-left">
               <thead>
                 <tr>
-                  <th className="w-16 min-w-16 text-xs font-medium text-muted">Size</th>
+                  <th className="w-16 min-w-16 text-xs font-medium text-muted">
+                    {tr('chart.size')}
+                  </th>
                   {t.columns.map((col, c) => (
                     <th key={c} className="w-24 min-w-24">
                       <span className="flex items-center gap-1">
                         <input
-                          aria-label={`Measurement ${c + 1} name`}
+                          aria-label={tr('chart.measurementName', { n: c + 1 })}
                           title={col}
                           value={col}
                           onChange={(e) =>
@@ -72,7 +78,7 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
                         />
                         <button
                           type="button"
-                          aria-label={`Remove ${col || 'measurement'}`}
+                          aria-label={tr('chart.removeMeasurement', { name: col })}
                           onClick={() =>
                             setTable(i, (table) => ({
                               columns: table.columns.filter((_, k) => k !== c),
@@ -87,7 +93,7 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
                     </th>
                   ))}
                   <th className="w-8">
-                    <span className="sr-only">Remove</span>
+                    <span className="sr-only">{tr('common:actions.remove')}</span>
                   </th>
                 </tr>
               </thead>
@@ -97,7 +103,11 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
                     {row.map((cell, c) => (
                       <td key={c}>
                         <input
-                          aria-label={c === 0 ? `Size ${r + 1}` : `${row[0]} ${t.columns[c - 1]}`}
+                          aria-label={
+                            c === 0
+                              ? tr('chart.sizeN', { n: r + 1 })
+                              : `${row[0]} ${t.columns[c - 1]}`
+                          }
                           value={cell}
                           inputMode={c === 0 ? 'text' : 'decimal'}
                           onChange={(e) => {
@@ -117,7 +127,7 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
                     <td>
                       <button
                         type="button"
-                        aria-label={`Remove size ${row[0]}`}
+                        aria-label={tr('chart.removeSize', { size: row[0] })}
                         onClick={() =>
                           setTable(i, (table) => ({ rows: table.rows.filter((_, k) => k !== r) }))
                         }
@@ -142,7 +152,7 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
               }
               className="inline-flex items-center gap-1 text-gold-dark hover:underline"
             >
-              <Plus className="size-4" /> Add a size
+              <Plus className="size-4" /> {tr('chart.addSize')}
             </button>
             <button
               type="button"
@@ -154,7 +164,7 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
               }
               className="inline-flex items-center gap-1 text-gold-dark hover:underline"
             >
-              <Plus className="size-4" /> Add a measurement
+              <Plus className="size-4" /> {tr('chart.addMeasurement')}
             </button>
           </div>
         </fieldset>
@@ -166,11 +176,9 @@ export function SizeChartEditor({ value, onChange, defaultSizes }) {
           size="sm"
           onClick={() => setTables([...tables, blankTable(defaultSizes)])}
         >
-          <Plus className="size-4" /> {tables.length ? 'Add another table' : 'Add a size chart'}
+          <Plus className="size-4" /> {tables.length ? tr('chart.addTable') : tr('chart.addChart')}
         </Button>
-        <p className="text-xs text-muted">
-          In inches. The website shows centimetres too. Leave a box empty if it doesn’t apply.
-        </p>
+        <p className="text-xs text-muted">{tr('chart.help')}</p>
       </div>
     </div>
   );

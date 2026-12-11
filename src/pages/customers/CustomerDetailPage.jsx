@@ -376,7 +376,9 @@ function CustomerView({ customer }) {
                   <div>
                     <dt className="text-xs text-muted">{t('detail.buysMost')}</dt>
                     <dd className="mt-0.5 text-ink">
-                      {customer.categories.map((c) => `${c.value} (${c.count})`).join(' · ')}
+                      {customer.categories
+                        .map((c) => `${c.value ?? t('common:noCategory')} (${c.count})`)
+                        .join(' · ')}
                     </dd>
                   </div>
                 )}

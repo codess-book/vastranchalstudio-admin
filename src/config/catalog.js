@@ -13,17 +13,18 @@ import { getContent } from '@/demo/content';
  */
 export const allCategories = () => getContent().categories;
 export const findCategory = (id) => allCategories().find((c) => c.id === id) ?? null;
-export const categoryLabel = (id) => findCategory(id)?.label ?? 'No category';
+/** null when the product has no category (screens show “No category” in the admin language). */
+export const categoryLabel = (id) => findCategory(id)?.label ?? null;
 
-/** Ready-made size lists; the team can still add or remove sizes. */
+/** Ready-made size lists; the team can still add or remove sizes. Names in common:sizeSets. */
 export const SIZE_SETS = {
-  free: { label: 'One size (Free Size)', sizes: ['Free Size'] },
-  apparel: { label: 'XS to XXL', sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
-  lehenga: { label: 'S to XL', sizes: ['S', 'M', 'L', 'XL'] },
-  waist: { label: 'Waist 26 to 34', sizes: ['26', '28', '30', '32', '34'] },
+  free: { sizes: ['Free Size'] },
+  apparel: { sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
+  lehenga: { sizes: ['S', 'M', 'L', 'XL'] },
+  waist: { sizes: ['26', '28', '30', '32', '34'] },
 };
 
-/** The colour dots shoppers filter by. */
+/** The colour dots shoppers filter by. The names are what shoppers see; admin words in common:colours. */
 export const COLORS = {
   Maroon: '#7b1e2b',
   Red: '#b8322f',
@@ -39,13 +40,8 @@ export const COLORS = {
   Black: '#1d1a1a',
 };
 
-/** The small label on the photo's corner. */
-export const BADGES = [
-  { id: '', label: 'None' },
-  { id: 'New', label: 'New' },
-  { id: 'Sale', label: 'Sale' },
-  { id: 'Limited', label: 'Limited' },
-];
+/** The small label on the photo's corner, as shoppers see it ('' for none). */
+export const BADGES = ['', 'New', 'Sale', 'Limited'];
 
 /** Suggested "Product details" rows per category; any other row can be added. */
 export const SPEC_SUGGESTIONS = {

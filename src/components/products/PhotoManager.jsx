@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ImagePlus, Star, TriangleAlert, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { StoredImage } from '@/components/media/StoredImage';
 import { Spinner } from '@/components/ui/Spinner';
@@ -8,13 +9,14 @@ import { uploadImage } from '@/features/media/mediaApi';
 import { photoWarnings } from '@/features/media/photoChecks';
 import { cn } from '@/utils/cn';
 
-const ROLE = ['Main photo', 'Hover photo'];
+const ROLE = ['main', 'hover'];
 
 /**
  * Product photos: upload, reorder (drag, or the arrow buttons), pick the
  * main one, remove. value: [{ url, alt, width?, height? }]
  */
 export function PhotoManager({ value, onChange, error }) {
+  const { t } = useTranslation('products');
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(0);
   const [dragFrom, setDragFrom] = useState(null);
@@ -32,19 +34,15 @@ export function PhotoManager({ value, onChange, error }) {
   const addFiles = async (fileList) => {
     const files = [...fileList];
     if (files.length > room) {
-      toast.error(
-        `You can add ${room} more ${room === 1 ? 'photo' : 'photos'} (up to ${PHOTO_RULES.max}).`,
-      );
+      toast.error(t('photos.room', { count: room, max: PHOTO_RULES.max }));
     }
     const accepted = files.slice(0, Math.max(room, 0)).filter((file) => {
       if (!PHOTO_RULES.types.includes(file.type)) {
-        toast.error(`“${file.name}” isn’t a JPG, PNG or WebP photo.`);
+        toast.error(t('common:upload.wrongType', { name: file.name }));
         return false;
       }
       if (file.size > PHOTO_RULES.maxMb * 1024 * 1024) {
-        toast.error(
-          `“${file.name}” is over ${PHOTO_RULES.maxMb} MB. Export a smaller copy and try again.`,
-        );
+        toast.error(t('common:upload.tooBig', { name: file.name, max: PHOTO_RULES.maxMb }));
         return false;
       }
       return true;
@@ -58,7 +56,7 @@ export function PhotoManager({ value, onChange, error }) {
         const { url, width, height } = await uploadImage(file);
         added.push({ url, alt: '', width, height });
       } catch {
-        toast.error(`“${file.name}” couldn’t be uploaded. Please try again.`);
+        toast.error(t('common:upload.failed', { name: file.name }));
       } finally {
         setUploading((n) => n - 1);
       }
@@ -101,13 +99,13 @@ export function PhotoManager({ value, onChange, error }) {
                   i === 0 ? 'bg-gold text-white' : 'bg-white/90 text-ink',
                 )}
               >
-                {ROLE[i] ?? `Photo ${i + 1}`}
+                {ROLE[i] ? t(`photos.${ROLE[i]}`) : t('photos.nth', { n: i + 1 })}
               </span>
 
               <button
                 type="button"
                 onClick={() => onChange(value.filter((_, n) => n !== i))}
-                aria-label={`Remove photo ${i + 1}`}
+                aria-label={t('photos.remove', { n: i + 1 })}
                 className="absolute top-2 right-2 grid size-8 place-items-center rounded-full bg-white/95 text-ink shadow-soft hover:bg-danger hover:text-white"
               >
                 <X className="size-4" />
@@ -125,27 +123,27 @@ export function PhotoManager({ value, onChange, error }) {
                   type="button"
                   onClick={() => move(i, i - 1)}
                   disabled={i === 0}
-                  aria-label={`Move photo ${i + 1} earlier`}
+                  aria-label={t('photos.earlier', { n: i + 1 })}
                   className="grid size-8 place-items-center text-muted hover:text-ink disabled:opacity-30"
                 >
                   <ArrowLeft className="size-4" />
                 </button>
                 {i === 0 ? (
-                  <span className="text-[0.6875rem] text-gold-dark">Shown first</span>
+                  <span className="text-[0.6875rem] text-gold-dark">{t('photos.first')}</span>
                 ) : (
                   <button
                     type="button"
                     onClick={() => move(i, 0)}
                     className="inline-flex items-center gap-1 px-1.5 text-[0.6875rem] text-muted hover:text-gold-dark"
                   >
-                    <Star className="size-3.5" /> Make main
+                    <Star className="size-3.5" /> {t('photos.makeMain')}
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => move(i, i + 1)}
                   disabled={i === value.length - 1}
-                  aria-label={`Move photo ${i + 1} later`}
+                  aria-label={t('photos.later', { n: i + 1 })}
                   className="grid size-8 place-items-center text-muted hover:text-ink disabled:opacity-30"
                 >
                   <ArrowRight className="size-4" />
@@ -161,7 +159,7 @@ export function PhotoManager({ value, onChange, error }) {
             className="grid aspect-[3/4] place-items-center border border-dashed border-gold bg-cream/60"
           >
             <span className="flex flex-col items-center gap-2 text-xs text-muted">
-              <Spinner className="size-5 text-gold" /> Uploading…
+              <Spinner className="size-5 text-gold" /> {t('common:upload.uploading')}
             </span>
           </li>
         ))}
@@ -193,8 +191,8 @@ export function PhotoManager({ value, onChange, error }) {
               )}
             >
               <ImagePlus className="size-7 text-gold-dark" />
-              <span className="text-sm font-medium text-ink">Add photos</span>
-              <span className="text-xs text-muted">Click or drop here</span>
+              <span className="text-sm font-medium text-ink">{t('photos.add')}</span>
+              <span className="text-xs text-muted">{t('photos.drop')}</span>
             </button>
           </li>
         )}

@@ -1,30 +1,30 @@
 import { z } from 'zod';
 import { findCategory } from '@/config/catalog';
+import { errorCode } from '@/i18n';
 
-const money = (what) =>
+/** Messages are error codes (errors.json); the form shows them in the admin language. */
+const money = (required) =>
   z
-    .number({ error: `Enter the ${what}` })
-    .int(`Use whole rupees for the ${what}`)
-    .min(1, `The ${what} must be at least ₹1`)
-    .max(1_000_000, `That ${what} looks too high`);
+    .number({ error: required })
+    .int('PRICE_WHOLE')
+    .min(1, 'PRICE_MIN')
+    .max(1_000_000, 'PRICE_TOO_HIGH');
+
+const tooLong = (max) => errorCode('TEXT_TOO_LONG', { max });
 
 /** Product form rules. The backend checks the same rules again on save. */
 export const productSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .min(3, 'Give the product a name (at least 3 letters)')
-      .max(120, 'Keep the name under 120 letters'),
+    name: z.string().trim().min(3, 'PRODUCT_NAME_SHORT').max(120, tooLong(120)),
     slug: z
       .string()
       .trim()
-      .max(80, 'Keep the web address under 80 letters')
-      .regex(/^[a-z0-9-]*$/, 'Use only small letters, numbers and dashes'),
+      .max(80, tooLong(80))
+      .regex(/^[a-z0-9-]*$/, 'SLUG_FORMAT'),
     category: z
-      .string({ error: 'Choose a category' })
-      .min(1, 'Choose a category')
-      .refine((id) => Boolean(findCategory(id)), 'That category was removed. Choose another.'),
+      .string({ error: 'CATEGORY_REQUIRED' })
+      .min(1, 'CATEGORY_REQUIRED')
+      .refine((id) => Boolean(findCategory(id)), 'CATEGORY_REMOVED'),
     status: z.enum(['active', 'draft', 'hidden']),
     images: z
       .array(
@@ -35,67 +35,51 @@ export const productSchema = z
           height: z.number().optional(),
         }),
       )
-      .max(6, 'Up to 6 photos'),
-    price: money('selling price'),
-    mrp: money('MRP'),
+      .max(6, errorCode('PHOTOS_MAX', { max: 6 })),
+    price: money('SELLING_PRICE_REQUIRED'),
+    mrp: money('MRP_REQUIRED'),
     sizes: z
       .array(
         z.object({
-          size: z.string().trim().min(1, 'Name the size').max(20, 'Too long'),
+          size: z.string().trim().min(1, 'SIZE_NAME_REQUIRED').max(20, tooLong(20)),
           stock: z
-            .number({ error: 'Enter a number (0 if none)' })
-            .int('Whole pieces only')
-            .min(0, 'Can’t be below 0')
-            .max(9999, 'That looks too high'),
+            .number({ error: 'STOCK_REQUIRED' })
+            .int('STOCK_WHOLE')
+            .min(0, 'STOCK_NEGATIVE')
+            .max(9999, 'NUMBER_TOO_HIGH'),
         }),
       )
-      .min(1, 'Add at least one size'),
+      .min(1, 'SIZES_REQUIRED'),
     colors: z.array(z.string()),
     badge: z.string(),
     bestseller: z.boolean(),
-    description: z.string().trim().max(2000, 'Keep it under 2000 letters'),
+    description: z.string().trim().max(2000, tooLong(2000)),
     specs: z.array(
       z.object({
-        label: z.string().trim().min(1, 'Name this detail').max(40, 'Too long'),
-        value: z.string().trim().min(1, 'Fill this in or remove the row').max(200, 'Too long'),
+        label: z.string().trim().min(1, 'SPEC_LABEL_REQUIRED').max(40, tooLong(40)),
+        value: z.string().trim().min(1, 'SPEC_VALUE_REQUIRED').max(200, tooLong(200)),
       }),
     ),
   })
   .superRefine((data, ctx) => {
     if (data.mrp < data.price) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['mrp'],
-        message: 'MRP can’t be lower than the selling price',
-      });
+      ctx.addIssue({ code: 'custom', path: ['mrp'], message: 'MRP_BELOW_PRICE' });
     }
     const seen = new Set();
     data.sizes.forEach((s, i) => {
       const key = s.size.trim().toLowerCase();
       if (seen.has(key)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['sizes', i, 'size'],
-          message: 'This size is listed twice',
-        });
+        ctx.addIssue({ code: 'custom', path: ['sizes', i, 'size'], message: 'SIZE_TWICE' });
       }
       seen.add(key);
     });
     // A product can be saved as a draft half-done, but not go live half-done.
     if (data.status === 'active') {
       if (data.images.length === 0) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['images'],
-          message: 'Add at least one photo before making it live, or save it as a draft',
-        });
+        ctx.addIssue({ code: 'custom', path: ['images'], message: 'LIVE_NEEDS_PHOTO' });
       }
       if (data.description.length < 20) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['description'],
-          message: 'Write a short description (20+ letters) before making it live',
-        });
+        ctx.addIssue({ code: 'custom', path: ['description'], message: 'LIVE_NEEDS_DESCRIPTION' });
       }
     }
   });

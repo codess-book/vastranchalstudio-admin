@@ -1,4 +1,5 @@
 import { ImageOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { StoredImage } from '@/components/media/StoredImage';
 import { cn } from '@/utils/cn';
 
@@ -8,6 +9,7 @@ import { cn } from '@/utils/cn';
  * shape as the storefront (components/home/CategoryArches.jsx).
  */
 export function ArchPreview({ image, label, size = 'md', className }) {
+  const { t } = useTranslation('categories');
   const small = size === 'sm';
   return (
     <figure className={cn(small ? 'w-14' : 'w-40', 'text-center', className)}>
@@ -30,7 +32,7 @@ export function ArchPreview({ image, label, size = 'md', className }) {
       </div>
       {!small && (
         <figcaption className="mt-3 font-serif text-lg leading-tight text-ink">
-          {label || 'Category name'}
+          {label || t('editor.namePreview')}
         </figcaption>
       )}
     </figure>

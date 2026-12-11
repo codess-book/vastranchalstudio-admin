@@ -1,4 +1,5 @@
 import { PackageSearch, Plus, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { StoredImage } from '@/components/media/StoredImage';
 import { ProductActions } from '@/components/products/ProductActions';
@@ -16,18 +17,15 @@ import { useProducts } from '@/features/products/productsApi';
 import { cn } from '@/utils/cn';
 import { timeAgo } from '@/utils/format';
 
+/** Words in products:tabs.<count> and products:stockFilters.<id || 'any'>. */
 const TABS = [
-  { id: '', label: 'All', count: 'all' },
-  { id: 'active', label: 'Live', count: 'active' },
-  { id: 'draft', label: 'Drafts', count: 'draft' },
-  { id: 'hidden', label: 'Hidden', count: 'hidden' },
+  { id: '', count: 'all' },
+  { id: 'active', count: 'active' },
+  { id: 'draft', count: 'draft' },
+  { id: 'hidden', count: 'hidden' },
 ];
 
-const STOCK_FILTERS = [
-  { id: '', label: 'Any stock' },
-  { id: 'low', label: 'Some sizes running low' },
-  { id: 'out', label: 'Some sizes sold out' },
-];
+const STOCK_FILTERS = ['', 'low', 'out'];
 
 function ListSkeleton() {
   return (
@@ -46,6 +44,7 @@ function ListSkeleton() {
 }
 
 export default function ProductsPage() {
+  const { t } = useTranslation('products');
   const [params, setParams] = useSearchParams();
   const [page, setPage] = usePageParam();
   const { data: categories } = useCategories();
@@ -74,11 +73,11 @@ export default function ProductsPage() {
   return (
     <>
       <PageHeader
-        title="Products"
-        description="Everything you sell: photos, prices, sizes and stock. Changes show on the website as soon as you save."
+        title={t('title')}
+        description={t('description')}
         actions={
           <Button as={Link} to="/products/new" variant="gold">
-            <Plus className="size-4" /> Add product
+            <Plus className="size-4" /> {t('add')}
           </Button>
         }
       />
@@ -86,7 +85,7 @@ export default function ProductsPage() {
       {/* Status tabs */}
       <div
         role="tablist"
-        aria-label="Show products"
+        aria-label={t('tabsLabel')}
         className="-mx-4 mb-4 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0"
       >
         {TABS.map((tab) => {
@@ -105,7 +104,7 @@ export default function ProductsPage() {
                   : 'border-transparent text-muted hover:text-ink',
               )}
             >
-              {tab.label}
+              {t(`tabs.${tab.count}`)}
               {data && (
                 <span
                   className={cn(
@@ -126,16 +125,16 @@ export default function ProductsPage() {
         <SearchBox
           value={filters.q}
           onChange={(q) => setFilter('q', q)}
-          placeholder="Search by name"
-          label="Search products"
+          placeholder={t('search.placeholder')}
+          label={t('search.label')}
         />
         <Select
-          aria-label="Category"
+          aria-label={t('filters.category')}
           value={filters.category}
           onChange={(e) => setFilter('category', e.target.value)}
           className="sm:w-56"
         >
-          <option value="">All categories</option>
+          <option value="">{t('filters.allCategories')}</option>
           {(categories ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
@@ -143,14 +142,14 @@ export default function ProductsPage() {
           ))}
         </Select>
         <Select
-          aria-label="Stock"
+          aria-label={t('filters.stock')}
           value={filters.stock}
           onChange={(e) => setFilter('stock', e.target.value)}
           className="sm:w-60"
         >
-          {STOCK_FILTERS.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.label}
+          {STOCK_FILTERS.map((id) => (
+            <option key={id} value={id}>
+              {t(`stockFilters.${id || 'any'}`)}
             </option>
           ))}
         </Select>
@@ -162,7 +161,7 @@ export default function ProductsPage() {
             }
             className="inline-flex items-center gap-1.5 self-start text-sm text-gold-dark hover:underline sm:self-center"
           >
-            <X className="size-4" /> Clear filters
+            <X className="size-4" /> {t('filters.clear')}
           </button>
         )}
       </div>
@@ -174,22 +173,22 @@ export default function ProductsPage() {
           {data.total === 0 ? (
             <EmptyState
               icon={<PackageSearch />}
-              title="No products yet"
-              description="Add your first product with its photos, sizes and price. It shows on the website as soon as you make it live."
+              title={t('empty.none')}
+              description={t('empty.noneHelp')}
               action={
                 <Button as={Link} to="/products/new" variant="gold">
-                  <Plus className="size-4" /> Add product
+                  <Plus className="size-4" /> {t('add')}
                 </Button>
               }
             />
           ) : (
             <EmptyState
               icon={<PackageSearch />}
-              title="Nothing matches"
-              description="Try another word, or clear the filters to see every product."
+              title={t('empty.noMatch')}
+              description={t('empty.noMatchHelp')}
               action={
                 <Button variant="outline" onClick={() => setParams({}, { replace: true })}>
-                  Clear filters
+                  {t('filters.clear')}
                 </Button>
               }
             />
@@ -203,20 +202,20 @@ export default function ProductsPage() {
           )}
         >
           <p className="border-b border-line px-5 py-3 text-xs text-muted" aria-live="polite">
-            {data.pagination.total} {data.pagination.total === 1 ? 'product' : 'products'}
+            {t('count', { count: data.pagination.total })}
           </p>
 
           {/* Wide screens: table */}
           <table className="hidden w-full text-sm lg:table">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
-                <th className="px-5 py-2.5 font-medium">Product</th>
-                <th className="px-3 py-2.5 font-medium">Price</th>
-                <th className="px-3 py-2.5 font-medium">Stock</th>
-                <th className="px-3 py-2.5 text-right font-medium">Sold (30 days)</th>
-                <th className="px-3 py-2.5 font-medium">Status</th>
+                <th className="px-5 py-2.5 font-medium">{t('table.product')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('table.price')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('table.stock')}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{t('table.sold')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('table.status')}</th>
                 <th className="px-5 py-2.5">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t('table.actions')}</span>
                 </th>
               </tr>
             </thead>
@@ -235,7 +234,7 @@ export default function ProductsPage() {
                           {product.name}
                         </span>
                         <span className="mt-0.5 block text-xs text-muted">
-                          {product.categoryLabel} · edited {timeAgo(product.updatedAt)}
+                          {`${product.categoryLabel ?? t('common:noCategory')} · ${t('edited', { when: timeAgo(product.updatedAt) })}`}
                         </span>
                       </span>
                     </Link>
@@ -256,7 +255,7 @@ export default function ProductsPage() {
                         to={`/products/${product.id}`}
                         className="px-2 py-1 text-xs font-medium tracking-[0.12em] text-gold-dark uppercase hover:underline"
                       >
-                        Edit
+                        {t('common:actions.edit')}
                       </Link>
                       <ProductActions product={product} />
                     </div>
@@ -287,7 +286,9 @@ export default function ProductsPage() {
                     </Link>
                     <ProductActions product={product} className="-mt-1.5 -mr-2" />
                   </div>
-                  <p className="text-xs text-muted">{product.categoryLabel}</p>
+                  <p className="text-xs text-muted">
+                    {product.categoryLabel ?? t('common:noCategory')}
+                  </p>
                   <div className="mt-2 flex flex-wrap items-end justify-between gap-2">
                     <PriceCell price={product.price} mrp={product.mrp} />
                     <ProductStatusBadge status={product.status} />

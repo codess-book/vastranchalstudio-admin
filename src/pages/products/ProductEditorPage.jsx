@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ExternalLink, Eye, EyeOff, MapPin, PackageX, PencilLine } from 'lucide-react';
 import { useEffect } from 'react';
 import { FormProvider, useForm, useFormContext, useWatch } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
 import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { PhotoManager } from '@/components/products/PhotoManager';
@@ -28,10 +29,11 @@ import {
   SIZE_SETS,
 } from '@/config/catalog';
 import { env } from '@/config/env';
-import { useCategories } from '@/features/categories/categoriesApi';
+import { apiFieldError, fieldError } from '@/i18n';
+import { GROUPS, useCategories } from '@/features/categories/categoriesApi';
 import { emptyProduct, productSchema } from '@/features/products/productSchema';
 import {
-  PRODUCT_STATUS,
+  PRODUCT_STATUSES,
   slugify,
   storefrontLink,
   useProduct,
@@ -63,8 +65,9 @@ function FormSection({ title, where, children, id }) {
 }
 
 function PriceSummary({ price, mrp }) {
+  const { t } = useTranslation('products');
   if (!Number.isFinite(price)) {
-    return <p className="text-sm text-muted">Enter a price to see how shoppers will see it.</p>;
+    return <p className="text-sm text-muted">{t('price.empty')}</p>;
   }
   const off = Number.isFinite(mrp) ? discountPercent(price, mrp) : 0;
   const rate = gstRateFor(price);
@@ -72,24 +75,26 @@ function PriceSummary({ price, mrp }) {
   return (
     <div className="space-y-1.5 bg-cream/60 px-4 py-3 text-sm">
       <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="text-muted">Shoppers see:</span>
+        <span className="text-muted">{t('price.shoppersSee')}</span>
         <span className="font-semibold text-ink">{formatPrice(price)}</span>
         {off > 0 && (
           <>
             <s className="text-muted">{formatPrice(mrp)}</s>
-            <span className="font-medium text-rose">{off}% off</span>
+            <span className="font-medium text-rose">
+              {t('common:percentOff', { percent: off })}
+            </span>
           </>
         )}
       </p>
       <p className="text-xs text-muted">
-        Includes {Math.round(rate * 100)}% GST ({formatPrice(gst)}). GST is 5% up to ₹2,500 a piece
-        and 18% above.
+        {t('price.gst', { rate: Math.round(rate * 100), amount: formatPrice(gst) })}
       </p>
     </div>
   );
 }
 
 function ColourPicker() {
+  const { t } = useTranslation();
   const { control, setValue } = useFormContext();
   const colors = useWatch({ control, name: 'colors' });
   const toggle = (name) =>
@@ -119,7 +124,7 @@ function ColourPicker() {
                 className="size-5 rounded-full ring-1 ring-black/10"
                 style={{ backgroundColor: hex }}
               />
-              {name}
+              {t(`colours.${name}`, { defaultValue: name })}
             </button>
           </li>
         );
@@ -129,6 +134,7 @@ function ColourPicker() {
 }
 
 function ProductForm({ product }) {
+  const { t } = useTranslation('products');
   const navigate = useNavigate();
   const save = useSaveProduct();
   const isNew = !product.id;
@@ -196,34 +202,36 @@ function ProductForm({ product }) {
           reset({ ...data, slug: saved.slug });
           const live = saved.status === 'active';
           toast.success(
-            isNew
-              ? live
-                ? 'Product added and live on the website'
-                : 'Product saved as a draft'
-              : live
-                ? 'Saved. The website shows the changes now.'
-                : 'Saved',
+            t(
+              isNew
+                ? live
+                  ? 'saved.addedLive'
+                  : 'saved.draft'
+                : live
+                  ? 'saved.live'
+                  : 'saved.plain',
+            ),
           );
           if (restocked.length > 0) {
             const people = restocked.reduce((sum, a) => sum + a.waiting, 0);
             toast.info(
-              `${people} ${people === 1 ? 'shopper' : 'shoppers'} asked to be told when ${restocked
-                .map((a) => a.size)
-                .join(', ')} is back. You can message them from Stock alerts.`,
+              t('saved.restocked', {
+                count: people,
+                sizes: restocked.map((a) => a.size).join(', '),
+              }),
               { duration: 8000 },
             );
           }
           if (isNew) navigate(`/products/${saved.id}`, { replace: true });
         },
         onError: (error) => {
-          if (error.field) setError(error.field, { message: error.message }, { shouldFocus: true });
-          else toast.error(error.message || 'Couldn’t save. Please try again.');
+          if (error.field) setError(error.field, apiFieldError(error), { shouldFocus: true });
+          else toast.error(error.message);
         },
       },
     );
 
-  const onInvalid = () =>
-    toast.error('A few things need fixing. They’re marked in red.', { id: 'product-invalid' });
+  const onInvalid = () => toast.error(t('common:form.fixRed'), { id: 'product-invalid' });
 
   const setImages = (next) =>
     setValue('images', typeof next === 'function' ? next(getValues('images')) : next, {
@@ -243,17 +251,24 @@ function ProductForm({ product }) {
             to="/products"
             className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
           >
-            <ArrowLeft className="size-4" /> All products
+            <ArrowLeft className="size-4" /> {t('editor.back')}
           </Link>
           <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <h1 className="font-serif text-3xl font-light text-ink sm:text-4xl">
-                {isNew ? 'Add a product' : product.name}
+                {isNew ? t('editor.addTitle') : product.name}
               </h1>
               <p className="mt-1.5 text-sm text-muted">
                 {isNew
-                  ? 'Fill in the parts below. Save it as a draft any time; make it live when it’s ready.'
-                  : `Last saved ${timeAgo(product.updatedAt)}${product.orderCount ? ` · in ${product.orderCount} ${product.orderCount === 1 ? 'order' : 'orders'}` : ''}`}
+                  ? t('editor.addHelp')
+                  : [
+                      t('editor.lastSaved', { when: timeAgo(product.updatedAt) }),
+                      product.orderCount
+                        ? t('editor.inOrders', { count: product.orderCount })
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
               </p>
             </div>
             {!isNew && (
@@ -268,7 +283,7 @@ function ProductForm({ product }) {
                     variant="outline"
                     size="sm"
                   >
-                    <ExternalLink className="size-4" /> See it live
+                    <ExternalLink className="size-4" /> {t('editor.seeLive')}
                   </Button>
                 )}
                 <ProductActions product={product} afterDelete={() => navigate('/products')} />
@@ -281,61 +296,59 @@ function ProductForm({ product }) {
           <div className="min-w-0 space-y-6">
             <FormSection
               id="photos"
-              title="Photos"
-              where="1st photo: the shop grid and the home page. 2nd photo: shows when shoppers point at the product. All photos: the gallery on the product page."
+              title={t('editor.photos.title')}
+              where={t('editor.photos.where')}
             >
               <PhotoManager
                 value={watched.images}
                 onChange={setImages}
-                error={errors.images?.message}
+                error={fieldError(errors.images)}
               />
               <p className="mt-4 text-xs leading-relaxed text-muted">
-                Up to {PHOTO_RULES.max} photos. Best: standing (portrait) photos,{' '}
-                {PHOTO_RULES.bestSize}, the same plain background for every product. Start with the
-                full outfit from the front, then the back, a close-up of the fabric or work, and the
-                dupatta or blouse. Drag photos, or use the arrows, to change the order.
+                {t('editor.photos.tips', { max: PHOTO_RULES.max, size: PHOTO_RULES.bestSize })}
               </p>
             </FormSection>
 
             <FormSection
               id="details"
-              title="Name and description"
-              where="The name shows under the photo everywhere. The description shows on the product page."
+              title={t('editor.details.title')}
+              where={t('editor.details.where')}
             >
               <div className="grid gap-5 sm:grid-cols-2">
                 <Input
-                  label="Product name"
-                  placeholder="e.g. Plum Kanjivaram Silk Saree"
-                  error={errors.name?.message}
+                  label={t('editor.details.name')}
+                  placeholder={t('editor.details.namePlaceholder')}
+                  hint={t('common:form.inEnglish')}
+                  error={fieldError(errors.name)}
                   className="sm:col-span-2"
                   {...register('name')}
                 />
                 <Select
-                  label="Category"
-                  error={errors.category?.message}
-                  hint="Decides which shop page and menu it’s in."
+                  label={t('editor.details.category')}
+                  error={fieldError(errors.category)}
+                  hint={t('editor.details.categoryHint')}
                   {...register('category')}
                 >
-                  <option value="">Choose…</option>
-                  {['Ethnic', 'Western'].map((group) => (
-                    <optgroup key={group} label={`${group} wear`}>
+                  <option value="">{t('common:form.choose')}</option>
+                  {GROUPS.map((group) => (
+                    <optgroup key={group} label={t(`common:categoryGroups.${group}`)}>
                       {(categories ?? [])
                         .filter((c) => c.group === group)
                         .map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.label}
-                            {c.visible ? '' : ' (hidden)'}
+                            {c.visible ? '' : ` (${t('editor.details.hiddenCategory')})`}
                           </option>
                         ))}
                     </optgroup>
                   ))}
                 </Select>
                 <Textarea
-                  label="Description"
-                  placeholder="What it’s made of, how it feels, when to wear it. 2 to 4 sentences is plenty."
+                  label={t('editor.details.description')}
+                  placeholder={t('editor.details.descriptionPlaceholder')}
                   maxLength={2000}
                   count={watched.description?.length}
-                  error={errors.description?.message}
+                  error={fieldError(errors.description)}
                   rows={5}
                   className="sm:col-span-2"
                   {...register('description')}
@@ -343,30 +356,26 @@ function ProductForm({ product }) {
               </div>
             </FormSection>
 
-            <FormSection
-              id="price"
-              title="Price"
-              where="Under the photo in the shop grid, and on the product page. Bag and checkout use the selling price."
-            >
+            <FormSection id="price" title={t('editor.price.title')} where={t('editor.price.where')}>
               <div className="grid gap-5 sm:grid-cols-2">
                 <Input
-                  label="Selling price (₹)"
+                  label={t('editor.price.price')}
                   type="number"
                   inputMode="numeric"
                   min={1}
-                  placeholder="e.g. 4299"
-                  hint="What the customer pays, GST included."
-                  error={errors.price?.message}
+                  placeholder={t('editor.price.pricePlaceholder')}
+                  hint={t('editor.price.priceHint')}
+                  error={fieldError(errors.price)}
                   {...register('price', { valueAsNumber: true })}
                 />
                 <Input
-                  label="MRP (₹)"
+                  label={t('editor.price.mrp')}
                   type="number"
                   inputMode="numeric"
                   min={1}
-                  placeholder="e.g. 6499"
-                  hint="Shown crossed out. Same as the price if there’s no discount."
-                  error={errors.mrp?.message}
+                  placeholder={t('editor.price.mrpPlaceholder')}
+                  hint={t('editor.price.mrpHint')}
+                  error={fieldError(errors.mrp)}
                   {...register('mrp', { valueAsNumber: true })}
                 />
               </div>
@@ -375,49 +384,37 @@ function ProductForm({ product }) {
               </div>
             </FormSection>
 
-            <FormSection
-              id="sizes"
-              title="Sizes and stock"
-              where="The size buttons on the product page. A size with 0 pieces shows as sold out, with a “Notify me” button for shoppers."
-            >
+            <FormSection id="sizes" title={t('editor.sizes.title')} where={t('editor.sizes.where')}>
               <SizesStock waiting={waiting} />
             </FormSection>
 
             <FormSection
               id="colours"
-              title="Colours"
-              where="The colour filter on shop pages, and small dots under the photo when there’s more than one."
+              title={t('editor.colours.title')}
+              where={t('editor.colours.where')}
             >
               <ColourPicker />
             </FormSection>
 
-            <FormSection
-              id="specs"
-              title="Product details"
-              where="The “Product details” list on the product page, e.g. Fabric: Silk."
-            >
+            <FormSection id="specs" title={t('editor.specs.title')} where={t('editor.specs.where')}>
               <SpecsEditor />
             </FormSection>
 
             <FormSection
               id="address"
-              title="Web address"
-              where="The link to this product. Filled in from the name."
+              title={t('editor.address.title')}
+              where={t('editor.address.where')}
             >
               <Input
-                label="Link"
-                error={errors.slug?.message}
-                hint={
-                  isNew
-                    ? 'Usually fine as it is.'
-                    : 'Changing it breaks links already shared on WhatsApp or Instagram. Leave it unless you must.'
-                }
+                label={t('editor.address.link')}
+                error={fieldError(errors.slug)}
+                hint={isNew ? t('editor.address.hintNew') : t('editor.address.hintEdit')}
                 inputClassName="font-mono text-sm"
                 {...register('slug', { setValueAs: (v) => slugify(v) })}
               />
               <p className="mt-2 text-xs break-all text-muted">
-                {storeHost}/products/
-                <span className="text-ink">{watched.slug || 'product-name'}</span>
+                {`${storeHost}/products/`}
+                <span className="text-ink">{watched.slug || t('editor.address.example')}</span>
               </p>
             </FormSection>
           </div>
@@ -425,10 +422,10 @@ function ProductForm({ product }) {
           {/* Right column: visibility and live preview */}
           <aside className="space-y-6 lg:sticky lg:top-22 lg:max-h-[calc(100dvh-11rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain">
             <section className="border border-line bg-white p-5 shadow-card">
-              <h2 className="text-base font-medium text-ink">On the website</h2>
+              <h2 className="text-base font-medium text-ink">{t('editor.side.title')}</h2>
               <fieldset className="mt-4 space-y-2">
-                <legend className="sr-only">Who can see it</legend>
-                {Object.entries(PRODUCT_STATUS).map(([id, meta]) => {
+                <legend className="sr-only">{t('editor.side.who')}</legend>
+                {PRODUCT_STATUSES.map((id) => {
                   const Icon = STATUS_ICONS[id];
                   const on = watched.status === id;
                   return (
@@ -447,8 +444,12 @@ function ProductForm({ product }) {
                         )}
                       />
                       <span>
-                        <span className="block text-sm font-medium text-ink">{meta.label}</span>
-                        <span className="block text-xs text-muted">{meta.help}</span>
+                        <span className="block text-sm font-medium text-ink">
+                          {t(`common:productStatus.${id}.label`)}
+                        </span>
+                        <span className="block text-xs text-muted">
+                          {t(`common:productStatus.${id}.help`)}
+                        </span>
                       </span>
                     </label>
                   );
@@ -456,25 +457,23 @@ function ProductForm({ product }) {
               </fieldset>
 
               <div className="mt-5 space-y-4 border-t border-line pt-5">
-                <Select label="Label on the photo" {...register('badge')}>
+                <Select label={t('editor.side.badge')} {...register('badge')}>
                   {BADGES.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.label}
+                    <option key={b} value={b}>
+                      {t(`badges.${b || 'none'}`)}
                     </option>
                   ))}
                 </Select>
-                <Checkbox label="Show in Best sellers" {...register('bestseller')} />
+                <Checkbox label={t('editor.side.bestseller')} {...register('bestseller')} />
               </div>
             </section>
 
             <section className="border border-line bg-white p-5 shadow-card">
-              <h2 className="text-base font-medium text-ink">Preview</h2>
-              <p className="mt-0.5 mb-4 text-xs text-muted">
-                How it looks in the shop. Point at it to see the 2nd photo.
-              </p>
+              <h2 className="text-base font-medium text-ink">{t('editor.side.preview')}</h2>
+              <p className="mt-0.5 mb-4 text-xs text-muted">{t('editor.side.previewHelp')}</p>
               <ProductCardPreview product={watched} />
               <h3 className="mt-6 mb-3 text-xs font-medium tracking-[0.12em] text-muted uppercase">
-                Where it shows
+                {t('editor.side.where')}
               </h3>
               <WhereItShows product={watched} createdAt={product.createdAt} />
             </section>
@@ -487,18 +486,18 @@ function ProductForm({ product }) {
             <p className="hidden text-sm text-muted sm:block" aria-live="polite">
               {isDirty ? (
                 <span className="inline-flex items-center gap-2 text-ink">
-                  <span className="size-2 rounded-full bg-gold" /> Unsaved changes
+                  <span className="size-2 rounded-full bg-gold" /> {t('common:saveBar.unsaved')}
                 </span>
               ) : isNew ? (
-                'Nothing saved yet'
+                t('common:saveBar.nothingYet')
               ) : (
-                'All changes saved'
+                t('common:saveBar.allSaved')
               )}
             </p>
             <div className="flex flex-1 justify-end gap-2 sm:flex-none">
               {isDirty && !isNew && (
                 <Button variant="ghost" onClick={() => reset()} disabled={saving}>
-                  Undo changes
+                  {t('common:saveBar.undo')}
                 </Button>
               )}
               <Button
@@ -510,9 +509,9 @@ function ProductForm({ product }) {
               >
                 {isNew
                   ? watched.status === 'active'
-                    ? 'Add and make live'
-                    : 'Save draft'
-                  : 'Save changes'}
+                    ? t('editor.bar.addLive')
+                    : t('editor.bar.saveDraft')
+                  : t('common:actions.saveChanges')}
               </Button>
             </div>
           </div>
@@ -522,15 +521,15 @@ function ProductForm({ product }) {
       <Modal
         open={blocker.state === 'blocked'}
         onOpenChange={(open) => !open && blocker.reset?.()}
-        title="Leave without saving?"
-        description="Your changes to this product will be lost."
+        title={t('common:saveBar.leaveTitle')}
+        description={t('editor.leaveHelp')}
       >
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => blocker.reset?.()}>
-            Stay and save
+            {t('common:saveBar.stay')}
           </Button>
           <Button className="bg-danger hover:bg-danger/90" onClick={() => blocker.proceed?.()}>
-            Leave
+            {t('common:saveBar.leave')}
           </Button>
         </div>
       </Modal>
@@ -539,6 +538,7 @@ function ProductForm({ product }) {
 }
 
 export default function ProductEditorPage() {
+  const { t } = useTranslation('products');
   const { id } = useParams();
   const { data, isPending, isError, error } = useProduct(id);
 
@@ -558,11 +558,11 @@ export default function ProductEditorPage() {
     return (
       <EmptyState
         icon={<PackageX />}
-        title="Product not found"
-        description={error.status === 404 ? error.message : 'It didn’t load. Please try again.'}
+        title={t('editor.notFound')}
+        description={error.status === 404 ? error.message : t('common:loadFailed')}
         action={
           <Button as={Link} to="/products" variant="outline">
-            Back to products
+            {t('editor.backToList')}
           </Button>
         }
       />

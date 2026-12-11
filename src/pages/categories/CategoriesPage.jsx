@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUp, EyeOff, Home, Plus, Tags } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { ArchPreview } from '@/components/categories/ArchPreview';
@@ -15,6 +16,7 @@ import {
 import { cn } from '@/utils/cn';
 
 function CategoryRow({ category, first, last }) {
+  const { t } = useTranslation('categories');
   const move = useMoveCategory();
   const go = (by) =>
     move.mutate({ id: category.id, by }, { onError: (e) => toast.error(e.message) });
@@ -27,7 +29,7 @@ function CategoryRow({ category, first, last }) {
           type="button"
           onClick={() => go(-1)}
           disabled={first || move.isPending}
-          aria-label={`Move ${category.label} up`}
+          aria-label={t('moveUp', { name: category.label })}
           className="p-1 text-muted hover:text-ink disabled:opacity-25"
         >
           <ArrowUp className="size-4" />
@@ -36,7 +38,7 @@ function CategoryRow({ category, first, last }) {
           type="button"
           onClick={() => go(1)}
           disabled={last || move.isPending}
-          aria-label={`Move ${category.label} down`}
+          aria-label={t('moveDown', { name: category.label })}
           className="p-1 text-muted hover:text-ink disabled:opacity-25"
         >
           <ArrowDown className="size-4" />
@@ -53,47 +55,50 @@ function CategoryRow({ category, first, last }) {
         </span>
         <span className="block text-xs text-muted">
           {all === 0
-            ? 'No products yet'
-            : `${all} ${all === 1 ? 'product' : 'products'}${live < all ? ` (${live} live)` : ''}`}
-          {' · '}/collections/{category.id}
+            ? t('noProducts')
+            : live < all
+              ? t('productsSomeLive', { count: all, live })
+              : t('products', { count: all })}
+          {` · /collections/${category.id}`}
         </span>
         <span className="mt-1 flex flex-wrap gap-1">
           {category.onHome && (
             <span className="inline-flex items-center gap-1 rounded-full bg-gold-light/70 px-2 py-0.5 text-[0.6875rem] font-medium text-gold-dark">
-              <Home className="size-3" /> On home page
+              <Home className="size-3" /> {t('onHome')}
             </span>
           )}
           {!category.visible && (
             <span className="inline-flex items-center gap-1 rounded-full bg-cream-dark px-2 py-0.5 text-[0.6875rem] font-medium text-ink">
-              <EyeOff className="size-3" /> Hidden
+              <EyeOff className="size-3" /> {t('hidden')}
             </span>
           )}
           {!category.cover && category.visible && (
             <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[0.6875rem] font-medium text-warning">
-              No cover photo
+              {t('noCover')}
             </span>
           )}
         </span>
       </Link>
       <Button as={Link} to={`/categories/${category.id}`} variant="outline" size="sm">
-        Edit
+        {t('common:actions.edit')}
       </Button>
     </li>
   );
 }
 
 export default function CategoriesPage() {
+  const { t } = useTranslation('categories');
   const { data, isPending } = useCategories();
   const home = (data ?? []).filter((c) => c.onHome);
 
   return (
     <>
       <PageHeader
-        title="Categories"
-        description="Your website menu, the moving category names and “Shop by category” on the home page are all built from this list, in this order."
+        title={t('title')}
+        description={t('description')}
         actions={
           <Button as={Link} to="/categories/new" variant="gold">
-            <Plus className="size-4" /> Add category
+            <Plus className="size-4" /> {t('add')}
           </Button>
         }
       />
@@ -105,22 +110,16 @@ export default function CategoriesPage() {
         </div>
       ) : data.length === 0 ? (
         <div className="border border-line bg-white">
-          <EmptyState
-            icon={<Tags />}
-            title="No categories yet"
-            description="Add your first category, like Sarees or Dresses, so products have a home."
-          />
+          <EmptyState icon={<Tags />} title={t('empty')} description={t('emptyHelp')} />
         </div>
       ) : (
         <div className="space-y-6">
           <Card
-            title="Shop by category, on the home page"
-            description={`${home.length} of ${HOME_LIMIT} spots used. Open a category and tick “Show on the home page” to add it.`}
+            title={t('home.title')}
+            description={t('home.description', { used: home.length, max: HOME_LIMIT })}
           >
             {home.length === 0 ? (
-              <p className="text-sm text-muted">
-                No categories on the home page yet, so the section is hidden.
-              </p>
+              <p className="text-sm text-muted">{t('home.none')}</p>
             ) : (
               <ul className="flex gap-4 overflow-x-auto pt-2 pb-1">
                 {home.map((c) => (
@@ -139,14 +138,12 @@ export default function CategoriesPage() {
             return (
               <Card
                 key={group}
-                title={`${group} wear`}
-                description={`The “${group}” menu on the website, top to bottom. Use the arrows to change the order.`}
+                title={t(`common:categoryGroups.${group}`)}
+                description={t('groupHelp', { menu: group })}
                 bodyClassName="p-0"
               >
                 {list.length === 0 ? (
-                  <p className="px-5 py-4 text-sm text-muted">
-                    No {group.toLowerCase()} categories.
-                  </p>
+                  <p className="px-5 py-4 text-sm text-muted">{t('groupEmpty')}</p>
                 ) : (
                   <ul className="divide-y divide-line">
                     {list.map((c, i) => (

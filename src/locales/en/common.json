@@ -195,7 +195,8 @@
     "leaveTitle": "Leave without saving?",
     "leaveText": "Your changes will be lost.",
     "stay": "Stay and save",
-    "leave": "Leave"
+    "leave": "Leave",
+    "saved": "Changes saved"
   },
   "forbidden": {
     "title": "You don’t have access to this",
@@ -229,5 +230,79 @@
     "picked_up": "To check",
     "completed": "Done",
     "rejected": "Rejected"
+  },
+  "noCategory": "No category",
+  "loadFailed": "It didn’t load. Please try again.",
+  "percentOff": "{{percent}}% off",
+  "form": {
+    "fixRed": "A few things need fixing. They’re marked in red.",
+    "choose": "Choose…",
+    "inEnglish": "Shoppers see this, so write it in English."
+  },
+  "productStatus": {
+    "active": {
+      "label": "Live",
+      "help": "Shoppers can see and buy it."
+    },
+    "draft": {
+      "label": "Draft",
+      "help": "Only your team sees it. Finish it, then make it live."
+    },
+    "hidden": {
+      "label": "Hidden",
+      "help": "Taken off the website. Orders already placed are not affected."
+    }
+  },
+  "stock": {
+    "soldOut": "Sold out",
+    "inStock_one": "{{count}} in stock",
+    "inStock_other": "{{count}} in stock",
+    "soldOutSizes": "Sold out: {{sizes}}",
+    "lowSizes": "Low: {{sizes}}"
+  },
+  "sizeSets": {
+    "free": "One size (Free Size)",
+    "apparel": "XS to XXL",
+    "lehenga": "S to XL",
+    "waist": "Waist 26 to 34"
+  },
+  "categoryGroups": {
+    "Ethnic": "Ethnic wear",
+    "Western": "Western wear"
+  },
+  "colours": {
+    "Maroon": "Maroon",
+    "Red": "Red",
+    "Pink": "Pink",
+    "Rose": "Rose",
+    "Purple": "Purple",
+    "Blue": "Blue",
+    "Teal": "Teal",
+    "Green": "Green",
+    "Mustard": "Mustard",
+    "Beige": "Beige",
+    "Ivory": "Ivory",
+    "Black": "Black"
+  },
+  "photo": {
+    "square": "square",
+    "landscape": "landscape (wider than tall)",
+    "portrait": "portrait (taller than wide)",
+    "small": "Small photo ({{width}} px wide), it may look blurry on big screens.",
+    "wrongShape": "This photo is {{shape}}, but this spot needs {{needs}}. A lot will be cut off: check the preview.",
+    "edges": "A different shape from this spot, so a little of the edges will be cut off. Check the preview."
+  },
+  "upload": {
+    "uploading": "Uploading…",
+    "wrongType": "“{{name}}” isn’t a JPG, PNG or WebP photo.",
+    "tooBig": "“{{name}}” is over {{max}} MB. Export a smaller copy and try again.",
+    "failed": "“{{name}}” couldn’t be uploaded. Please try again.",
+    "bestSize": "Best size: {{size}}",
+    "replace": "Replace",
+    "alt": "What’s in the photo?",
+    "altPlaceholder": "e.g. Woman in a teal silk saree",
+    "altHelp": "Read out to people who can’t see the photo, and helps Google show it. Write it in English.",
+    "choose": "Click to choose a photo, or drop it here",
+    "types": "JPG, PNG or WebP, up to {{max}} MB"
   }
 }

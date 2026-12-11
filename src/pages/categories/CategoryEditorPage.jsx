@@ -1,5 +1,6 @@
 import { ArrowLeft, ExternalLink, Lock, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ArchPreview } from '@/components/categories/ArchPreview';
@@ -25,6 +26,10 @@ import {
   useSaveCategory,
 } from '@/features/categories/categoriesApi';
 import { slugify } from '@/features/products/productsApi';
+import { apiFieldError, fieldError } from '@/i18n';
+
+/** Form errors are kept as codes so they follow the admin language. */
+const shown = (code) => fieldError(code ? { message: code } : null);
 
 const BLANK = {
   id: '',
@@ -42,43 +47,38 @@ const BLANK = {
 const COVER_RULES = { ratio: 3 / 4.3, minWidth: 900 };
 
 function DeleteCategory({ category }) {
+  const { t } = useTranslation('categories');
   const navigate = useNavigate();
   const remove = useDeleteCategory();
   const [open, setOpen] = useState(false);
   const used = category.products.all;
 
   return (
-    <Card title="Delete category">
+    <Card title={t('delete.title')}>
       {used > 0 ? (
-        <p className="text-sm text-muted">
-          {used} {used === 1 ? 'product is' : 'products are'} in this category, so it can’t be
-          deleted. Move them to another category first, or untick “Show on the website” above to
-          hide it.
-        </p>
+        <p className="text-sm text-muted">{t('delete.inUse', { count: used })}</p>
       ) : (
         <>
-          <p className="text-sm text-muted">
-            No products use it. Deleting removes it from the menu and the home page.
-          </p>
+          <p className="text-sm text-muted">{t('delete.free')}</p>
           <Button
             variant="outline"
             size="sm"
             className="mt-3 text-danger"
             onClick={() => setOpen(true)}
           >
-            <Trash2 className="size-4" /> Delete {category.label}
+            <Trash2 className="size-4" /> {t('delete.button', { name: category.label })}
           </Button>
         </>
       )}
       <Modal
         open={open}
         onOpenChange={setOpen}
-        title={`Delete ${category.label}?`}
-        description="It disappears from your website straight away. This can’t be undone."
+        title={t('delete.confirmTitle', { name: category.label })}
+        description={t('delete.confirmHelp')}
       >
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => setOpen(false)}>
-            Keep it
+            {t('delete.keep')}
           </Button>
           <Button
             className="bg-danger hover:bg-danger/90"
@@ -86,14 +86,14 @@ function DeleteCategory({ category }) {
             onClick={() =>
               remove.mutate(category.id, {
                 onSuccess: () => {
-                  toast.success(`${category.label} deleted`);
+                  toast.success(t('delete.done', { name: category.label }));
                   navigate('/categories', { replace: true, state: { leave: true } });
                 },
                 onError: (e) => toast.error(e.message),
               })
             }
           >
-            Delete
+            {t('common:actions.delete')}
           </Button>
         </div>
       </Modal>
@@ -102,6 +102,7 @@ function DeleteCategory({ category }) {
 }
 
 function CategoryForm({ category }) {
+  const { t } = useTranslation('categories');
   const navigate = useNavigate();
   const save = useSaveCategory();
   const { data: all } = useCategories();
@@ -128,24 +129,23 @@ function CategoryForm({ category }) {
   const submit = (e) => {
     e.preventDefault();
     const nextErrors = {};
-    if (!form.label.trim()) nextErrors.label = 'Give the category a name.';
-    if (form.onHome && !form.cover)
-      nextErrors.cover = 'Add a cover photo to show it on the home page.';
+    if (!form.label.trim()) nextErrors.label = 'CATEGORY_NAME_REQUIRED';
+    if (form.onHome && !form.cover) nextErrors.cover = 'CATEGORY_COVER_REQUIRED';
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
-      toast.error('Please fix the highlighted fields.');
+      toast.error(t('common:form.fixRed'));
       return;
     }
     save.mutate(
       { ...form, id: isNew ? slug : category.id, isNew },
       {
         onSuccess: ({ id }) => {
-          toast.success(isNew ? `${form.label} added` : 'Changes saved');
+          toast.success(isNew ? t('added', { name: form.label }) : t('common:saveBar.saved'));
           setSaved(form);
           if (isNew) navigate(`/categories/${id}`, { replace: true });
         },
         onError: (err) => {
-          if (err.field) setErrors({ [err.field]: err.message });
+          if (err.field) setErrors({ [err.field]: apiFieldError(err).message });
           toast.error(err.message);
         },
       },
@@ -160,11 +160,11 @@ function CategoryForm({ category }) {
         to="/categories"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Categories
+        <ArrowLeft className="size-4" /> {t('title')}
       </Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-serif text-3xl text-ink sm:text-4xl">
-          {isNew ? 'Add a category' : category.label}
+          {isNew ? t('editor.addTitle') : category.label}
         </h1>
         {!isNew && category.visible && (
           <a
@@ -173,7 +173,7 @@ function CategoryForm({ category }) {
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-sm text-gold-dark hover:underline"
           >
-            See it on the website <ExternalLink className="size-3.5" />
+            {t('editor.seeLive')} <ExternalLink className="size-3.5" />
           </a>
         )}
       </div>
@@ -181,90 +181,89 @@ function CategoryForm({ category }) {
       <form onSubmit={submit} noValidate>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 space-y-6">
-            <Card title="Basics">
+            <Card title={t('editor.basics')}>
               <div className="space-y-5">
                 <Input
-                  label="Name"
+                  label={t('editor.name')}
                   value={form.label}
                   onChange={(e) => set('label', e.target.value)}
-                  error={errors.label}
+                  error={shown(errors.label)}
                   maxLength={40}
-                  placeholder="e.g. Sarees"
-                  hint="Shown in the menu, on the home page and as the title of its page."
+                  placeholder={t('editor.namePlaceholder')}
+                  hint={t('editor.nameHint')}
                 />
                 <Select
-                  label="Menu"
+                  label={t('editor.menu')}
                   value={form.group}
                   onChange={(e) => set('group', e.target.value)}
-                  hint="Which menu it sits under on the website."
+                  error={shown(errors.group)}
+                  hint={t('editor.menuHint')}
                 >
                   {GROUPS.map((g) => (
                     <option key={g} value={g}>
-                      {g} wear
+                      {t(`common:categoryGroups.${g}`)}
                     </option>
                   ))}
                 </Select>
                 {isNew ? (
                   <Input
-                    label="Web address"
+                    label={t('editor.address')}
                     value={slug}
                     onChange={(e) => {
                       setSlugTouched(true);
                       set('id', slugify(e.target.value));
                     }}
-                    error={errors.id}
-                    hint={`Its page will be ${env.storefrontUrl.replace(/^https?:\/\//, '')}/collections/${slug || '…'}. This can’t be changed later.`}
+                    error={shown(errors.id)}
+                    hint={t('editor.addressHint', {
+                      link: `${env.storefrontUrl.replace(/^https?:\/\//, '')}/collections/${slug || '…'}`,
+                    })}
                   />
                 ) : (
                   <div>
-                    <p className="text-sm font-medium text-ink">Web address</p>
+                    <p className="text-sm font-medium text-ink">{t('editor.address')}</p>
                     <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-                      <Lock className="size-3.5" /> /collections/{category.id}
+                      <Lock className="size-3.5" /> {`/collections/${category.id}`}
                     </p>
-                    <p className="mt-1 text-xs text-muted">
-                      Fixed, so links people have shared keep working.
-                    </p>
+                    <p className="mt-1 text-xs text-muted">{t('editor.addressFixed')}</p>
                   </div>
                 )}
                 <Textarea
-                  label="Short description (optional)"
+                  label={t('editor.description')}
                   value={form.description}
                   onChange={(e) => set('description', e.target.value)}
                   rows={2}
                   maxLength={160}
-                  placeholder="e.g. Silk, georgette and chiffon drapes for every occasion."
-                  hint="One line under the title on its page. Also shown on Google."
+                  placeholder={t('editor.descriptionPlaceholder')}
+                  hint={t('editor.descriptionHint')}
                 />
               </div>
             </Card>
 
-            <Card title="Cover photo">
+            <Card title={t('editor.cover')}>
               <ImageField
-                label="Category photo"
+                label={t('editor.coverLabel')}
                 value={form.cover}
                 onChange={(v) => set('cover', v)}
-                error={errors.cover}
-                where="In the arch on the home page (“Shop by category”), and at the top of this category’s page."
-                size="1200 × 1700 portrait. Keep the face and outfit in the middle: the top is rounded."
+                error={shown(errors.cover)}
+                where={t('editor.coverWhere')}
+                size={t('editor.coverSize')}
                 rules={COVER_RULES}
                 preview={(image) => <ArchPreview image={image} label={form.label} />}
               />
             </Card>
 
-            <Card
-              title="Sizes"
-              description="New products in this category start with these sizes. The size chart opens from every product page."
-            >
+            <Card title={t('editor.sizes')} description={t('editor.sizesHelp')}>
               <div className="space-y-6">
                 <Select
-                  label="Usual sizes"
+                  label={t('editor.usualSizes')}
                   value={form.sizeSet}
                   onChange={(e) => set('sizeSet', e.target.value)}
+                  error={shown(errors.sizeSet)}
                   className="sm:max-w-xs"
                 >
-                  {Object.entries(SIZE_SETS).map(([id, s]) => (
+                  {Object.keys(SIZE_SETS).map((id) => (
                     <option key={id} value={id}>
-                      {s.label}
+                      {t(`common:sizeSets.${id}`)}
                     </option>
                   ))}
                 </Select>
@@ -280,11 +279,11 @@ function CategoryForm({ category }) {
           </div>
 
           <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-            <Card title="On the website">
+            <Card title={t('editor.side.title')}>
               <div className="space-y-4">
                 <div>
                   <Checkbox
-                    label="Show on the website"
+                    label={t('editor.side.visible')}
                     checked={form.visible}
                     onChange={(e) => {
                       set('visible', e.target.checked);
@@ -293,28 +292,35 @@ function CategoryForm({ category }) {
                   />
                   <p className="mt-1 pl-6.5 text-xs text-muted">
                     {form.visible
-                      ? 'In the menu, with its own page.'
-                      : `Hidden from the menu and home page.${category.products.live ? ` Its ${category.products.live} live products can still be found by search.` : ''}`}
+                      ? t('editor.side.visibleOn')
+                      : category.products.live
+                        ? t('editor.side.visibleOffLive', { count: category.products.live })
+                        : t('editor.side.visibleOff')}
                   </p>
                 </div>
                 <div>
                   <Checkbox
-                    label="Show in “Shop by category” on the home page"
+                    label={t('editor.side.onHome')}
                     checked={form.onHome}
                     disabled={!form.visible || (homeFull && !form.onHome)}
                     onChange={(e) => set('onHome', e.target.checked)}
                   />
                   <p className="mt-1 pl-6.5 text-xs text-muted">
                     {homeFull && !form.onHome
-                      ? `All ${HOME_LIMIT} spots are used. Take another category off first.`
-                      : `${homeUsed + (form.onHome ? 1 : 0)} of ${HOME_LIMIT} spots used.`}
+                      ? t('editor.side.homeFull', { max: HOME_LIMIT })
+                      : t('editor.side.homeUsed', {
+                          used: homeUsed + (form.onHome ? 1 : 0),
+                          max: HOME_LIMIT,
+                        })}
                   </p>
-                  {errors.onHome && <p className="mt-1 text-xs text-danger">{errors.onHome}</p>}
+                  {errors.onHome && (
+                    <p className="mt-1 text-xs text-danger">{shown(errors.onHome)}</p>
+                  )}
                 </div>
               </div>
             </Card>
             {form.visible && form.onHome && (
-              <Card title="Preview" description="How it looks on the home page.">
+              <Card title={t('editor.side.preview')} description={t('editor.side.previewHelp')}>
                 <ArchPreview image={form.cover} label={form.label} className="mx-auto" />
               </Card>
             )}
@@ -326,18 +332,18 @@ function CategoryForm({ category }) {
             <p className="hidden text-sm text-muted sm:block" aria-live="polite">
               {isDirty ? (
                 <span className="inline-flex items-center gap-2 text-ink">
-                  <span className="size-2 rounded-full bg-gold" /> Unsaved changes
+                  <span className="size-2 rounded-full bg-gold" /> {t('common:saveBar.unsaved')}
                 </span>
               ) : isNew ? (
-                'Nothing saved yet'
+                t('common:saveBar.nothingYet')
               ) : (
-                'All changes saved'
+                t('common:saveBar.allSaved')
               )}
             </p>
             <div className="flex flex-1 justify-end gap-2 sm:flex-none">
               {isDirty && !isNew && (
                 <Button variant="ghost" onClick={() => setForm(saved)} disabled={save.isPending}>
-                  Undo changes
+                  {t('common:saveBar.undo')}
                 </Button>
               )}
               <Button
@@ -347,7 +353,7 @@ function CategoryForm({ category }) {
                 disabled={!isNew && !isDirty}
                 className="flex-1 sm:flex-none"
               >
-                {isNew ? 'Add category' : 'Save changes'}
+                {isNew ? t('add') : t('common:actions.saveChanges')}
               </Button>
             </div>
           </div>
@@ -357,15 +363,15 @@ function CategoryForm({ category }) {
       <Modal
         open={blocker.state === 'blocked'}
         onOpenChange={(open) => !open && blocker.reset?.()}
-        title="Leave without saving?"
-        description="Your changes to this category will be lost."
+        title={t('common:saveBar.leaveTitle')}
+        description={t('editor.leaveHelp')}
       >
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => blocker.reset?.()}>
-            Stay and save
+            {t('common:saveBar.stay')}
           </Button>
           <Button className="bg-danger hover:bg-danger/90" onClick={() => blocker.proceed?.()}>
-            Leave
+            {t('common:saveBar.leave')}
           </Button>
         </div>
       </Modal>
@@ -374,6 +380,7 @@ function CategoryForm({ category }) {
 }
 
 export default function CategoryEditorPage() {
+  const { t } = useTranslation('categories');
   const { id } = useParams();
   const isNew = !id;
   const { data, isPending, error } = useCategory(id);
@@ -392,11 +399,11 @@ export default function CategoryEditorPage() {
     return (
       <div className="border border-line bg-white">
         <EmptyState
-          title={error.status === 404 ? 'Category not found' : 'Couldn’t load this category'}
+          title={error.status === 404 ? t('editor.notFound') : t('editor.loadFailed')}
           description={error.message}
           action={
             <Button as={Link} to="/categories" variant="outline">
-              Back to categories
+              {t('editor.backToList')}
             </Button>
           }
         />

@@ -12,11 +12,8 @@ import { actor, paginate, wait, fail } from '@/demo/http';
  * Notifying sends each waiting shopper a WhatsApp message with a link to
  * the product (the backend uses an approved WhatsApp template).
  */
-export const STOCK_TABS = [
-  { id: 'waiting', label: 'Shoppers waiting' },
-  { id: 'low', label: 'Running low' },
-  { id: 'out', label: 'Sold out' },
-];
+/** Words in stock:tabs.<id>. */
+export const STOCK_TABS = [{ id: 'waiting' }, { id: 'low' }, { id: 'out' }];
 
 const SALES_DAYS = 30;
 

@@ -55,6 +55,21 @@ export const i18nReady = i18n
 
 export default i18n;
 
-/** A form check's message (an error code from a zod schema) in the admin language. */
-export const fieldError = (fieldState) =>
-  fieldState?.message ? i18n.t(`errors:${fieldState.message}`) : undefined;
+/**
+ * A form check's message: an error code (errors.json), with the numbers or
+ * names its words need. errorCode('TEXT_TOO_LONG', { max: 120 }).
+ */
+export const errorCode = (code, params) => (params ? `${code}|${JSON.stringify(params)}` : code);
+
+/** The same for a refusal from the server, to show it under its field. */
+export const apiFieldError = (error) => ({ message: errorCode(error.code, error.params) });
+
+/** A form check's message (from errorCode or a zod schema) in the admin language. */
+export function fieldError(fieldState) {
+  const message = fieldState?.message;
+  if (!message) return undefined;
+  const bar = message.indexOf('|');
+  const code = bar === -1 ? message : message.slice(0, bar);
+  const params = bar === -1 ? {} : JSON.parse(message.slice(bar + 1));
+  return i18n.t(`errors:${code}`, { ...params, defaultValue: i18n.t('errors:UNKNOWN_ERROR') });
+}

@@ -1,6 +1,7 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { Copy, ExternalLink, Eye, EyeOff, MoreHorizontal, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
@@ -18,6 +19,7 @@ const item =
 
 /** The "…" menu on a product: view, show/hide, duplicate, delete. */
 export function ProductActions({ product, afterDelete, className }) {
+  const { t } = useTranslation('products');
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const setStatus = useSetProductStatus();
@@ -31,7 +33,9 @@ export function ProductActions({ product, afterDelete, className }) {
       {
         onSuccess: () =>
           toast.success(
-            live ? `“${product.name}” is hidden from the website` : `“${product.name}” is live`,
+            live
+              ? t('actions.hidden', { name: product.name })
+              : t('actions.live', { name: product.name }),
           ),
       },
     );
@@ -39,7 +43,7 @@ export function ProductActions({ product, afterDelete, className }) {
   const onDuplicate = () =>
     duplicate.mutate(product.id, {
       onSuccess: (copy) => {
-        toast.success('Copy made as a draft. Change what’s different, then make it live.');
+        toast.success(t('actions.duplicated'));
         navigate(`/products/${copy.id}`);
       },
     });
@@ -48,7 +52,7 @@ export function ProductActions({ product, afterDelete, className }) {
     remove.mutate(product.id, {
       onSuccess: () => {
         setConfirmOpen(false);
-        toast.success(`“${product.name}” deleted`);
+        toast.success(t('actions.deleted', { name: product.name }));
         afterDelete?.();
       },
       onError: (error) => {
@@ -57,7 +61,7 @@ export function ProductActions({ product, afterDelete, className }) {
           action:
             error.status === 409 && product.status !== 'hidden'
               ? {
-                  label: 'Hide it',
+                  label: t('actions.hideIt'),
                   onClick: () => setStatus.mutate({ id: product.id, status: 'hidden' }),
                 }
               : undefined,
@@ -69,7 +73,7 @@ export function ProductActions({ product, afterDelete, className }) {
     <>
       <Menu.Root>
         <Menu.Trigger
-          aria-label={`More actions for ${product.name}`}
+          aria-label={t('actions.more', { name: product.name })}
           className={cn(
             'grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-cream-dark hover:text-ink data-[state=open]:bg-cream-dark',
             className,
@@ -90,7 +94,7 @@ export function ProductActions({ product, afterDelete, className }) {
                 rel="noreferrer"
               >
                 <ExternalLink className="size-4 text-muted" />
-                {live ? 'See it on the website' : 'Not on the website yet'}
+                {live ? t('actions.view') : t('actions.notLive')}
               </a>
             </Menu.Item>
             <Menu.Item className={item} onSelect={toggleLive}>
@@ -99,16 +103,16 @@ export function ProductActions({ product, afterDelete, className }) {
               ) : (
                 <Eye className="size-4 text-muted" />
               )}
-              {live ? 'Hide from website' : 'Make it live'}
+              {live ? t('actions.hide') : t('actions.makeLive')}
             </Menu.Item>
             <Menu.Item className={item} onSelect={onDuplicate}>
               <Copy className="size-4 text-muted" />
-              Duplicate (for a new colour)
+              {t('actions.duplicate')}
             </Menu.Item>
             <Menu.Separator className="my-1.5 h-px bg-line" />
             <Menu.Item className={cn(item, 'text-danger')} onSelect={() => setConfirmOpen(true)}>
               <Trash2 className="size-4" />
-              Delete
+              {t('common:actions.delete')}
             </Menu.Item>
           </Menu.Content>
         </Menu.Portal>
@@ -117,19 +121,19 @@ export function ProductActions({ product, afterDelete, className }) {
       <Modal
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Delete this product?"
-        description={`“${product.name}” and its photos will be removed for good. If it was ever ordered, hide it instead so old orders and invoices stay correct.`}
+        title={t('actions.deleteTitle')}
+        description={t('actions.deleteHelp', { name: product.name })}
       >
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => setConfirmOpen(false)}>
-            Keep it
+            {t('actions.keep')}
           </Button>
           <Button
             className="bg-danger hover:bg-danger/90"
             loading={remove.isPending}
             onClick={onDelete}
           >
-            Delete
+            {t('common:actions.delete')}
           </Button>
         </div>
       </Modal>

@@ -13,14 +13,8 @@ import { paginate, wait, fail } from '@/demo/http';
  *   POST   /admin/products/:id/duplicate
  *   DELETE /admin/products/:id
  */
-export const PRODUCT_STATUS = {
-  active: { label: 'Live', help: 'Shoppers can see and buy it.' },
-  draft: { label: 'Draft', help: 'Only your team sees it. Finish it, then make it live.' },
-  hidden: {
-    label: 'Hidden',
-    help: 'Taken off the website. Orders already placed are not affected.',
-  },
-};
+/** Live, draft, hidden. Words in common:productStatus.<id>. */
+export const PRODUCT_STATUSES = ['active', 'draft', 'hidden'];
 
 /** The product's page on the customer website. */
 export const storefrontLink = (slug) => `${env.storefrontUrl}/products/${slug}`;

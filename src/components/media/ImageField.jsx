@@ -1,5 +1,6 @@
 import { ImagePlus, MapPin, RefreshCw, Ruler, Trash2, TriangleAlert } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { StoredImage } from '@/components/media/StoredImage';
 import { Spinner } from '@/components/ui/Spinner';
@@ -28,6 +29,7 @@ export function ImageField({
   preview,
   className,
 }) {
+  const { t } = useTranslation();
   const inputId = useId();
   const altId = useId();
   const fileRef = useRef(null);
@@ -38,11 +40,11 @@ export function ImageField({
   const upload = async (file) => {
     if (!file) return;
     if (!PHOTO_RULES.types.includes(file.type)) {
-      toast.error('Use a JPG, PNG or WebP photo.');
+      toast.error(t('upload.wrongType', { name: file.name }));
       return;
     }
     if (file.size > PHOTO_RULES.maxMb * 1024 * 1024) {
-      toast.error(`That photo is over ${PHOTO_RULES.maxMb} MB. Try a smaller one.`);
+      toast.error(t('upload.tooBig', { name: file.name, max: PHOTO_RULES.maxMb }));
       return;
     }
     setBusy(true);
@@ -50,7 +52,7 @@ export function ImageField({
       const { url, width, height } = await uploadImage(file);
       onChange({ url, width, height, alt: value?.alt ?? '' });
     } catch {
-      toast.error(`“${file.name}” couldn’t be uploaded. Please try again.`);
+      toast.error(t('upload.failed', { name: file.name }));
     } finally {
       setBusy(false);
     }
@@ -67,7 +69,8 @@ export function ImageField({
         )}
         {size && (
           <p className="mt-0.5 flex gap-1.5 text-xs text-muted">
-            <Ruler className="mt-px size-3.5 shrink-0 text-gold-dark" /> Best size: {size}
+            <Ruler className="mt-px size-3.5 shrink-0 text-gold-dark" />{' '}
+            {t('upload.bestSize', { size })}
           </p>
         )}
       </div>
@@ -104,31 +107,29 @@ export function ImageField({
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-line bg-white px-3 text-xs font-medium tracking-[0.1em] text-ink uppercase hover:border-ink"
               >
                 {busy ? <Spinner className="size-3.5" /> : <RefreshCw className="size-3.5" />}
-                Replace
+                {t('upload.replace')}
               </label>
               <button
                 type="button"
                 onClick={() => onChange(null)}
                 className="inline-flex h-9 items-center gap-1.5 px-3 text-xs text-danger hover:underline"
               >
-                <Trash2 className="size-3.5" /> Remove
+                <Trash2 className="size-3.5" /> {t('actions.remove')}
               </button>
             </div>
             <div>
               <label htmlFor={altId} className="text-xs font-medium text-ink">
-                What’s in the photo?
+                {t('upload.alt')}
               </label>
               <input
                 id={altId}
                 value={value.alt ?? ''}
                 onChange={(e) => onChange({ ...value, alt: e.target.value })}
-                placeholder="e.g. Woman in a teal silk saree"
+                placeholder={t('upload.altPlaceholder')}
                 maxLength={140}
                 className="mt-1 h-10 w-full border border-line bg-white px-3 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-ink"
               />
-              <p className="mt-1 text-xs text-muted">
-                Read out to people who can’t see the photo, and helps Google show it.
-              </p>
+              <p className="mt-1 text-xs text-muted">{t('upload.altHelp')}</p>
             </div>
             {warnings.map((w) => (
               <p key={w} className="flex gap-1.5 text-xs text-warning">
@@ -162,9 +163,11 @@ export function ImageField({
             <ImagePlus className="size-6 text-gold-dark" />
           )}
           <span className="text-sm text-ink">
-            {busy ? 'Uploading…' : 'Click to choose a photo, or drop it here'}
+            {busy ? t('upload.uploading') : t('upload.choose')}
           </span>
-          <span className="text-xs text-muted">JPG, PNG or WebP, up to {PHOTO_RULES.maxMb} MB</span>
+          <span className="text-xs text-muted">
+            {t('upload.types', { max: PHOTO_RULES.maxMb })}
+          </span>
         </label>
       )}
       {error && <p className="text-xs text-danger">{error}</p>}

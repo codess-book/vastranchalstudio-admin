@@ -1,0 +1,196 @@
+{
+  "title": "Products",
+  "description": "Everything you sell: photos, prices, sizes and stock. Changes show on the website as soon as you save.",
+  "add": "Add product",
+  "tabsLabel": "Show products",
+  "tabs": { "all": "All", "active": "Live", "draft": "Drafts", "hidden": "Hidden" },
+  "search": { "placeholder": "Search by name", "label": "Search products" },
+  "filters": {
+    "category": "Category",
+    "allCategories": "All categories",
+    "stock": "Stock",
+    "clear": "Clear filters"
+  },
+  "stockFilters": {
+    "any": "Any stock",
+    "low": "Some sizes running low",
+    "out": "Some sizes sold out"
+  },
+  "empty": {
+    "none": "No products yet",
+    "noneHelp": "Add your first product with its photos, sizes and price. It shows on the website as soon as you make it live.",
+    "noMatch": "Nothing matches",
+    "noMatchHelp": "Try another word, or clear the filters to see every product."
+  },
+  "count_one": "{{count}} product",
+  "count_other": "{{count}} products",
+  "table": {
+    "product": "Product",
+    "price": "Price",
+    "stock": "Stock",
+    "sold": "Sold (30 days)",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "edited": "edited {{when}}",
+  "colours": "Colours",
+  "badges": { "none": "None", "New": "New", "Sale": "Sale", "Limited": "Limited" },
+  "actions": {
+    "more": "More actions for {{name}}",
+    "view": "See it on the website",
+    "notLive": "Not on the website yet",
+    "hide": "Hide from website",
+    "makeLive": "Make it live",
+    "duplicate": "Duplicate (for a new colour)",
+    "hidden": "“{{name}}” is hidden from the website",
+    "live": "“{{name}}” is live",
+    "duplicated": "Copy made as a draft. Change what’s different, then make it live.",
+    "deleted": "“{{name}}” deleted",
+    "hideIt": "Hide it",
+    "deleteTitle": "Delete this product?",
+    "deleteHelp": "“{{name}}” and its photos will be removed for good. If it was ever ordered, hide it instead so old orders and invoices stay correct.",
+    "keep": "Keep it"
+  },
+  "sizes": {
+    "list": "Size list",
+    "fill": "Fill in a ready-made list…",
+    "total_one": "Total: {{count}} piece",
+    "total_other": "Total: {{count}} pieces",
+    "empty": "Pick a ready-made size list above, or add sizes one by one below.",
+    "nameLabel": "Size {{n}} name",
+    "less": "One less of {{size}}",
+    "more": "One more of {{size}}",
+    "pieces": "Pieces in stock, size {{size}}",
+    "remove": "Remove size {{size}}",
+    "note": { "soldOut": "Sold out", "low": "Running low", "ok": "In stock" },
+    "waiting_one": "{{count}} shopper is waiting for this size. Add stock and they can be told it’s back.",
+    "waiting_other": "{{count}} shoppers are waiting for this size. Add stock and they can be told it’s back.",
+    "newPlaceholder": "Another size, e.g. 3XL",
+    "newLabel": "New size name",
+    "add": "Add size"
+  },
+  "specs": {
+    "labelPlaceholder": "Detail, e.g. Fabric",
+    "labelLabel": "Detail {{n}} name",
+    "valuePlaceholder": "e.g. Pure cotton",
+    "valueLabel": "Detail {{n}} value",
+    "remove": "Remove detail {{n}}",
+    "quickAdd": "Quick add:",
+    "other": "Other detail"
+  },
+  "photos": {
+    "room_one": "You can add {{count}} more photo (up to {{max}}).",
+    "room_other": "You can add {{count}} more photos (up to {{max}}).",
+    "main": "Main photo",
+    "hover": "Hover photo",
+    "nth": "Photo {{n}}",
+    "remove": "Remove photo {{n}}",
+    "earlier": "Move photo {{n}} earlier",
+    "later": "Move photo {{n}} later",
+    "first": "Shown first",
+    "makeMain": "Make main",
+    "add": "Add photos",
+    "drop": "Click or drop here"
+  },
+  "preview": { "photoHere": "Your main photo shows here", "name": "Product name" },
+  "where": {
+    "category": "{{name}} page, and {{group}}",
+    "categoryPage": "Its category page",
+    "chooseCategory": "Choose a category",
+    "all": "All products, and search results",
+    "new": "Home page → New arrivals",
+    "newLeft_one": "For {{count}} more day (new for {{days}} days after adding)",
+    "newLeft_other": "For {{count}} more days (new for {{days}} days after adding)",
+    "newOver": "Only for the first {{days}} days after adding",
+    "best": "Best sellers page",
+    "bestHow": "Tick “Show in Best sellers” to add it",
+    "sale": "Sale page",
+    "saleNeeds": "Needs at least {{min}}% off MRP",
+    "saleNeedsNow": "Needs at least {{min}}% off MRP (now {{percent}}%)",
+    "draft": "It’s a draft, so it isn’t on the website yet. Set it to Live when it’s ready.",
+    "hidden": "It’s hidden, so shoppers can’t find it anywhere. Set it to Live to bring it back.",
+    "yes": "Shows here",
+    "no": "Not here"
+  },
+  "price": {
+    "empty": "Enter a price to see how shoppers will see it.",
+    "shoppersSee": "Shoppers see:",
+    "gst": "Includes {{rate}}% GST ({{amount}}). GST is 5% up to ₹2,500 a piece and 18% above."
+  },
+  "saved": {
+    "addedLive": "Product added and live on the website",
+    "draft": "Product saved as a draft",
+    "live": "Saved. The website shows the changes now.",
+    "plain": "Saved",
+    "restocked_one": "{{count}} shopper asked to be told when {{sizes}} is back. You can message them from Stock alerts.",
+    "restocked_other": "{{count}} shoppers asked to be told when {{sizes}} is back. You can message them from Stock alerts."
+  },
+  "editor": {
+    "back": "All products",
+    "addTitle": "Add a product",
+    "addHelp": "Fill in the parts below. Save it as a draft any time; make it live when it’s ready.",
+    "lastSaved": "Last saved {{when}}",
+    "inOrders_one": "in {{count}} order",
+    "inOrders_other": "in {{count}} orders",
+    "seeLive": "See it live",
+    "photos": {
+      "title": "Photos",
+      "where": "1st photo: the shop grid and the home page. 2nd photo: shows when shoppers point at the product. All photos: the gallery on the product page.",
+      "tips": "Up to {{max}} photos. Best: standing (portrait) photos, {{size}}, the same plain background for every product. Start with the full outfit from the front, then the back, a close-up of the fabric or work, and the dupatta or blouse. Drag photos, or use the arrows, to change the order."
+    },
+    "details": {
+      "title": "Name and description",
+      "where": "The name shows under the photo everywhere. The description shows on the product page.",
+      "name": "Product name",
+      "namePlaceholder": "e.g. Plum Kanjivaram Silk Saree",
+      "category": "Category",
+      "categoryHint": "Decides which shop page and menu it’s in.",
+      "hiddenCategory": "hidden",
+      "description": "Description",
+      "descriptionPlaceholder": "What it’s made of, how it feels, when to wear it. 2 to 4 sentences is plenty."
+    },
+    "price": {
+      "title": "Price",
+      "where": "Under the photo in the shop grid, and on the product page. Bag and checkout use the selling price.",
+      "price": "Selling price (₹)",
+      "pricePlaceholder": "e.g. 4299",
+      "priceHint": "What the customer pays, GST included.",
+      "mrp": "MRP (₹)",
+      "mrpPlaceholder": "e.g. 6499",
+      "mrpHint": "Shown crossed out. Same as the price if there’s no discount."
+    },
+    "sizes": {
+      "title": "Sizes and stock",
+      "where": "The size buttons on the product page. A size with 0 pieces shows as sold out, with a “Notify me” button for shoppers."
+    },
+    "colours": {
+      "title": "Colours",
+      "where": "The colour filter on shop pages, and small dots under the photo when there’s more than one."
+    },
+    "specs": {
+      "title": "Product details",
+      "where": "The “Product details” list on the product page, e.g. Fabric: Silk. Shoppers read it, so write it in English."
+    },
+    "address": {
+      "title": "Web address",
+      "where": "The link to this product. Filled in from the name.",
+      "link": "Link",
+      "hintNew": "Usually fine as it is.",
+      "hintEdit": "Changing it breaks links already shared on WhatsApp or Instagram. Leave it unless you must.",
+      "example": "product-name"
+    },
+    "side": {
+      "title": "On the website",
+      "who": "Who can see it",
+      "badge": "Label on the photo",
+      "bestseller": "Show in Best sellers",
+      "preview": "Preview",
+      "previewHelp": "How it looks in the shop. Point at it to see the 2nd photo.",
+      "where": "Where it shows"
+    },
+    "bar": { "addLive": "Add and make live", "saveDraft": "Save draft" },
+    "leaveHelp": "Your changes to this product will be lost.",
+    "notFound": "Product not found",
+    "backToList": "Back to products"
+  }
+}

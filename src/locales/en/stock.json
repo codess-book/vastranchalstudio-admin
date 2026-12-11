@@ -1,0 +1,55 @@
+{
+  "title": "Stock alerts",
+  "description_one": "{{count}} shopper is waiting for sold-out sizes. Add stock here; when a size is back, tell them on WhatsApp with one tap.",
+  "description_other": "{{count}} shoppers are waiting for sold-out sizes. Add stock here; when a size is back, tell them on WhatsApp with one tap.",
+  "descriptionLoading": "Shoppers waiting for sold-out sizes, and sizes to restock.",
+  "tabsLabel": "Stock list",
+  "tabs": {
+    "waiting": "Shoppers waiting",
+    "low": "Running low",
+    "out": "Sold out"
+  },
+  "lowHelp_one": "{{count}} or fewer left. Best sellers first.",
+  "lowHelp_other": "{{count}} or fewer left. Best sellers first.",
+  "empty": {
+    "waiting": {
+      "title": "No one is waiting",
+      "description": "When a size sells out, shoppers can tap “Notify me”. They show up here."
+    },
+    "low": {
+      "title": "Nothing is running low",
+      "description": "Every size has more than a couple left."
+    },
+    "out": {
+      "title": "Nothing is sold out",
+      "description": "Every size of every live product has stock."
+    }
+  },
+  "backInStock_one": "{{size}} is back in stock. Now tell the {{count}} waiting shopper.",
+  "backInStock_other": "{{size}} is back in stock. Now tell the {{count}} waiting shoppers.",
+  "saved_one": "Stock saved: {{count}} in {{size}}",
+  "saved_other": "Stock saved: {{count}} in {{size}}",
+  "notify": {
+    "title_one": "Tell {{count}} shopper?",
+    "title_other": "Tell {{count}} shoppers?",
+    "description": "Each one gets this WhatsApp message, with a link to the product.",
+    "send": "Send message",
+    "sent_one": "Message sent to {{count}} shopper",
+    "sent_other": "Message sent to {{count}} shoppers"
+  },
+  "size": "Size {{size}}",
+  "left_one": "{{count}} left",
+  "left_other": "{{count}} left",
+  "sold_one": "{{count}} sold in {{days}} days",
+  "sold_other": "{{count}} sold in {{days}} days",
+  "notLive": "not live",
+  "waiting_one": "{{count}} shopper waiting",
+  "waiting_other": "{{count}} shoppers waiting",
+  "lastAsked": "last asked {{when}}",
+  "tell_one": "Tell {{count}}",
+  "tell_other": "Tell {{count}}",
+  "recent": "Messages sent recently",
+  "told_one": "{{name}}, size {{size}}: told {{count}} shopper",
+  "told_other": "{{name}}, size {{size}}: told {{count}} shoppers",
+  "pieces": "Pieces in stock, size {{size}}"
+}
