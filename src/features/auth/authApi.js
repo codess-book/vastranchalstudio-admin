@@ -1,3 +1,4 @@
+import { getTeam, setTeam } from '@/demo/team';
 import { createPersistentStore } from '@/lib/createPersistentStore';
 
 /**
@@ -72,9 +73,10 @@ export async function loginWithPassword({ email, password }) {
     );
   }
 
-  const account = [...DEMO_ACCOUNTS, ...OTHER_ACCOUNTS].find(
+  const found = [...DEMO_ACCOUNTS, ...OTHER_ACCOUNTS].find(
     (a) => a.email === key && a.password === password,
   );
+  const account = found && { ...found };
 
   if (!account) {
     const count = (record?.lockedUntil ? 0 : (record?.count ?? 0)) + 1;
@@ -96,6 +98,16 @@ export async function loginWithPassword({ email, password }) {
 
   attemptsStore.set(({ [key]: _cleared, ...rest }) => rest);
 
+  // The team list decides the role and whether they may sign in (Team page).
+  const member = getTeam().find((m) => m.email === account.email);
+  if (member) {
+    Object.assign(account, {
+      name: member.name,
+      role: member.role,
+      active: member.status === 'active',
+    });
+  }
+
   if (!account.role) {
     throw fail(403, 'This account doesn’t have admin access. Use the store to shop instead.');
   }
@@ -103,7 +115,10 @@ export async function loginWithPassword({ email, password }) {
     throw fail(403, 'This account has been deactivated. Please contact the store owner.');
   }
 
-  const { password: _secret, ...user } = account;
+  setTeam((members) =>
+    members.map((m) => (m.email === account.email ? { ...m, lastSignInAt: Date.now() } : m)),
+  );
+  const { password: _secret, active: _active, ...user } = account;
   return { data: { user } };
 }
 

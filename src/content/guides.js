@@ -165,4 +165,20 @@ export const GUIDE_GROUPS = [
       },
     ],
   },
+  {
+    title: 'Your team',
+    guides: [
+      {
+        id: 'team',
+        title: 'Give someone access to this admin, or take it away',
+        to: '/team',
+        steps: [
+          'Open Team (only the owner sees it) and click “Invite someone”.',
+          'Type their name and email, and choose what they can do: Staff for packing and support, Manager to run the store day to day. The list on the Team page shows exactly what each can do.',
+          'Click “Send invite”. They get an email to set their own password. If it got lost, click “Send again”.',
+          'To change what someone can do, pick a new role next to their name. When someone leaves, click “Turn off”: they are signed out everywhere, and their past work stays in the history.',
+        ],
+      },
+    ],
+  },
 ];

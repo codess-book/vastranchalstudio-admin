@@ -11,11 +11,6 @@ import { RequireAdmin } from './RequireAdmin';
  */
 const page = (load) => async () => ({ Component: (await load()).default });
 
-const comingSoon = page(() => import('@/pages/ComingSoonPage'));
-
-/** Sections built in the next steps; each shows what it will be for. */
-const UPCOMING = ['team'];
-
 export const router = createBrowserRouter([
   {
     errorElement: <RouteErrorPage />,
@@ -229,11 +224,11 @@ export const router = createBrowserRouter([
                   },
                 ],
               },
-              ...UPCOMING.map((path) => ({
-                path: `${path}/*`,
-                handle: { nav: `/${path}` },
-                lazy: comingSoon,
-              })),
+              {
+                path: 'team',
+                handle: { nav: '/team' },
+                lazy: page(() => import('@/pages/team/TeamPage')),
+              },
               {
                 path: '*',
                 handle: { trail: ['Not found'] },
