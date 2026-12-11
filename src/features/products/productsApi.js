@@ -269,3 +269,25 @@ export const useSetProductStatus = () =>
   useProductMutation(({ id, status }) => setProductStatus(id, status));
 export const useDuplicateProduct = () => useProductMutation((id) => duplicateProduct(id));
 export const useDeleteProduct = () => useProductMutation((id) => deleteProduct(id));
+
+/**
+ * Every live product, lightly: for pickers (banner links, reel tags).
+ *   GET /admin/products/options
+ */
+export async function listProductOptions() {
+  await wait(150);
+  return getDb()
+    .products.filter((p) => p.status === 'active')
+    .map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      name: p.name,
+      category: categoryLabel(p.category),
+      image: p.images[0]?.url ?? null,
+      price: p.price,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export const useProductOptions = () =>
+  useQuery({ queryKey: ['products', 'options'], queryFn: listProductOptions });

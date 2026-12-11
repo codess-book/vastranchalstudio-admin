@@ -12,10 +12,10 @@ export const GUIDE_GROUPS = [
         to: '/banners',
         steps: [
           'Open Home banners and choose the Slideshow tab.',
-          'Click “Add slide”, or click a slide to change it.',
-          'Upload a computer photo (landscape, 1920 × 1080) and a phone photo (portrait, 1080 × 1350). The preview shows how both will look.',
+          'Click “Add slide”, or Edit next to a slide to change it.',
+          'Upload a computer photo (landscape, 1920 × 1080) and, if you like, a phone photo (portrait, 1080 × 1350). The preview shows how both will look.',
           'Type the small line, the big heading and the button text, then pick where the button goes (for example Sarees).',
-          'Drag the slides to change their order, then click Save. The website updates straight away.',
+          'Click “Save changes”. Back on the slide list, use the arrows to change the order. For a sale, set “From” and “Until” dates and the slide turns on and off by itself.',
         ],
       },
       {

@@ -7,7 +7,7 @@ import { createPersistentStore } from '@/lib/createPersistentStore';
  * shoppers see. Kept apart from the orders database so editing content never
  * reseeds sales data. The backend stores the same shapes.
  */
-const VERSION = 1;
+const VERSION = 2;
 
 const table = (title, columns, rows) => ({ title, columns, rows });
 
@@ -137,7 +137,100 @@ function seed() {
     }),
     category('skirts', 'Skirts', 'Western', 'apparel'),
   ];
-  return { version: VERSION, categories };
+  return { version: VERSION, categories, home: seedHome() };
+}
+
+const photo = (key, alt, width = 1200, height = 1600) => ({
+  url: `demo:${key}`,
+  alt,
+  width,
+  height,
+});
+
+/** The home page banners, as the storefront shows them today (homeContent.js). */
+function seedHome() {
+  const slide = (id, eyebrow, lines, cta, to, key, alt) => ({
+    id,
+    eyebrow,
+    lines,
+    cta,
+    to,
+    image: photo(key, alt, 1920, 1080),
+    mobileImage: null,
+    visible: true,
+    startsOn: null,
+    endsOn: null,
+  });
+  return {
+    slides: [
+      slide(
+        's1',
+        'Festive Edit 2026',
+        ['The Silk', 'Story'],
+        'Shop sarees',
+        '/collections/sarees',
+        'hero-saree',
+        'Woman in a teal silk saree with temple jewellery',
+      ),
+      slide(
+        's2',
+        'Bridal & Occasion',
+        ['Wedding', 'Season'],
+        'Shop lehengas',
+        '/collections/lehengas',
+        'hero-lehenga',
+        'Woman in a blush pink embroidered lehenga',
+      ),
+      slide(
+        's3',
+        'Western Wear',
+        ['New', 'Collection'],
+        'Shop western wear',
+        '/collections/western',
+        'hero-western',
+        'Woman in an ivory draped gown',
+      ),
+    ],
+    brandLine: {
+      eyebrow: 'A silhouette for every story',
+      text: 'From the first light of a festive morning to quiet everyday moments, dressed in *tradition* and *ease*.',
+    },
+    edits: [
+      {
+        id: 'ethnic',
+        eyebrow: 'The Ethnic Edit',
+        title: 'Heritage,',
+        emphasis: 'reimagined',
+        text: 'Silks, zari and rich jewel tones for festivals, weddings and every celebration in between.',
+        to: '/collections/ethnic',
+        image: photo('edit-ethnic', 'Woman in an ethnic outfit', 1200, 1500),
+      },
+      {
+        id: 'western',
+        eyebrow: 'The Western Edit',
+        title: 'Effortless',
+        emphasis: 'modern',
+        text: 'Clean lines and easy silhouettes that move from workdays to weekends.',
+        to: '/collections/western',
+        image: photo('edit-western', 'Woman in a western outfit', 1200, 1500),
+      },
+    ],
+    story: {
+      eyebrow: 'Our story',
+      heading: 'Woven with *intention*, worn with grace.',
+      text: 'Vastranchal brings together the drape of tradition and the ease of modern dressing. From occasion-ready sarees and lehengas to everyday kurtis and effortless western wear, every piece is chosen by hand for its fabric, fit and finish.',
+      cta: 'Discover our story',
+      to: '/pages/about',
+      image: photo('story', 'Vastranchal studio', 1200, 1500),
+    },
+  };
+}
+
+/** Older saved content gains the parts added since, keeping what was edited. */
+function upgrade(content) {
+  let next = content;
+  if (next.version === 1) next = { ...next, version: 2, home: seedHome() };
+  return next;
 }
 
 const store = createPersistentStore('vsa:demo-content', null);
@@ -145,6 +238,10 @@ const store = createPersistentStore('vsa:demo-content', null);
 /** The demo website content, seeded on first use. */
 export function getContent() {
   let content = store.get();
+  if (content && content.version < VERSION) {
+    content = upgrade(content);
+    store.set(content);
+  }
   if (!content || content.version !== VERSION) {
     content = seed();
     store.set(content);
