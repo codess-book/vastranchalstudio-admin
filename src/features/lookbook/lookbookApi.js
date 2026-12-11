@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getContent, updateContent } from '@/demo/content';
 import { checkLink, text } from '@/features/home/homeApi';
-import { ApiError, wait } from '@/demo/http';
+import { wait, fail } from '@/demo/http';
 
 /**
  * The Lookbook band on the home page. Mirrors the backend:
@@ -26,7 +26,7 @@ export async function getLookbook() {
 export async function saveIntro(body) {
   await wait(350);
   const line1 = text(body.heading?.[0], 24, 'line1', 'the first line');
-  if (!line1) throw new ApiError(422, 'Write the heading.', 'line1');
+  if (!line1) throw fail(422, 'HEADING_REQUIRED', { field: 'line1' });
   const intro = {
     visible: Boolean(body.visible),
     eyebrow: text(body.eyebrow, 40, 'eyebrow', 'the small line'),
@@ -38,9 +38,9 @@ export async function saveIntro(body) {
 
 function cleanLook(body) {
   const title = text(body.title, 24, 'title', 'the name');
-  if (!title) throw new ApiError(422, 'Give the look a name, like “Blush Bridal”.', 'title');
-  checkLink(body.to, 'to', 'Choose what the look opens: a category or a product.');
-  if (!body.image) throw new ApiError(422, 'Add the photo.', 'image');
+  if (!title) throw fail(422, 'LOOK_NAME_REQUIRED', { field: 'title' });
+  checkLink(body.to, 'to', 'LOOK_LINK_REQUIRED');
+  if (!body.image) throw fail(422, 'PHOTO_REQUIRED', { field: 'image' });
   return {
     title,
     label: text(body.label, 24, 'label', 'the small line'),
@@ -54,9 +54,9 @@ export async function saveLook(id, body) {
   const { looks } = getContent().lookbook;
   const clean = cleanLook(body);
   if (!id && looks.length >= MAX_LOOKS) {
-    throw new ApiError(409, `The Lookbook holds up to ${MAX_LOOKS} looks. Delete one first.`);
+    throw fail(409, 'LOOKS_FULL', { params: { max: MAX_LOOKS } });
   }
-  if (id && !looks.some((l) => l.id === id)) throw new ApiError(404, 'This look doesn’t exist.');
+  if (id && !looks.some((l) => l.id === id)) throw fail(404, 'LOOK_NOT_FOUND');
   const next = id
     ? looks.map((l) => (l.id === id ? { ...l, ...clean } : l))
     : [...looks, { id: `l${Date.now().toString(36)}`, ...clean }];
@@ -80,10 +80,7 @@ export async function deleteLook(id) {
   await wait(250);
   const { looks } = getContent().lookbook;
   if (looks.length <= MIN_LOOKS) {
-    throw new ApiError(
-      409,
-      `The Lookbook needs at least ${MIN_LOOKS} looks. Add another first, or turn the whole Lookbook off.`,
-    );
+    throw fail(409, 'LOOKS_MIN', { params: { min: MIN_LOOKS } });
   }
   updateContent((c) => ({
     ...c,

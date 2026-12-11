@@ -61,7 +61,7 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/orders/OrdersPage')) },
                   {
                     path: ':id',
-                    handle: { nav: '/orders', trail: ['Sales', 'Orders', 'Order'] },
+                    handle: { nav: '/orders', page: 'order' },
                     lazy: page(() => import('@/pages/orders/OrderDetailPage')),
                   },
                 ],
@@ -73,7 +73,7 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/returns/ReturnsPage')) },
                   {
                     path: ':id',
-                    handle: { nav: '/returns', trail: ['Sales', 'Returns', 'Return'] },
+                    handle: { nav: '/returns', page: 'return' },
                     lazy: page(() => import('@/pages/returns/ReturnDetailPage')),
                   },
                 ],
@@ -85,7 +85,7 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/customers/CustomersPage')) },
                   {
                     path: ':id',
-                    handle: { nav: '/customers', trail: ['Sales', 'Customers', 'Customer'] },
+                    handle: { nav: '/customers', page: 'customer' },
                     lazy: page(() => import('@/pages/customers/CustomerDetailPage')),
                   },
                 ],
@@ -97,12 +97,12 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/banners/BannersPage')) },
                   {
                     path: 'slides/new',
-                    handle: { nav: '/banners', trail: ['Website', 'Home banners', 'Add slide'] },
+                    handle: { nav: '/banners', page: 'addSlide' },
                     lazy: page(() => import('@/pages/banners/SlideEditorPage')),
                   },
                   {
                     path: 'slides/:id',
-                    handle: { nav: '/banners', trail: ['Website', 'Home banners', 'Slide'] },
+                    handle: { nav: '/banners', page: 'slide' },
                     lazy: page(() => import('@/pages/banners/SlideEditorPage')),
                   },
                 ],
@@ -114,12 +114,12 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/reels/ReelsPage')) },
                   {
                     path: 'new',
-                    handle: { nav: '/reels', trail: ['Website', 'Reels', 'Add'] },
+                    handle: { nav: '/reels', page: 'add' },
                     lazy: page(() => import('@/pages/reels/ReelEditorPage')),
                   },
                   {
                     path: ':id',
-                    handle: { nav: '/reels', trail: ['Website', 'Reels', 'Reel'] },
+                    handle: { nav: '/reels', page: 'reel' },
                     lazy: page(() => import('@/pages/reels/ReelEditorPage')),
                   },
                 ],
@@ -131,12 +131,12 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/lookbook/LookbookPage')) },
                   {
                     path: 'looks/new',
-                    handle: { nav: '/lookbook', trail: ['Website', 'Lookbook', 'Add look'] },
+                    handle: { nav: '/lookbook', page: 'addLook' },
                     lazy: page(() => import('@/pages/lookbook/LookEditorPage')),
                   },
                   {
                     path: 'looks/:id',
-                    handle: { nav: '/lookbook', trail: ['Website', 'Lookbook', 'Look'] },
+                    handle: { nav: '/lookbook', page: 'look' },
                     lazy: page(() => import('@/pages/lookbook/LookEditorPage')),
                   },
                 ],
@@ -153,12 +153,12 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/coupons/CouponsPage')) },
                   {
                     path: 'new',
-                    handle: { nav: '/coupons', trail: ['Sales', 'Coupons', 'Add'] },
+                    handle: { nav: '/coupons', page: 'add' },
                     lazy: page(() => import('@/pages/coupons/CouponEditorPage')),
                   },
                   {
                     path: ':id',
-                    handle: { nav: '/coupons', trail: ['Sales', 'Coupons', 'Coupon'] },
+                    handle: { nav: '/coupons', page: 'coupon' },
                     lazy: page(() => import('@/pages/coupons/CouponEditorPage')),
                   },
                 ],
@@ -170,17 +170,17 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/pages/PagesPage')) },
                   {
                     path: 'about',
-                    handle: { nav: '/pages', trail: ['Website', 'Pages', 'About us'] },
+                    handle: { nav: '/pages', page: 'about' },
                     lazy: page(() => import('@/pages/pages/AboutEditorPage')),
                   },
                   {
                     path: 'faq',
-                    handle: { nav: '/pages', trail: ['Website', 'Pages', 'FAQs'] },
+                    handle: { nav: '/pages', page: 'faq' },
                     lazy: page(() => import('@/pages/pages/FaqEditorPage')),
                   },
                   {
                     path: 'policies/:slug',
-                    handle: { nav: '/pages', trail: ['Website', 'Pages', 'Policy'] },
+                    handle: { nav: '/pages', page: 'policy' },
                     lazy: page(() => import('@/pages/pages/PolicyEditorPage')),
                   },
                 ],
@@ -197,12 +197,12 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/categories/CategoriesPage')) },
                   {
                     path: 'new',
-                    handle: { nav: '/categories', trail: ['Catalog', 'Categories', 'Add'] },
+                    handle: { nav: '/categories', page: 'add' },
                     lazy: page(() => import('@/pages/categories/CategoryEditorPage')),
                   },
                   {
                     path: ':id',
-                    handle: { nav: '/categories', trail: ['Catalog', 'Categories', 'Edit'] },
+                    handle: { nav: '/categories', page: 'edit' },
                     lazy: page(() => import('@/pages/categories/CategoryEditorPage')),
                   },
                 ],
@@ -214,12 +214,12 @@ export const router = createBrowserRouter([
                   { index: true, lazy: page(() => import('@/pages/products/ProductsPage')) },
                   {
                     path: 'new',
-                    handle: { nav: '/products', trail: ['Catalog', 'Products', 'Add'] },
+                    handle: { nav: '/products', page: 'add' },
                     lazy: page(() => import('@/pages/products/ProductEditorPage')),
                   },
                   {
                     path: ':id',
-                    handle: { nav: '/products', trail: ['Catalog', 'Products', 'Edit'] },
+                    handle: { nav: '/products', page: 'edit' },
                     lazy: page(() => import('@/pages/products/ProductEditorPage')),
                   },
                 ],
@@ -231,7 +231,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: '*',
-                handle: { trail: ['Not found'] },
+                handle: { page: 'notFound' },
                 lazy: page(() => import('@/pages/NotFoundPage')),
               },
             ],

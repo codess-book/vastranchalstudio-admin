@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getContent, updateContent } from '@/demo/content';
-import { ApiError, wait } from '@/demo/http';
+import { wait, fail } from '@/demo/http';
 import { unknownFillIns } from '@/features/pages/pageText';
 
 /**
@@ -26,14 +26,15 @@ export const POLICY_PAGES = [
   { slug: 'terms', label: 'Terms & conditions', what: 'The rules for using the store.' },
 ];
 
-const fail = (field, message) => {
-  throw new ApiError(422, message, field);
+/** Refuses one field of the form. */
+const refuse = (field, code, params) => {
+  throw fail(422, code, { field, params });
 };
 
 const str = (value, max, field, label, required) => {
   const v = String(value ?? '').trim();
-  if (required && !v) fail(field, `Write ${label}.`);
-  if (v.length > max) fail(field, `Keep ${label} under ${max} letters.`);
+  if (required && !v) refuse(field, 'FIELD_REQUIRED');
+  if (v.length > max) refuse(field, 'TEXT_TOO_LONG', { max });
   return v;
 };
 
@@ -41,10 +42,7 @@ const str = (value, max, field, label, required) => {
 function checkFillIns(text, field) {
   const bad = unknownFillIns(text);
   if (bad.length) {
-    fail(
-      field,
-      `{${bad[0]}} isn’t a fill-in. Pick one from the list, or remove the curly brackets.`,
-    );
+    refuse(field, 'FILL_IN_UNKNOWN', { name: bad[0] });
   }
   return text;
 }
@@ -60,7 +58,7 @@ export async function getPages() {
 
 export async function saveAbout(body) {
   await wait(400);
-  if (!body.image) fail('image', 'Add a photo.');
+  if (!body.image) refuse('image', 'PHOTO_REQUIRED');
   const values = (body.values ?? []).map((v, i) => ({
     title: str(v.title, 40, `values.${i}.title`, 'the heading', true),
     text: str(v.text, 160, `values.${i}.text`, 'the text', true),
@@ -82,10 +80,10 @@ export async function saveAbout(body) {
 
 export async function saveFaq(topics) {
   await wait(400);
-  if (!topics.length) fail('topics', 'Add at least one topic.');
+  if (!topics.length) refuse('topics', 'FAQ_TOPIC_REQUIRED');
   const clean = topics.map((t, i) => {
     const topic = str(t.topic, 40, `${i}.topic`, 'the topic name', true);
-    if (!t.items.length) fail(`${i}.topic`, `Add a question to “${topic}”, or remove the topic.`);
+    if (!t.items.length) refuse(`${i}.topic`, 'FAQ_TOPIC_EMPTY', { topic });
     return {
       id: t.id ?? newId('t'),
       topic,
@@ -102,8 +100,8 @@ export async function saveFaq(topics) {
 
 export async function savePolicy(slug, body) {
   await wait(400);
-  if (!POLICY_PAGES.some((p) => p.slug === slug)) throw new ApiError(404, 'No such page.');
-  if (!body.sections?.length) fail('sections', 'Add at least one part.');
+  if (!POLICY_PAGES.some((p) => p.slug === slug)) throw fail(404, 'PAGE_NOT_FOUND');
+  if (!body.sections?.length) refuse('sections', 'POLICY_PART_REQUIRED');
   const policy = {
     title: str(body.title, 30, 'title', 'the title', true),
     emphasis: str(body.emphasis, 30, 'emphasis', 'the second word'),

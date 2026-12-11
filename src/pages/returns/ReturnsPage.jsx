@@ -123,11 +123,7 @@ export default function ReturnsPage() {
               </li>
             ))}
           </ul>
-          <Pagination
-            pagination={data.pagination}
-            onPageChange={setPage}
-            noun={['request', 'requests']}
-          />
+          <Pagination pagination={data.pagination} onPageChange={setPage} noun="requests" />
         </div>
       )}
     </>

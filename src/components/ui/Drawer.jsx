@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
 const sides = {
@@ -15,6 +16,7 @@ const sides = {
  * Same accessibility as Modal. `footer` stays pinned at the bottom.
  */
 export function Drawer({ open, onOpenChange, side = 'right', title, children, footer, className }) {
+  const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -26,7 +28,7 @@ export function Drawer({ open, onOpenChange, side = 'right', title, children, fo
             <Dialog.Title className="font-serif text-xl font-medium text-ink">{title}</Dialog.Title>
             <Dialog.Description className="sr-only">{title}</Dialog.Description>
             <Dialog.Close
-              aria-label="Close"
+              aria-label={t('actions.close')}
               className="-mr-2 flex size-10 items-center justify-center rounded-full text-muted hover:bg-cream-dark hover:text-ink"
             >
               <X className="size-5" />

@@ -229,11 +229,7 @@ export default function StockAlertsPage() {
               />
             ))}
           </ul>
-          <Pagination
-            pagination={data.pagination}
-            onPageChange={setPage}
-            noun={['size', 'sizes']}
-          />
+          <Pagination pagination={data.pagination} onPageChange={setPage} noun="sizes" />
         </div>
       )}
 

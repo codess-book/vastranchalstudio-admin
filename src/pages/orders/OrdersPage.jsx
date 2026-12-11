@@ -417,7 +417,7 @@ export default function OrdersPage() {
               setSelected([]);
               setPage(p);
             }}
-            noun={['order', 'orders']}
+            noun="orders"
           />
         </div>
       )}

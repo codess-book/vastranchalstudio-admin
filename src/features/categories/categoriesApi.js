@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SIZE_SETS } from '@/config/catalog';
 import { updateContent, getContent } from '@/demo/content';
 import { getDb } from '@/demo/db';
-import { ApiError, wait } from '@/demo/http';
+import { wait, fail } from '@/demo/http';
 import { slugify } from '@/features/products/productsApi';
 
 /**
@@ -46,29 +46,25 @@ export async function listCategories() {
 export async function getCategory(id) {
   await wait(150);
   const category = getContent().categories.find((c) => c.id === id);
-  if (!category) throw new ApiError(404, 'This category doesn’t exist.');
+  if (!category) throw fail(404, 'CATEGORY_NOT_FOUND');
   return withCounts(category, productCounts());
 }
 
 function check(body, categories, id) {
   const label = body.label?.trim();
-  if (!label) throw new ApiError(422, 'Give the category a name.', 'label');
-  if (label.length > 40) throw new ApiError(422, 'Keep the name under 40 letters.', 'label');
+  if (!label) throw fail(422, 'CATEGORY_NAME_REQUIRED', { field: 'label' });
+  if (label.length > 40) throw fail(422, 'TEXT_TOO_LONG', { field: 'label', params: { max: 40 } });
   if (categories.some((c) => c.id !== id && c.label.toLowerCase() === label.toLowerCase())) {
-    throw new ApiError(409, `There’s already a category called “${label}”.`, 'label');
+    throw fail(409, 'CATEGORY_NAME_TAKEN', { field: 'label', params: { name: label } });
   }
-  if (!GROUPS.includes(body.group)) throw new ApiError(422, 'Choose Ethnic or Western.', 'group');
-  if (!SIZE_SETS[body.sizeSet]) throw new ApiError(422, 'Choose the usual sizes.', 'sizeSet');
+  if (!GROUPS.includes(body.group)) throw fail(422, 'CATEGORY_GROUP_REQUIRED', { field: 'group' });
+  if (!SIZE_SETS[body.sizeSet]) throw fail(422, 'CATEGORY_SIZES_REQUIRED', { field: 'sizeSet' });
   const onHome = categories.filter((c) => c.onHome && c.id !== id).length;
   if (body.onHome && body.visible && onHome >= HOME_LIMIT) {
-    throw new ApiError(
-      409,
-      `The home page has room for ${HOME_LIMIT} categories, and ${HOME_LIMIT} are already there. Take one off first.`,
-      'onHome',
-    );
+    throw fail(409, 'CATEGORY_HOME_FULL', { field: 'onHome', params: { max: HOME_LIMIT } });
   }
   if (body.onHome && !body.cover) {
-    throw new ApiError(422, 'Add a cover photo to show it on the home page.', 'cover');
+    throw fail(422, 'CATEGORY_COVER_REQUIRED', { field: 'cover' });
   }
   return label;
 }
@@ -111,7 +107,7 @@ export async function saveCategory(id, body) {
   const label = check(body, categories, id);
   if (id) {
     if (!categories.some((c) => c.id === id)) {
-      throw new ApiError(404, 'This category doesn’t exist.');
+      throw fail(404, 'CATEGORY_NOT_FOUND');
     }
     updateContent((c) => ({
       ...c,
@@ -123,9 +119,9 @@ export async function saveCategory(id, body) {
   }
 
   const slug = slugify(body.id || label);
-  if (!slug) throw new ApiError(422, 'Choose a web address.', 'id');
+  if (!slug) throw fail(422, 'ADDRESS_REQUIRED', { field: 'id' });
   if (categories.some((c) => c.id === slug)) {
-    throw new ApiError(409, `The address /collections/${slug} is already used.`, 'id');
+    throw fail(409, 'CATEGORY_ADDRESS_TAKEN', { field: 'id', params: { slug } });
   }
   const created = { id: slug, ...clean(body, label) };
   updateContent((c) => {
@@ -158,10 +154,7 @@ export async function deleteCategory(id) {
   await wait(300);
   const count = productCounts().get(id)?.all ?? 0;
   if (count > 0) {
-    throw new ApiError(
-      409,
-      `${count} ${count === 1 ? 'product is' : 'products are'} in this category. Move them to another category first, or hide the category instead.`,
-    );
+    throw fail(409, 'CATEGORY_HAS_PRODUCTS', { params: { count } });
   }
   updateContent((c) => ({ ...c, categories: c.categories.filter((cat) => cat.id !== id) }));
 }

@@ -2,9 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { categoryLabel, LOW_STOCK } from '@/config/catalog';
 import { env } from '@/config/env';
 import { getDb, updateDb } from '@/demo/db';
-import { ApiError, paginate, wait } from '@/demo/http';
-
-export { ApiError };
+import { paginate, wait, fail } from '@/demo/http';
 
 /**
  * Products. Mirrors the backend:
@@ -116,7 +114,7 @@ export async function getProduct(id) {
   await wait(150);
   const db = getDb();
   const product = db.products.find((p) => p.id === id);
-  if (!product) throw new ApiError(404, 'This product doesn’t exist any more.');
+  if (!product) throw fail(404, 'PRODUCT_NOT_FOUND');
   return {
     ...product,
     orderCount: db.orders.filter((o) => o.items.some((i) => i.productId === id)).length,
@@ -147,12 +145,12 @@ export async function saveProduct(id, input) {
   const data = Object.fromEntries(EDITABLE.map((key) => [key, input[key]]));
   data.slug = slugify(data.slug || data.name);
   if (db.products.some((p) => p.slug === data.slug && p.id !== id)) {
-    throw new ApiError(409, 'Another product already uses this web address.', 'slug');
+    throw fail(409, 'PRODUCT_ADDRESS_TAKEN', { field: 'slug' });
   }
 
   const now = Date.now();
   const existing = id ? db.products.find((p) => p.id === id) : null;
-  if (id && !existing) throw new ApiError(404, 'This product doesn’t exist any more.');
+  if (id && !existing) throw fail(404, 'PRODUCT_NOT_FOUND');
 
   const saved = existing
     ? { ...existing, ...data, updatedAt: now }
@@ -194,7 +192,7 @@ export async function duplicateProduct(id) {
   await wait(300);
   const db = getDb();
   const source = db.products.find((p) => p.id === id);
-  if (!source) throw new ApiError(404, 'This product doesn’t exist any more.');
+  if (!source) throw fail(404, 'PRODUCT_NOT_FOUND');
   let slug = `${source.slug}-copy`;
   for (let n = 2; db.products.some((p) => p.slug === slug); n += 1)
     slug = `${source.slug}-copy-${n}`;
@@ -218,10 +216,7 @@ export async function deleteProduct(id) {
   await wait(300);
   const db = getDb();
   if (db.orders.some((o) => o.items.some((i) => i.productId === id))) {
-    throw new ApiError(
-      409,
-      'This product is in past orders, so it can’t be deleted. Hide it instead.',
-    );
+    throw fail(409, 'PRODUCT_IN_ORDERS');
   }
   updateDb((current) => ({
     ...current,

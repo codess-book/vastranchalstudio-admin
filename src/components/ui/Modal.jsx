@@ -1,5 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
 /**
@@ -7,6 +8,7 @@ import { cn } from '@/utils/cn';
  * close it, and page scroll is locked while open.
  */
 export function Modal({ open, onOpenChange, title, description, children, className }) {
+  const { t } = useTranslation();
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -31,7 +33,7 @@ export function Modal({ open, onOpenChange, title, description, children, classN
           )}
           <div className="mt-6">{children}</div>
           <Dialog.Close
-            aria-label="Close"
+            aria-label={t('actions.close')}
             className="absolute top-4 right-4 flex size-9 items-center justify-center rounded-full text-muted hover:bg-cream-dark hover:text-ink"
           >
             <X className="size-5" />

@@ -19,146 +19,49 @@ import {
 import { PERMISSIONS as P } from './permissions';
 
 /**
- * Sidebar, grouped by job, in plain words. Each item's permission decides
- * who sees it; the same permission guards its route. `hint` is the one-line
- * explanation shown in the sidebar tooltip and on the page header.
+ * Sidebar, grouped by job. Each item's permission decides who sees it; the
+ * same permission guards its route. The words live in locales/<lang>/common.json:
+ * nav.groups.<group> and nav.items.<key>.label / .hint (the one-line
+ * explanation shown in the sidebar tooltip and on the page header).
  */
 export const NAV_GROUPS = [
   {
-    label: null,
+    key: null,
+    items: [{ key: 'dashboard', to: '/', icon: LayoutDashboard, permission: P.DASHBOARD }],
+  },
+  {
+    key: 'sales',
     items: [
-      {
-        label: 'Dashboard',
-        to: '/',
-        icon: LayoutDashboard,
-        permission: P.DASHBOARD,
-        hint: 'Today’s sales, orders to pack and things that need you.',
-      },
+      { key: 'orders', to: '/orders', icon: Package, permission: P.ORDERS },
+      { key: 'returns', to: '/returns', icon: RotateCcw, permission: P.RETURNS },
+      { key: 'customers', to: '/customers', icon: Users, permission: P.CUSTOMERS },
+      { key: 'coupons', to: '/coupons', icon: BadgePercent, permission: P.COUPONS },
     ],
   },
   {
-    label: 'Sales',
+    key: 'catalog',
     items: [
-      {
-        label: 'Orders',
-        to: '/orders',
-        icon: Package,
-        permission: P.ORDERS,
-        hint: 'Confirm, pack and ship orders, and add tracking numbers.',
-      },
-      {
-        label: 'Returns',
-        to: '/returns',
-        icon: RotateCcw,
-        permission: P.RETURNS,
-        hint: 'Approve return and exchange requests and send refunds.',
-      },
-      {
-        label: 'Customers',
-        to: '/customers',
-        icon: Users,
-        permission: P.CUSTOMERS,
-        hint: 'Who bought what, their addresses and order history.',
-      },
-      {
-        label: 'Coupons',
-        to: '/coupons',
-        icon: BadgePercent,
-        permission: P.COUPONS,
-        hint: 'Discount codes like WELCOME10 for the checkout.',
-      },
+      { key: 'products', to: '/products', icon: Shirt, permission: P.PRODUCTS },
+      { key: 'categories', to: '/categories', icon: FolderTree, permission: P.CATEGORIES },
+      { key: 'stockAlerts', to: '/stock-alerts', icon: BellRing, permission: P.PRODUCTS },
     ],
   },
   {
-    label: 'Catalog',
+    key: 'website',
     items: [
-      {
-        label: 'Products',
-        to: '/products',
-        icon: Shirt,
-        permission: P.PRODUCTS,
-        hint: 'Add products with photos, sizes, stock and prices.',
-      },
-      {
-        label: 'Categories',
-        to: '/categories',
-        icon: FolderTree,
-        permission: P.CATEGORIES,
-        hint: 'Sarees, Kurta Sets and others, with their cover photos.',
-      },
-      {
-        label: 'Stock alerts',
-        to: '/stock-alerts',
-        icon: BellRing,
-        permission: P.PRODUCTS,
-        hint: 'Shoppers waiting for a sold-out size to come back.',
-      },
+      { key: 'website', to: '/website', icon: Map, permission: P.CONTENT },
+      { key: 'banners', to: '/banners', icon: GalleryHorizontalEnd, permission: P.CONTENT },
+      { key: 'reels', to: '/reels', icon: Clapperboard, permission: P.CONTENT },
+      { key: 'lookbook', to: '/lookbook', icon: Images, permission: P.CONTENT },
+      { key: 'pages', to: '/pages', icon: FileText, permission: P.CONTENT },
     ],
   },
   {
-    label: 'Website',
+    key: 'admin',
     items: [
-      {
-        label: 'Your website',
-        to: '/website',
-        icon: Map,
-        permission: P.CONTENT,
-        hint: 'A map of every photo and text on the website, and where to change it.',
-      },
-      {
-        label: 'Home banners',
-        to: '/banners',
-        icon: GalleryHorizontalEnd,
-        permission: P.CONTENT,
-        hint: 'The big photos on the home page: slideshow, edits and brand story.',
-      },
-      {
-        label: 'Reels',
-        to: '/reels',
-        icon: Clapperboard,
-        permission: P.CONTENT,
-        hint: 'Videos for the “Watch & shop” section of the home page.',
-      },
-      {
-        label: 'Lookbook',
-        to: '/lookbook',
-        icon: Images,
-        permission: P.CONTENT,
-        hint: 'The six styled looks in the dark Lookbook section of the home page.',
-      },
-      {
-        label: 'Pages',
-        to: '/pages',
-        icon: FileText,
-        permission: P.CONTENT,
-        hint: 'About us, policies and FAQs.',
-      },
-    ],
-  },
-  {
-    label: 'Admin',
-    items: [
-      {
-        label: 'Team',
-        to: '/team',
-        icon: ShieldCheck,
-        permission: P.TEAM,
-        hint: 'Who can sign in to this admin and what they can do.',
-      },
-      {
-        label: 'Settings',
-        to: '/settings',
-        icon: Settings,
-        permission: P.SETTINGS,
-        hint: 'Store details, contact numbers, social links and the top bar text.',
-      },
-      {
-        label: 'Help & guide',
-        to: '/help',
-        icon: BookOpenText,
-        permission: null,
-        hint: 'How to do common jobs, step by step.',
-      },
+      { key: 'team', to: '/team', icon: ShieldCheck, permission: P.TEAM },
+      { key: 'settings', to: '/settings', icon: Settings, permission: P.SETTINGS },
+      { key: 'help', to: '/help', icon: BookOpenText, permission: null },
     ],
   },
 ];

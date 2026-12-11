@@ -1,0 +1,181 @@
+{
+  "language": { "label": "Language" },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo_one": "{{count}} min ago",
+    "minutesAgo_other": "{{count}} min ago",
+    "hoursAgo_one": "{{count}} hr ago",
+    "hoursAgo_other": "{{count}} hr ago",
+    "yesterday": "yesterday"
+  },
+  "nav": {
+    "groups": { "sales": "Sales", "catalog": "Catalog", "website": "Website", "admin": "Admin" },
+    "items": {
+      "dashboard": {
+        "label": "Dashboard",
+        "hint": "Today’s sales, orders to pack and things that need you."
+      },
+      "orders": {
+        "label": "Orders",
+        "hint": "Confirm, pack and ship orders, and add tracking numbers."
+      },
+      "returns": {
+        "label": "Returns",
+        "hint": "Approve return and exchange requests and send refunds."
+      },
+      "customers": {
+        "label": "Customers",
+        "hint": "Who bought what, their addresses and order history."
+      },
+      "coupons": { "label": "Coupons", "hint": "Discount codes like WELCOME10 for the checkout." },
+      "products": {
+        "label": "Products",
+        "hint": "Add products with photos, sizes, stock and prices."
+      },
+      "categories": {
+        "label": "Categories",
+        "hint": "Sarees, Kurta Sets and others, with their cover photos."
+      },
+      "stockAlerts": {
+        "label": "Stock alerts",
+        "hint": "Shoppers waiting for a sold-out size to come back."
+      },
+      "website": {
+        "label": "Your website",
+        "hint": "A map of every photo and text on the website, and where to change it."
+      },
+      "banners": {
+        "label": "Home banners",
+        "hint": "The big photos on the home page: slideshow, edits and brand story."
+      },
+      "reels": {
+        "label": "Reels",
+        "hint": "Videos for the “Watch & shop” section of the home page."
+      },
+      "lookbook": {
+        "label": "Lookbook",
+        "hint": "The styled looks in the dark Lookbook section of the home page."
+      },
+      "pages": { "label": "Pages", "hint": "About us, policies and FAQs." },
+      "team": { "label": "Team", "hint": "Who can sign in to this admin and what they can do." },
+      "settings": {
+        "label": "Settings",
+        "hint": "Store details, contact numbers, social links and the top bar text."
+      },
+      "help": { "label": "Help & guide", "hint": "How to do common jobs, step by step." }
+    }
+  },
+  "trail": {
+    "order": "Order",
+    "return": "Return",
+    "customer": "Customer",
+    "addSlide": "Add slide",
+    "slide": "Slide",
+    "add": "Add",
+    "edit": "Edit",
+    "reel": "Reel",
+    "addLook": "Add look",
+    "look": "Look",
+    "coupon": "Coupon",
+    "about": "About us",
+    "faq": "FAQs",
+    "policy": "Policy",
+    "notFound": "Not found"
+  },
+  "roles": {
+    "super_admin": { "label": "Owner", "description": "Full access, including team and settings" },
+    "manager": { "label": "Manager", "description": "Catalog, orders, customers and storefront" },
+    "staff": { "label": "Staff", "description": "Orders, returns and customer support" },
+    "member": "team member"
+  },
+  "layout": {
+    "studioAdmin": "Studio admin",
+    "adminMenu": "Admin",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "expandMenu": "Expand menu",
+    "collapseMenu": "Collapse menu",
+    "viewWebsite": "View website",
+    "account": "Account: {{name}}",
+    "signOut": "Sign out"
+  },
+  "authLayout": {
+    "taglineStart": "Every order, every piece,",
+    "taglineEm": "beautifully",
+    "taglineEnd": "run.",
+    "footer": "Team access only. Sign-ins and changes are logged."
+  },
+  "password": { "show": "Show password", "hide": "Hide password" },
+  "actions": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "edit": "Edit",
+    "delete": "Delete",
+    "add": "Add",
+    "remove": "Remove",
+    "refresh": "Refresh",
+    "tryAgain": "Try again",
+    "goHome": "Go home",
+    "backToDashboard": "Back to dashboard",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "notNow": "Not now",
+    "open": "Open",
+    "view": "View",
+    "back": "Back"
+  },
+  "notes": {
+    "title": "Team notes",
+    "new": "New note",
+    "placeholder": "Write a note…",
+    "add": "Add note"
+  },
+  "pagination": {
+    "label": "Pages",
+    "showing": "Showing {{from}}–{{to}} of {{total}} {{noun}}",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}}"
+  },
+  "nouns": {
+    "items_one": "item",
+    "items_other": "items",
+    "orders_one": "order",
+    "orders_other": "orders",
+    "requests_one": "request",
+    "requests_other": "requests",
+    "customers_one": "customer",
+    "customers_other": "customers",
+    "coupons_one": "coupon",
+    "coupons_other": "coupons",
+    "products_one": "product",
+    "products_other": "products",
+    "sizes_one": "size",
+    "sizes_other": "sizes"
+  },
+  "saveBar": {
+    "unsaved": "Unsaved changes",
+    "nothingYet": "Nothing saved yet",
+    "allSaved": "All changes saved",
+    "undo": "Undo changes",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "Your changes will be lost.",
+    "stay": "Stay and save",
+    "leave": "Leave"
+  },
+  "forbidden": {
+    "title": "You don’t have access to this",
+    "text": "Your role ({{role}}) can’t open this page. If you need it, ask the store owner to change your role under Team."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page doesn’t exist or has moved. Use the menu to find what you need."
+  },
+  "routeError": {
+    "title": "Something went wrong",
+    "text": "Please refresh the page or try again in a moment."
+  }
+}

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 import { formatCount } from '@/utils/format';
 
@@ -15,9 +16,11 @@ const arrow =
 /**
  * "Showing 26–50 of 134 orders" with previous / next and page numbers.
  * pagination comes straight from the API: { page, pageSize, total, pageCount }.
+ * noun names the rows (a key under common:nouns, like "orders").
  * Renders nothing when everything fits on one page.
  */
-export function Pagination({ pagination, onPageChange, noun = ['item', 'items'], className }) {
+export function Pagination({ pagination, onPageChange, noun = 'items', className }) {
+  const { t } = useTranslation();
   if (!pagination || pagination.pageCount <= 1) return null;
   const { page, pageSize, total, pageCount } = pagination;
   const from = (page - 1) * pageSize + 1;
@@ -25,15 +28,19 @@ export function Pagination({ pagination, onPageChange, noun = ['item', 'items'],
 
   return (
     <nav
-      aria-label="Pages"
+      aria-label={t('pagination.label')}
       className={cn(
         'flex flex-col items-center gap-3 border-t border-line px-5 py-3 sm:flex-row sm:justify-between',
         className,
       )}
     >
       <p className="text-xs text-muted tabular-nums">
-        Showing {formatCount(from)}–{formatCount(to)} of {formatCount(total)}{' '}
-        {total === 1 ? noun[0] : noun[1]}
+        {t('pagination.showing', {
+          from: formatCount(from),
+          to: formatCount(to),
+          total: formatCount(total),
+          noun: t(`nouns.${noun}`, { count: total }),
+        })}
       </p>
       <div className="flex items-center gap-1">
         <button
@@ -43,7 +50,7 @@ export function Pagination({ pagination, onPageChange, noun = ['item', 'items'],
           className={arrow}
         >
           <ChevronLeft className="size-4" />
-          <span className="sr-only sm:not-sr-only">Previous</span>
+          <span className="sr-only sm:not-sr-only">{t('pagination.previous')}</span>
         </button>
 
         {/* Phones: just "2 / 6" */}
@@ -62,7 +69,7 @@ export function Pagination({ pagination, onPageChange, noun = ['item', 'items'],
                 type="button"
                 onClick={() => onPageChange(p)}
                 aria-current={p === page ? 'page' : undefined}
-                aria-label={`Page ${p}`}
+                aria-label={t('pagination.page', { page: p })}
                 className={cn(
                   'size-9 text-sm tabular-nums transition-colors',
                   p === page ? 'bg-espresso font-medium text-cream' : 'text-ink hover:bg-cream',
@@ -80,7 +87,7 @@ export function Pagination({ pagination, onPageChange, noun = ['item', 'items'],
           disabled={page === pageCount}
           className={arrow}
         >
-          <span className="sr-only sm:not-sr-only">Next</span>
+          <span className="sr-only sm:not-sr-only">{t('pagination.next')}</span>
           <ChevronRight className="size-4" />
         </button>
       </div>

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { INDIAN_STATES } from '@/config/indianStates';
 import { PERMISSIONS as P } from '@/config/permissions';
-import { ApiError, requirePermission, wait } from '@/demo/http';
+import { requirePermission, wait, fail } from '@/demo/http';
 import { getSettings, updateSettings } from '@/demo/settings';
 
 /**
@@ -14,13 +14,14 @@ import { getSettings, updateSettings } from '@/demo/settings';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
-const fail = (field, message) => {
-  throw new ApiError(422, message, field);
+/** Refuses one field of the form. */
+const refuse = (field, code, params) => {
+  throw fail(422, code, { field, params });
 };
 
-const str = (value, max, field, label) => {
+const str = (value, max, field, _label) => {
   const v = String(value ?? '').trim();
-  if (v.length > max) fail(field, `Keep ${label} under ${max} letters.`);
+  if (v.length > max) refuse(field, 'TEXT_TOO_LONG', { max });
   return v;
 };
 
@@ -30,7 +31,7 @@ function mobile(value, field, required = true) {
     .replace(/\D/g, '')
     .replace(/^(91|0)(?=\d{10}$)/, '');
   if (!digits && !required) return '';
-  if (!/^[6-9]\d{9}$/.test(digits)) fail(field, 'Enter a 10-digit Indian mobile number.');
+  if (!/^[6-9]\d{9}$/.test(digits)) refuse(field, 'PHONE_FORMAT');
   return digits;
 }
 
@@ -38,16 +39,15 @@ function email(value, field) {
   const v = String(value ?? '')
     .trim()
     .toLowerCase();
-  if (v && !EMAIL.test(v)) fail(field, 'This email address doesn’t look right.');
+  if (v && !EMAIL.test(v)) refuse(field, 'EMAIL_FORMAT');
   return v;
 }
 
 /** A whole number between min and max. */
-function whole(value, min, max, field, label) {
+function whole(value, min, max, field, _label) {
   const n = Number(value);
-  if (value === '' || !Number.isInteger(n)) fail(field, `Enter ${label} as a whole number.`);
-  if (n < min || n > max)
-    fail(field, `${label[0].toUpperCase()}${label.slice(1)} must be between ${min} and ${max}.`);
+  if (value === '' || !Number.isInteger(n)) refuse(field, 'NUMBER_WHOLE');
+  if (n < min || n > max) refuse(field, 'NUMBER_BETWEEN', { min, max });
   return n;
 }
 
@@ -56,30 +56,29 @@ function dayRange(value, field) {
   const v = String(value ?? '')
     .trim()
     .replace(/\s*(-|to|–)\s*/, '–');
-  if (!/^\d{1,2}(–\d{1,2})?$/.test(v)) fail(field, 'Write a number of days, like 5 or 3–7.');
+  if (!/^\d{1,2}(–\d{1,2})?$/.test(v)) refuse(field, 'DAYS_FORMAT');
   const [a, b] = v.split('–').map(Number);
-  if (b !== undefined && b < a)
-    fail(field, 'The second number should be the bigger one, like 3–7.');
+  if (b !== undefined && b < a) refuse(field, 'DAYS_ORDER');
   return v;
 }
 
 const CLEAN = {
   store(b) {
     const name = str(b.name, 60, 'name', 'the name');
-    if (!name) fail('name', 'Write your store’s name.');
+    if (!name) refuse('name', 'STORE_NAME_REQUIRED');
     const website = str(b.website, 80, 'website', 'the address')
       .replace(/^https?:\/\//, '')
       .replace(/\/+$/, '')
       .toLowerCase();
     if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(website)) {
-      fail('website', 'Write the website address, like vastranchalstudio.com.');
+      refuse('website', 'WEBSITE_FORMAT');
     }
     const instagram = str(b.instagram, 120, 'instagram', 'the handle')
       .replace(/^https?:\/\/(www\.)?instagram\.com\//, '')
       .replace(/^@/, '')
       .replace(/\/.*$/, '');
     if (instagram && !/^[a-zA-Z0-9._]{1,30}$/.test(instagram)) {
-      fail('instagram', 'Write just the Instagram name, like vastranchal.studio.');
+      refuse('instagram', 'INSTAGRAM_HANDLE');
     }
     return {
       name,
@@ -94,10 +93,10 @@ const CLEAN = {
 
   legal(b) {
     const businessName = str(b.businessName, 100, 'businessName', 'the name');
-    if (!businessName) fail('businessName', 'Write the registered business name.');
+    if (!businessName) refuse('businessName', 'BUSINESS_NAME_REQUIRED');
     const gstin = str(b.gstin, 15, 'gstin', 'the GSTIN').toUpperCase();
     if (gstin && !GSTIN.test(gstin)) {
-      fail('gstin', 'A GSTIN has 15 letters and numbers, like 23ABCDE1234F1Z5.');
+      refuse('gstin', 'GSTIN_FORMAT');
     }
     const a = b.address ?? {};
     const address = {
@@ -107,25 +106,22 @@ const CLEAN = {
       state: a.state ?? '',
       pincode: String(a.pincode ?? '').trim(),
     };
-    if (address.state && !INDIAN_STATES.includes(address.state)) fail('state', 'Choose a state.');
+    if (address.state && !INDIAN_STATES.includes(address.state)) refuse('state', 'STATE_REQUIRED');
     if (address.pincode && !/^[1-9]\d{5}$/.test(address.pincode)) {
-      fail('pincode', 'A pincode has 6 digits.');
+      refuse('pincode', 'PINCODE_FORMAT');
     }
     const started = Object.values(address).some(Boolean);
     if (started) {
-      if (!address.line1) fail('line1', 'Write the first line of the address.');
-      if (!address.city) fail('city', 'Write the city.');
-      if (!address.state) fail('state', 'Choose a state.');
-      if (!address.pincode) fail('pincode', 'Write the pincode.');
+      if (!address.line1) refuse('line1', 'ADDRESS_LINE_REQUIRED');
+      if (!address.city) refuse('city', 'CITY_REQUIRED');
+      if (!address.state) refuse('state', 'STATE_REQUIRED');
+      if (!address.pincode) refuse('pincode', 'PINCODE_REQUIRED');
     }
     if (gstin && address.state) {
       // The first two digits of a GSTIN are the state's GST code.
       const code = STATE_CODES[address.state];
       if (code && gstin.slice(0, 2) !== code) {
-        fail(
-          'gstin',
-          `This GSTIN is from a different state: ${address.state} GSTINs start with ${code}.`,
-        );
+        refuse('gstin', 'GSTIN_STATE', { state: address.state, code });
       }
     }
     return {
@@ -159,9 +155,9 @@ const CLEAN = {
   topBar(b) {
     const messages = (b.messages ?? []).map((m, i) => str(m, 60, `messages.${i}`, 'each message'));
     const empty = messages.findIndex((m) => !m);
-    if (empty >= 0) fail(`messages.${empty}`, 'Write the message, or remove it.');
-    if (messages.length === 0) fail('messages', 'Add at least one message.');
-    if (messages.length > 4) fail('messages', 'Up to 4 messages.');
+    if (empty >= 0) refuse(`messages.${empty}`, 'TOPBAR_MESSAGE_EMPTY');
+    if (messages.length === 0) refuse('messages', 'TOPBAR_MESSAGE_REQUIRED');
+    if (messages.length > 4) refuse('messages', 'TOPBAR_MESSAGES_MAX', { max: 4 });
     return { messages };
   },
 
@@ -220,8 +216,8 @@ export async function fetchSettings() {
 
 export async function saveSettings(section, body) {
   await wait(350);
-  requirePermission(P.SETTINGS, 'Only the owner can change store settings.');
-  if (!CLEAN[section]) throw new ApiError(404, 'Unknown settings section.');
+  requirePermission(P.SETTINGS, 'SETTINGS_OWNER_ONLY');
+  if (!CLEAN[section]) throw fail(404, 'SETTINGS_SECTION_UNKNOWN');
   const clean = CLEAN[section](body);
   updateSettings((s) => ({ ...s, [section]: clean }));
   return clean;

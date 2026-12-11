@@ -1,3 +1,4 @@
+import { fail } from '@/demo/http';
 import { getTeam, setTeam } from '@/demo/team';
 import { createPersistentStore } from '@/lib/createPersistentStore';
 
@@ -51,13 +52,6 @@ const attemptsStore = createPersistentStore('vsa:login-attempts', {});
 
 const wait = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const fail = (status, message, extra = {}) => {
-  const error = new Error(message);
-  error.status = status;
-  Object.assign(error, extra);
-  return error;
-};
-
 const minutesLeft = (until) => Math.max(1, Math.ceil((until - Date.now()) / 60_000));
 
 export async function loginWithPassword({ email, password }) {
@@ -67,10 +61,7 @@ export async function loginWithPassword({ email, password }) {
 
   if (record?.lockedUntil > Date.now()) {
     const minutes = minutesLeft(record.lockedUntil);
-    throw fail(
-      429,
-      `Too many attempts. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}, or reset your password.`,
-    );
+    throw fail(429, 'TOO_MANY_ATTEMPTS', { params: { count: minutes } });
   }
 
   const found = [...DEMO_ACCOUNTS, ...OTHER_ACCOUNTS].find(
@@ -88,12 +79,9 @@ export async function loginWithPassword({ email, password }) {
         : { count, lockedUntil: null },
     }));
     if (locked) {
-      throw fail(
-        429,
-        `Too many attempts. Try again in ${LOCK_MINUTES} minutes, or reset your password.`,
-      );
+      throw fail(429, 'TOO_MANY_ATTEMPTS', { params: { count: LOCK_MINUTES } });
     }
-    throw fail(401, 'Incorrect email or password.', { attemptsLeft: MAX_ATTEMPTS - count });
+    throw fail(401, 'WRONG_PASSWORD', { params: { attemptsLeft: MAX_ATTEMPTS - count } });
   }
 
   attemptsStore.set(({ [key]: _cleared, ...rest }) => rest);
@@ -109,10 +97,10 @@ export async function loginWithPassword({ email, password }) {
   }
 
   if (!account.role) {
-    throw fail(403, 'This account doesn’t have admin access. Use the store to shop instead.');
+    throw fail(403, 'NO_ADMIN_ACCESS');
   }
   if (account.active === false) {
-    throw fail(403, 'This account has been deactivated. Please contact the store owner.');
+    throw fail(403, 'ACCOUNT_DEACTIVATED');
   }
 
   setTeam((members) =>

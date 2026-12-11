@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useBlocker } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
@@ -8,7 +9,8 @@ import { Modal } from '@/components/ui/Modal';
  * when the page itself leaves on purpose: navigate(to, { state: { leave: true } })
  * (after deleting what was being edited).
  */
-export function SaveBar({ dirty, saving, onUndo, label = 'Save changes', isNew = false }) {
+export function SaveBar({ dirty, saving, onUndo, label, isNew = false }) {
+  const { t } = useTranslation();
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       dirty &&
@@ -25,18 +27,18 @@ export function SaveBar({ dirty, saving, onUndo, label = 'Save changes', isNew =
           <p className="hidden text-sm text-muted sm:block" aria-live="polite">
             {dirty ? (
               <span className="inline-flex items-center gap-2 text-ink">
-                <span className="size-2 rounded-full bg-gold" /> Unsaved changes
+                <span className="size-2 rounded-full bg-gold" /> {t('saveBar.unsaved')}
               </span>
             ) : isNew ? (
-              'Nothing saved yet'
+              t('saveBar.nothingYet')
             ) : (
-              'All changes saved'
+              t('saveBar.allSaved')
             )}
           </p>
           <div className="flex flex-1 justify-end gap-2 sm:flex-none">
             {dirty && !isNew && (
               <Button variant="ghost" onClick={onUndo} disabled={saving}>
-                Undo changes
+                {t('saveBar.undo')}
               </Button>
             )}
             <Button
@@ -46,7 +48,7 @@ export function SaveBar({ dirty, saving, onUndo, label = 'Save changes', isNew =
               disabled={!isNew && !dirty}
               className="flex-1 sm:flex-none"
             >
-              {label}
+              {label ?? t('actions.saveChanges')}
             </Button>
           </div>
         </div>
@@ -55,15 +57,15 @@ export function SaveBar({ dirty, saving, onUndo, label = 'Save changes', isNew =
       <Modal
         open={blocker.state === 'blocked'}
         onOpenChange={(open) => !open && blocker.reset?.()}
-        title="Leave without saving?"
-        description="Your changes will be lost."
+        title={t('saveBar.leaveTitle')}
+        description={t('saveBar.leaveText')}
       >
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => blocker.reset?.()}>
-            Stay and save
+            {t('saveBar.stay')}
           </Button>
           <Button className="bg-danger hover:bg-danger/90" onClick={() => blocker.proceed?.()}>
-            Leave
+            {t('saveBar.leave')}
           </Button>
         </div>
       </Modal>

@@ -299,11 +299,7 @@ export default function ProductsPage() {
               </li>
             ))}
           </ul>
-          <Pagination
-            pagination={data.pagination}
-            onPageChange={setPage}
-            noun={['product', 'products']}
-          />
+          <Pagination pagination={data.pagination} onPageChange={setPage} noun="products" />
         </div>
       )}
     </>

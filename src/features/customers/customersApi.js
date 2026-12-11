@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { categoryLabel } from '@/config/catalog';
 import { can, PERMISSIONS as P } from '@/config/permissions';
 import { getDb, updateDb } from '@/demo/db';
-import { actor, ApiError, paginate, wait } from '@/demo/http';
+import { actor, paginate, wait, fail } from '@/demo/http';
 import { getSettings } from '@/demo/settings';
 import { sessionStore } from '@/features/auth/session';
 import {
@@ -138,7 +138,7 @@ export async function listCustomers(filters) {
 export async function exportCustomers(filters) {
   await wait(400);
   if (!can(currentUser(), P.CUSTOMERS_EXPORT)) {
-    throw new ApiError(403, 'Only the owner can download the customer list.');
+    throw fail(403, 'CUSTOMERS_EXPORT_OWNER_ONLY');
   }
   const { items } = rows(filters);
   const date = (ms) => (ms ? new Date(ms).toISOString().slice(0, 10) : '');
@@ -179,7 +179,7 @@ export async function getCustomer(id) {
   await wait(150);
   const db = getDb();
   const customer = db.customers.find((c) => c.id === id);
-  if (!customer) throw new ApiError(404, 'This customer doesn’t exist.');
+  if (!customer) throw fail(404, 'CUSTOMER_NOT_FOUND');
   const now = Date.now();
   const orders = db.orders
     .filter((o) => o.customerId === id)
@@ -255,13 +255,13 @@ const updateCustomer = (id, change) => {
       return { ...c, ...change(c) };
     }),
   }));
-  if (!found) throw new ApiError(404, 'This customer doesn’t exist.');
+  if (!found) throw fail(404, 'CUSTOMER_NOT_FOUND');
 };
 
 export async function addCustomerNote(id, text) {
   await wait(200);
   const note = { text: text.trim(), at: Date.now(), by: actor() };
-  if (!note.text) throw new ApiError(422, 'Write something first.', 'text');
+  if (!note.text) throw fail(422, 'NOTE_EMPTY', { field: 'text' });
   updateCustomer(id, (c) => ({ notes: [...(c.notes ?? []), note] }));
   return note;
 }
@@ -269,7 +269,7 @@ export async function addCustomerNote(id, text) {
 /** Turn cash on delivery off (with a reason) or back on. Checkout reads this. */
 export async function setCod(id, { allowed, reason }) {
   await wait(250);
-  if (!allowed && !reason) throw new ApiError(422, 'Choose why.', 'reason');
+  if (!allowed && !reason) throw fail(422, 'REASON_REQUIRED', { field: 'reason' });
   updateCustomer(id, () => ({
     codOff: allowed ? null : { reason, by: actor(), at: Date.now() },
   }));

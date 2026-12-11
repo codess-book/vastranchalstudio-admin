@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PERMISSIONS as P, ROLES } from '@/config/permissions';
 import { getTeam, setTeam } from '@/demo/team';
-import { actor, ApiError, currentUser, requirePermission, wait } from '@/demo/http';
+import { actor, currentUser, requirePermission, wait, fail } from '@/demo/http';
 
 /**
  * Who may sign in to this admin. Owner only. Mirrors the backend:
@@ -47,14 +47,14 @@ export const ROLE_IDS = ['staff', 'manager', 'super_admin'];
 
 const STATUS_ORDER = { active: 0, invited: 1, deactivated: 2 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const NOT_ALLOWED = 'Only the owner can change the team.';
+const NOT_ALLOWED = 'TEAM_OWNER_ONLY';
 
 const owners = (members) =>
   members.filter((m) => m.role === 'super_admin' && m.status === 'active');
 
 function find(id) {
   const member = getTeam().find((m) => m.id === id);
-  if (!member) throw new ApiError(404, 'This team member was removed.');
+  if (!member) throw fail(404, 'MEMBER_NOT_FOUND');
   return member;
 }
 
@@ -89,19 +89,17 @@ export async function inviteMember({ name, email, role }) {
   const cleanEmail = String(email ?? '')
     .trim()
     .toLowerCase();
-  if (cleanName.length < 2) throw new ApiError(422, 'Type their name.', 'name');
+  if (cleanName.length < 2) throw fail(422, 'MEMBER_NAME_REQUIRED', { field: 'name' });
   if (!EMAIL.test(cleanEmail)) {
-    throw new ApiError(422, 'Type a full email address, like name@gmail.com.', 'email');
+    throw fail(422, 'EMAIL_FULL', { field: 'email' });
   }
-  if (!ROLES[role]) throw new ApiError(422, 'Choose what they can do.', 'role');
+  if (!ROLES[role]) throw fail(422, 'ROLE_REQUIRED', { field: 'role' });
   const existing = getTeam().find((m) => m.email === cleanEmail);
   if (existing) {
-    throw new ApiError(
+    throw fail(
       409,
-      existing.status === 'deactivated'
-        ? `${existing.name} is already on the list but turned off. Turn them back on instead.`
-        : `${existing.name} already uses this email.`,
-      'email',
+      existing.status === 'deactivated' ? 'MEMBER_EMAIL_TURNED_OFF' : 'MEMBER_EMAIL_TAKEN',
+      { field: 'email', params: { name: existing.name } },
     );
   }
   const now = Date.now();
@@ -124,9 +122,9 @@ export async function changeRole({ id, role }) {
   await wait();
   requirePermission(P.TEAM, NOT_ALLOWED);
   const member = find(id);
-  if (!ROLES[role]) throw new ApiError(422, 'Choose what they can do.', 'role');
+  if (!ROLES[role]) throw fail(422, 'ROLE_REQUIRED', { field: 'role' });
   if (isMe(member)) {
-    throw new ApiError(422, 'You can’t change your own role. Ask another owner to do it.');
+    throw fail(422, 'ROLE_NOT_SELF');
   }
   if (
     member.role === 'super_admin' &&
@@ -134,7 +132,7 @@ export async function changeRole({ id, role }) {
     member.status === 'active' &&
     owners(getTeam()).length <= 1
   ) {
-    throw new ApiError(422, 'The store needs at least one owner.');
+    throw fail(422, 'LAST_OWNER');
   }
   return update(id, { role });
 }
@@ -145,11 +143,11 @@ export async function setActive({ id, active }) {
   requirePermission(P.TEAM, NOT_ALLOWED);
   const member = find(id);
   if (member.status === 'invited') {
-    throw new ApiError(422, 'They haven’t joined yet. Cancel the invite instead.');
+    throw fail(422, 'INVITE_NOT_JOINED');
   }
-  if (!active && isMe(member)) throw new ApiError(422, 'You can’t turn off your own sign-in.');
+  if (!active && isMe(member)) throw fail(422, 'NOT_SELF_OFF');
   if (!active && member.role === 'super_admin' && owners(getTeam()).length <= 1) {
-    throw new ApiError(422, 'The store needs at least one owner.');
+    throw fail(422, 'LAST_OWNER');
   }
   return update(id, { status: active ? 'active' : 'deactivated' });
 }
@@ -158,7 +156,7 @@ export async function resendInvite(id) {
   await wait(400);
   requirePermission(P.TEAM, NOT_ALLOWED);
   const member = find(id);
-  if (member.status !== 'invited') throw new ApiError(422, 'They have already joined.');
+  if (member.status !== 'invited') throw fail(422, 'ALREADY_JOINED');
   return update(id, { invitedAt: Date.now() });
 }
 
@@ -168,7 +166,7 @@ export async function cancelInvite(id) {
   requirePermission(P.TEAM, NOT_ALLOWED);
   const member = find(id);
   if (member.status !== 'invited') {
-    throw new ApiError(422, 'They have already joined. Turn off their sign-in instead.');
+    throw fail(422, 'ALREADY_JOINED_TURN_OFF');
   }
   setTeam((members) => members.filter((m) => m.id !== id));
   return { id };

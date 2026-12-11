@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getContent, updateContent } from '@/demo/content';
 import { getDb } from '@/demo/db';
-import { ApiError, wait } from '@/demo/http';
+import { wait, fail } from '@/demo/http';
 
 /**
  * "Watch & shop" reels on the home page. Mirrors the backend:
@@ -70,42 +70,31 @@ export async function listReels() {
 }
 
 function cleanReel(body) {
-  if (!body.video?.url) throw new ApiError(422, 'Add the video.', 'video');
+  if (!body.video?.url) throw fail(422, 'VIDEO_REQUIRED', { field: 'video' });
   if (body.video.duration > VIDEO_RULES.maxSeconds) {
-    throw new ApiError(
-      422,
-      `Reels can be up to ${VIDEO_RULES.maxSeconds} seconds. Trim this video first.`,
-      'video',
-    );
+    throw fail(422, 'VIDEO_TOO_LONG', { field: 'video', params: { max: VIDEO_RULES.maxSeconds } });
   }
   if (body.video.size > VIDEO_RULES.maxMb * 1024 * 1024) {
-    throw new ApiError(422, `The video is over ${VIDEO_RULES.maxMb} MB.`, 'video');
+    throw fail(422, 'VIDEO_TOO_BIG', { field: 'video', params: { max: VIDEO_RULES.maxMb } });
   }
   const caption = (body.caption ?? '').trim();
-  if (!caption) throw new ApiError(422, 'Write a short line about the video.', 'caption');
-  if (caption.length > 80) throw new ApiError(422, 'Keep the line under 80 letters.', 'caption');
+  if (!caption) throw fail(422, 'REEL_LINE_REQUIRED', { field: 'caption' });
+  if (caption.length > 80)
+    throw fail(422, 'TEXT_TOO_LONG', { field: 'caption', params: { max: 80 } });
   const instagramUrl = (body.instagramUrl ?? '').trim();
   if (instagramUrl && !INSTAGRAM.test(instagramUrl)) {
-    throw new ApiError(
-      422,
-      'Paste the full Instagram link, like https://www.instagram.com/reel/…',
-      'instagramUrl',
-    );
+    throw fail(422, 'INSTAGRAM_LINK', { field: 'instagramUrl' });
   }
   const productIds = [...new Set(body.productIds ?? [])];
   if (productIds.length === 0) {
-    throw new ApiError(422, 'Tag at least one product shown in the video.', 'productIds');
+    throw fail(422, 'REEL_TAG_REQUIRED', { field: 'productIds' });
   }
   if (productIds.length > MAX_TAGS) {
-    throw new ApiError(422, `Tag up to ${MAX_TAGS} products.`, 'productIds');
+    throw fail(422, 'REEL_TAGS_MAX', { field: 'productIds', params: { max: MAX_TAGS } });
   }
   const known = new Set(getDb().products.map((p) => p.id));
   if (productIds.some((id) => !known.has(id))) {
-    throw new ApiError(
-      422,
-      'A tagged product was deleted. Remove it and save again.',
-      'productIds',
-    );
+    throw fail(422, 'REEL_TAG_DELETED', { field: 'productIds' });
   }
   return {
     video: body.video,
@@ -122,9 +111,9 @@ export async function saveReel(id, body) {
   const { reels } = getContent();
   const clean = cleanReel(body);
   if (!id && reels.length >= MAX_REELS) {
-    throw new ApiError(409, `You can have up to ${MAX_REELS} reels. Delete an old one first.`);
+    throw fail(409, 'REELS_FULL', { params: { max: MAX_REELS } });
   }
-  if (id && !reels.some((r) => r.id === id)) throw new ApiError(404, 'This reel doesn’t exist.');
+  if (id && !reels.some((r) => r.id === id)) throw fail(404, 'REEL_NOT_FOUND');
   const next = id
     ? reels.map((r) => (r.id === id ? { ...r, ...clean } : r))
     : [...reels, { id: `r${Date.now().toString(36)}`, ...clean }];

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getContent, updateContent } from '@/demo/content';
-import { ApiError, wait } from '@/demo/http';
+import { wait, fail } from '@/demo/http';
 
 /**
  * Home page banners. Mirrors the backend:
@@ -24,17 +24,17 @@ export function slideState(slide, on = today()) {
 const liveCount = (slides) => slides.filter((s) => slideState(s).live).length;
 
 /** "/collections/sarees" or "https://…". Anything else is a typo. Shared by every content editor. */
-export function checkLink(to, field = 'to', missing = 'Choose where the button goes.') {
-  if (!to) throw new ApiError(422, missing, field);
+export function checkLink(to, field = 'to', missing = 'LINK_REQUIRED') {
+  if (!to) throw fail(422, missing, { field });
   if (!to.startsWith('/') && !/^https:\/\//.test(to)) {
-    throw new ApiError(422, 'Links start with / (a page on your website) or https://.', field);
+    throw fail(422, 'LINK_FORMAT', { field: field });
   }
 }
 
 /** Trimmed text, refused when longer than max. */
-export const text = (value, max, field, label) => {
+export const text = (value, max, field, _label) => {
   const v = (value ?? '').trim();
-  if (v.length > max) throw new ApiError(422, `Keep ${label} under ${max} letters.`, field);
+  if (v.length > max) throw fail(422, 'TEXT_TOO_LONG', { field, params: { max } });
   return v;
 };
 
@@ -46,13 +46,13 @@ export async function getHome() {
 function cleanSlide(body) {
   const line1 = text(body.lines?.[0], 24, 'line1', 'the first line');
   const line2 = text(body.lines?.[1], 24, 'line2', 'the second line');
-  if (!line1) throw new ApiError(422, 'Write the heading.', 'line1');
+  if (!line1) throw fail(422, 'HEADING_REQUIRED', { field: 'line1' });
   const cta = text(body.cta, 28, 'cta', 'the button text');
-  if (!cta) throw new ApiError(422, 'Write the button text, like “Shop sarees”.', 'cta');
+  if (!cta) throw fail(422, 'BUTTON_TEXT_REQUIRED', { field: 'cta' });
   checkLink(body.to);
-  if (!body.image) throw new ApiError(422, 'Add the computer photo.', 'image');
+  if (!body.image) throw fail(422, 'DESKTOP_PHOTO_REQUIRED', { field: 'image' });
   if (body.startsOn && body.endsOn && body.endsOn < body.startsOn) {
-    throw new ApiError(422, 'The end date is before the start date.', 'endsOn');
+    throw fail(422, 'END_BEFORE_START', { field: 'endsOn' });
   }
   return {
     eyebrow: text(body.eyebrow, 40, 'eyebrow', 'the small line'),
@@ -72,18 +72,14 @@ export async function saveSlide(id, body) {
   const { slides } = getContent().home;
   const clean = cleanSlide(body);
   if (!id && slides.length >= MAX_SLIDES) {
-    throw new ApiError(409, `The slideshow holds up to ${MAX_SLIDES} slides. Delete one first.`);
+    throw fail(409, 'SLIDES_FULL', { params: { max: MAX_SLIDES } });
   }
   const next = id
     ? slides.map((s) => (s.id === id ? { ...s, ...clean } : s))
     : [...slides, { id: `s${Date.now().toString(36)}`, ...clean }];
-  if (id && !slides.some((s) => s.id === id)) throw new ApiError(404, 'This slide doesn’t exist.');
+  if (id && !slides.some((s) => s.id === id)) throw fail(404, 'SLIDE_NOT_FOUND');
   if (liveCount(next) === 0) {
-    throw new ApiError(
-      409,
-      'The home page needs at least one slide showing today. Keep this one on, or turn another on first.',
-      'visible',
-    );
+    throw fail(409, 'SLIDE_NEED_ONE_LIVE', { field: 'visible' });
   }
   updateContent((c) => ({ ...c, home: { ...c.home, slides: next } }));
   return { id: id ?? next.at(-1).id };
@@ -105,7 +101,7 @@ export async function deleteSlide(id) {
   await wait(250);
   const next = getContent().home.slides.filter((s) => s.id !== id);
   if (liveCount(next) === 0) {
-    throw new ApiError(409, 'This is the only slide showing. Add or turn on another slide first.');
+    throw fail(409, 'SLIDE_LAST_LIVE');
   }
   updateContent((c) => ({ ...c, home: { ...c.home, slides: next } }));
 }
@@ -113,7 +109,7 @@ export async function deleteSlide(id) {
 export async function saveBrandLine(body) {
   await wait(300);
   const line = text(body.text, 180, 'text', 'the sentence');
-  if (!line) throw new ApiError(422, 'Write the sentence.', 'text');
+  if (!line) throw fail(422, 'SENTENCE_REQUIRED', { field: 'text' });
   const brandLine = { eyebrow: text(body.eyebrow, 50, 'eyebrow', 'the small line'), text: line };
   updateContent((c) => ({ ...c, home: { ...c.home, brandLine } }));
 }
@@ -123,9 +119,9 @@ export async function saveEdits(edits) {
   const clean = edits.map((e, i) => {
     const f = (name) => `${i}.${name}`;
     const title = text(e.title, 30, f('title'), 'the heading');
-    if (!title) throw new ApiError(422, 'Write the heading.', f('title'));
+    if (!title) throw fail(422, 'HEADING_REQUIRED', { field: f('title') });
     checkLink(e.to, f('to'));
-    if (!e.image) throw new ApiError(422, 'Add a photo.', f('image'));
+    if (!e.image) throw fail(422, 'PHOTO_REQUIRED', { field: f('image') });
     return {
       id: e.id,
       eyebrow: text(e.eyebrow, 40, f('eyebrow'), 'the small line'),
@@ -142,11 +138,11 @@ export async function saveEdits(edits) {
 export async function saveStory(body) {
   await wait(400);
   const heading = text(body.heading, 80, 'heading', 'the heading');
-  if (!heading) throw new ApiError(422, 'Write the heading.', 'heading');
+  if (!heading) throw fail(422, 'HEADING_REQUIRED', { field: 'heading' });
   const paragraph = text(body.text, 500, 'text', 'the text');
-  if (!paragraph) throw new ApiError(422, 'Write a few lines about you.', 'text');
+  if (!paragraph) throw fail(422, 'STORY_TEXT_REQUIRED', { field: 'text' });
   checkLink(body.to);
-  if (!body.image) throw new ApiError(422, 'Add a photo.', 'image');
+  if (!body.image) throw fail(422, 'PHOTO_REQUIRED', { field: 'image' });
   const story = {
     eyebrow: text(body.eyebrow, 40, 'eyebrow', 'the small line'),
     heading,

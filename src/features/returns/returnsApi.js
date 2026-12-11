@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDb, updateDb } from '@/demo/db';
 import { getSettings } from '@/demo/settings';
-import { actor, ApiError, paginate, wait } from '@/demo/http';
+import { actor, paginate, wait, fail } from '@/demo/http';
 import { refundFor, RETURN_TABS } from './returnStatus';
 
 /**
@@ -20,7 +20,7 @@ const DAY = 86_400_000;
 
 function find(db, id) {
   const order = db.orders.find((o) => o.returnRequest?.id === id);
-  if (!order) throw new ApiError(404, 'This return doesn’t exist.');
+  if (!order) throw fail(404, 'RETURN_NOT_FOUND');
   return order;
 }
 
@@ -118,7 +118,7 @@ function change(id, from, update) {
     const order = find(db, id);
     const r = order.returnRequest;
     if (r.status !== from) {
-      throw new ApiError(409, 'Someone already updated this return. Refresh to see the latest.');
+      throw fail(409, 'RETURN_ALREADY_UPDATED');
     }
     const next = update(r, db);
     result = next;
@@ -171,7 +171,7 @@ export async function completeReturn(id, { restock = true, reference = '', couri
     if (restock) stockChanges.set(`${item.productId}|${item.size}`, item.quantity);
     if (item.action === 'exchange') {
       if (!courier || !trackingId?.trim()) {
-        throw new ApiError(422, 'Choose the courier and enter the tracking number.', 'trackingId');
+        throw fail(422, 'TRACKING_REQUIRED', { field: 'trackingId' });
       }
       stockChanges.set(`${item.productId}|${item.exchangeSize}`, -item.quantity);
       return {
@@ -182,11 +182,7 @@ export async function completeReturn(id, { restock = true, reference = '', couri
       };
     }
     if (r.refundTo !== 'original' && !reference.trim()) {
-      throw new ApiError(
-        422,
-        'Enter the UPI or bank reference (UTR) of the money you sent.',
-        'reference',
-      );
+      throw fail(422, 'UTR_REQUIRED', { field: 'reference' });
     }
     return {
       ...step(r, 'completed', {
@@ -227,7 +223,7 @@ export async function rejectReturn(id, { reason, message = '' }) {
   const db = getDb();
   const from = find(db, id).returnRequest.status;
   if (!['requested', 'picked_up'].includes(from)) {
-    throw new ApiError(409, 'A return can be rejected when it’s new or after you’ve checked it.');
+    throw fail(409, 'RETURN_CANT_REJECT');
   }
   return change(id, from, (r) =>
     step(r, 'rejected', { rejectReason: reason, rejectMessage: message.trim() }),

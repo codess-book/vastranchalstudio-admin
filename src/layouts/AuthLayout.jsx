@@ -1,8 +1,10 @@
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import photo from '@/assets/login/login-photo.webp';
 import { Logo } from '@/components/brand/Logo';
+import { LanguageSwitch } from '@/components/layout/LanguageSwitch';
 import { env } from '@/config/env';
 import { safeRedirect, useAdminAuth } from '@/features/auth/session';
 
@@ -43,6 +45,7 @@ function GoldArches({ className }) {
  * The photo is a placeholder (see src/assets/login/CREDITS.md).
  */
 export function AuthLayout() {
+  const { t } = useTranslation();
   const { isLoggedIn } = useAdminAuth();
   const location = useLocation();
   const [year] = useState(() => new Date().getFullYear());
@@ -67,14 +70,19 @@ export function AuthLayout() {
           <div className="max-w-lg">
             <p className="flex animate-rise items-center gap-3 text-[0.6875rem] font-medium tracking-[0.35em] text-champagne uppercase [animation-delay:200ms]">
               <span aria-hidden="true" className="h-px w-10 bg-champagne/70" />
-              Studio admin
+              {t('layout.studioAdmin')}
             </p>
             <h2 className="mt-5 animate-rise font-serif text-5xl leading-[1.05] font-light [animation-delay:350ms] xl:text-6xl">
-              Every order, every piece, <em className="text-champagne">beautifully</em> run.
+              {t('authLayout.taglineStart')}{' '}
+              <em className="text-champagne">{t('authLayout.taglineEm')}</em>{' '}
+              {t('authLayout.taglineEnd')}
             </h2>
             <p className="mt-6 flex animate-rise flex-wrap items-center gap-x-3 gap-y-1 text-sm text-cream/70 [animation-delay:500ms]">
-              Orders <span className="size-1 rounded-full bg-champagne/70" /> Products
-              <span className="size-1 rounded-full bg-champagne/70" /> Your website
+              {t('nav.items.orders.label')}
+              <span className="size-1 rounded-full bg-champagne/70" />
+              {t('nav.items.products.label')}
+              <span className="size-1 rounded-full bg-champagne/70" />
+              {t('nav.items.website.label')}
             </p>
           </div>
         </div>
@@ -101,28 +109,33 @@ export function AuthLayout() {
           </div>
         </div>
 
-        <header className="hidden justify-end px-12 pt-8 lg:flex">
+        <header className="absolute top-4 right-4 z-10 flex items-center gap-6 lg:static lg:justify-end lg:px-12 lg:pt-8">
+          <LanguageSwitch tone="dark" className="bg-espresso/60 backdrop-blur lg:bg-transparent" />
           <a
             href={env.storefrontUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-[0.6875rem] font-medium tracking-[0.25em] text-cream/55 uppercase transition-colors hover:text-champagne"
+            className="hidden items-center gap-1.5 text-[0.6875rem] lg:inline-flex font-medium tracking-[0.25em] text-cream/55 uppercase transition-colors hover:text-champagne"
           >
-            View website <ArrowUpRight className="size-3.5" />
+            {t('layout.viewWebsite')} <ArrowUpRight className="size-3.5" />
           </a>
         </header>
 
         {/* Lighter feedback colours on the dark, so errors stay readable. */}
         <main className="relative mx-auto my-auto w-full max-w-sm px-6 py-10 [--color-danger:#ffb4ab] [--color-info:#b8d3f0] [--color-success:#a6dcbd] lg:py-12">
           <GoldArches className="pointer-events-none absolute -top-14 left-1/2 -z-10 w-[30rem] max-w-[calc(100vw+4rem)] -translate-x-1/2" />
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </main>
 
         <footer className="flex animate-rise flex-col items-center gap-2 px-6 pb-8 text-center text-xs text-cream/45 [animation-delay:900ms]">
           <p className="flex items-center gap-2">
             <ShieldCheck className="size-4 text-champagne/70" />
-            Team access only. Sign-ins and changes are logged.
+            {t('authLayout.footer')}
           </p>
+          {/* The brand name stays as it is in every language. */}
+          {/* eslint-disable-next-line i18next/no-literal-string */}
           <p>© {year} Vastranchal Studio</p>
         </footer>
       </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/PageHeader';
 import { Textarea } from '@/components/ui/Textarea';
@@ -9,9 +10,10 @@ import { timeAgo } from '@/utils/format';
  * onAdd(text, { onSuccess }) runs the save; the box clears when it succeeds.
  */
 export function Notes({ notes = [], onAdd, pending, description }) {
+  const { t } = useTranslation();
   const [text, setText] = useState('');
   return (
-    <Card title="Team notes" description={description}>
+    <Card title={t('notes.title')} description={description}>
       {notes.length > 0 && (
         <ul className="mb-4 space-y-3">
           {notes.map((note) => (
@@ -33,15 +35,15 @@ export function Notes({ notes = [], onAdd, pending, description }) {
         className="space-y-2"
       >
         <Textarea
-          aria-label="New note"
+          aria-label={t('notes.new')}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Write a note…"
+          placeholder={t('notes.placeholder')}
           rows={2}
           className="[&_textarea]:min-h-20"
         />
         <Button type="submit" size="sm" variant="outline" loading={pending} disabled={!text.trim()}>
-          Add note
+          {t('notes.add')}
         </Button>
       </form>
     </Card>

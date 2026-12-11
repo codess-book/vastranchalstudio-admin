@@ -159,11 +159,7 @@ export default function CouponsPage() {
               </li>
             ))}
           </ul>
-          <Pagination
-            pagination={data.pagination}
-            onPageChange={setPage}
-            noun={['coupon', 'coupons']}
-          />
+          <Pagination pagination={data.pagination} onPageChange={setPage} noun="coupons" />
         </div>
       )}
     </>

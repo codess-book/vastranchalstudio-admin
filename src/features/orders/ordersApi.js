@@ -1,11 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDb, updateDb } from '@/demo/db';
 import { can, PERMISSIONS as P } from '@/config/permissions';
-import { actor, ApiError, paginate, wait } from '@/demo/http';
+import { actor, paginate, wait, fail } from '@/demo/http';
 import { sessionStore } from '@/features/auth/session';
 import { summarize } from '@/features/customers/customersApi';
 import { COD_CALL_ABOVE } from '@/features/dashboard/dashboardApi';
-import { canCancel, nextStatus, ORDER_STATUS, ORDER_TABS } from './orderStatus';
+import { canCancel, nextStatus, ORDER_TABS } from './orderStatus';
 
 /**
  * Orders. Mirrors the backend:
@@ -98,7 +98,7 @@ export async function getOrder(id) {
   await wait(150);
   const db = getDb();
   const order = db.orders.find((o) => o.id === id);
-  if (!order) throw new ApiError(404, 'This order doesn’t exist.');
+  if (!order) throw fail(404, 'ORDER_NOT_FOUND');
   const image = imageFor(db);
   const customer = db.customers.find((c) => c.id === order.customerId);
   const stats = summarize(db.orders.filter((o) => o.customerId === order.customerId));
@@ -117,10 +117,7 @@ export async function getOrder(id) {
 
 function moveOrder(order, to, extra = {}) {
   if (nextStatus(order.status) !== to) {
-    throw new ApiError(
-      409,
-      `This order is “${ORDER_STATUS[order.status].label}”, so it can’t be marked “${ORDER_STATUS[to].label}”. Someone may have just updated it; refresh to see.`,
-    );
+    throw fail(409, 'ORDER_ALREADY_UPDATED');
   }
   const at = Date.now();
   const updated = {
@@ -136,7 +133,7 @@ function moveOrder(order, to, extra = {}) {
 export async function advanceOrder(id, { to, courier, trackingId }) {
   await wait(350);
   if (to === 'shipped' && (!courier || !trackingId?.trim())) {
-    throw new ApiError(422, 'Choose the courier and enter the tracking number.', 'trackingId');
+    throw fail(422, 'TRACKING_REQUIRED', { field: 'trackingId' });
   }
   let result;
   updateDb((db) => ({
@@ -147,7 +144,7 @@ export async function advanceOrder(id, { to, courier, trackingId }) {
       return result;
     }),
   }));
-  if (!result) throw new ApiError(404, 'This order doesn’t exist.');
+  if (!result) throw fail(404, 'ORDER_NOT_FOUND');
   return result;
 }
 
@@ -171,9 +168,9 @@ export async function cancelOrder(id, { reason, note = '', restock = true }) {
   await wait(400);
   const db = getDb();
   const order = db.orders.find((o) => o.id === id);
-  if (!order) throw new ApiError(404, 'This order doesn’t exist.');
+  if (!order) throw fail(404, 'ORDER_NOT_FOUND');
   if (!canCancel(order.status)) {
-    throw new ApiError(409, 'This order is already with the courier, so it can’t be cancelled.');
+    throw fail(409, 'ORDER_CANT_CANCEL');
   }
   const at = Date.now();
   const cancelled = {
@@ -211,7 +208,7 @@ export async function cancelOrder(id, { reason, note = '', restock = true }) {
 export async function addOrderNote(id, text) {
   await wait(200);
   const note = { text: text.trim(), at: Date.now(), by: actor() };
-  if (!note.text) throw new ApiError(422, 'Write something first.', 'text');
+  if (!note.text) throw fail(422, 'NOTE_EMPTY', { field: 'text' });
   updateDb((db) => ({
     ...db,
     orders: db.orders.map((o) => (o.id === id ? { ...o, notes: [...(o.notes ?? []), note] } : o)),

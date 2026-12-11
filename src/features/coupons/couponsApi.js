@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { can, PERMISSIONS as P } from '@/config/permissions';
 import { getCoupons, setCoupons } from '@/demo/coupons';
 import { getDb } from '@/demo/db';
-import { ApiError, currentUser, paginate, wait } from '@/demo/http';
+import { currentUser, paginate, wait, fail } from '@/demo/http';
 import { formatPrice } from '@/utils/format';
 
 /**
@@ -125,22 +125,23 @@ export async function listCoupons({ tab = '', q = '', page = 1 } = {}) {
 export async function getCoupon(id) {
   await wait(150);
   const c = getCoupons().find((x) => x.id === id);
-  if (!c) throw new ApiError(404, 'This coupon doesn’t exist.');
+  if (!c) throw fail(404, 'COUPON_NOT_FOUND');
   return withUsage(c, usage(), can(currentUser(), P.REPORTS));
 }
 
-const fail = (field, message) => {
-  throw new ApiError(422, message, field);
+/** Refuses one field of the form. */
+const refuse = (field, code, params) => {
+  throw fail(422, code, { field, params });
 };
 
 function whole(value, field, label, { min = 0, max = 10_00_000, required = true } = {}) {
   if (value === '' || value === null || value === undefined) {
-    if (required) fail(field, `Enter ${label}.`);
+    if (required) refuse(field, 'NUMBER_REQUIRED');
     return null;
   }
   const n = Number(value);
   if (!Number.isInteger(n) || n < min || n > max) {
-    fail(field, `Enter ${label} as a whole number from ${min.toLocaleString('en-IN')}.`);
+    refuse(field, max < 10_00_000 ? 'NUMBER_BETWEEN' : 'NUMBER_FROM', { min, max });
   }
   return n;
 }
@@ -151,12 +152,12 @@ function cleanCoupon(body, id) {
     .toUpperCase()
     .replace(/\s+/g, '');
   if (!/^[A-Z0-9]{3,20}$/.test(code)) {
-    fail('code', 'Use 3 to 20 letters and numbers, no spaces, like FESTIVE15.');
+    refuse('code', 'COUPON_CODE_FORMAT');
   }
   if (getCoupons().some((c) => c.code === code && c.id !== id)) {
-    throw new ApiError(409, `${code} already exists. Choose another code.`, 'code');
+    throw fail(409, 'COUPON_CODE_TAKEN', { field: 'code', params: { code } });
   }
-  if (!COUPON_TYPES.some((t) => t.id === body.type)) fail('type', 'Choose the kind of discount.');
+  if (!COUPON_TYPES.some((t) => t.id === body.type)) refuse('type', 'COUPON_TYPE_REQUIRED');
   const minOrder = whole(body.minOrder, 'minOrder', 'the minimum order', { required: false }) ?? 0;
   let value = 0;
   let maxDiscount = null;
@@ -169,11 +170,11 @@ function cleanCoupon(body, id) {
   } else if (body.type === 'flat') {
     value = whole(body.value, 'value', 'the rupees off', { min: 1, max: 1_00_000 });
     if (minOrder && value >= minOrder) {
-      fail('value', 'The discount must be less than the minimum order, or orders would be free.');
+      refuse('value', 'COUPON_DISCOUNT_TOO_BIG');
     }
   }
   if (body.startsOn && body.endsOn && body.endsOn < body.startsOn) {
-    fail('endsOn', 'The end date is before the start date.');
+    refuse('endsOn', 'END_BEFORE_START');
   }
   return {
     code,
@@ -198,15 +199,11 @@ export async function saveCoupon(id, body) {
   await wait(400);
   const list = getCoupons();
   const existing = id ? list.find((c) => c.id === id) : null;
-  if (id && !existing) throw new ApiError(404, 'This coupon doesn’t exist.');
+  if (id && !existing) throw fail(404, 'COUPON_NOT_FOUND');
   const clean = cleanCoupon(body, id);
   // Orders store the code, so a used code can't be renamed.
   if (existing && existing.code !== clean.code && (usage().get(existing.code)?.used ?? 0) > 0) {
-    throw new ApiError(
-      409,
-      `${existing.code} is already on orders, so its code can’t change. Make a new coupon instead.`,
-      'code',
-    );
+    throw fail(409, 'COUPON_CODE_LOCKED', { field: 'code', params: { code: existing.code } });
   }
   const saved = existing
     ? { ...existing, ...clean }
@@ -218,12 +215,9 @@ export async function saveCoupon(id, body) {
 export async function deleteCoupon(id) {
   await wait(250);
   const c = getCoupons().find((x) => x.id === id);
-  if (!c) throw new ApiError(404, 'This coupon doesn’t exist.');
+  if (!c) throw fail(404, 'COUPON_NOT_FOUND');
   if ((usage().get(c.code)?.used ?? 0) > 0) {
-    throw new ApiError(
-      409,
-      'This code is on orders, so it stays for your records. Turn it off instead.',
-    );
+    throw fail(409, 'COUPON_IN_USE');
   }
   setCoupons((cs) => cs.filter((x) => x.id !== id));
 }

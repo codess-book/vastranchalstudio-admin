@@ -246,11 +246,7 @@ export default function CustomersPage() {
               </li>
             ))}
           </ul>
-          <Pagination
-            pagination={data.pagination}
-            onPageChange={setPage}
-            noun={['customer', 'customers']}
-          />
+          <Pagination pagination={data.pagination} onPageChange={setPage} noun="customers" />
         </div>
       )}
     </>

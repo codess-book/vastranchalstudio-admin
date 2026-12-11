@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LOW_STOCK } from '@/config/catalog';
 import { demoTime, getDb, updateDb } from '@/demo/db';
-import { actor, ApiError, paginate, wait } from '@/demo/http';
+import { actor, paginate, wait, fail } from '@/demo/http';
 
 /**
  * Restocking: shoppers waiting for sold-out sizes, sizes running low and
@@ -100,12 +100,12 @@ export async function setSizeStock({ productId, size, stock }) {
   await wait(300);
   const n = Number(stock);
   if (stock === '' || !Number.isInteger(n) || n < 0 || n > 9999) {
-    throw new ApiError(422, 'Enter how many pieces you have, as a whole number.', 'stock');
+    throw fail(422, 'STOCK_NUMBER', { field: 'stock' });
   }
   const db = getDb();
   const product = db.products.find((p) => p.id === productId);
   const entry = product?.sizes.find((s) => s.size === size);
-  if (!entry) throw new ApiError(404, 'This product or size doesn’t exist any more.');
+  if (!entry) throw fail(404, 'SIZE_NOT_FOUND');
   const alert = db.stockAlerts.find(
     (a) => a.productId === productId && a.size === size && !a.notifiedAt,
   );
@@ -131,14 +131,11 @@ export async function notifyWaiting({ productId, size }) {
   const alert = db.stockAlerts.find(
     (a) => a.productId === productId && a.size === size && !a.notifiedAt,
   );
-  if (!alert) throw new ApiError(404, 'No one is waiting for this size now.');
+  if (!alert) throw fail(404, 'NO_ONE_WAITING');
   const stock =
     db.products.find((p) => p.id === productId)?.sizes.find((s) => s.size === size)?.stock ?? 0;
   if (stock === 0) {
-    throw new ApiError(
-      409,
-      'Add stock for this size first, so shoppers can buy it when they get the message.',
-    );
+    throw fail(409, 'STOCK_NEEDED_FIRST');
   }
   updateDb((current) => ({
     ...current,

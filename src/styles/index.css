@@ -37,8 +37,11 @@
   --color-chart: #bc8540;
   --color-chart-track: #f1e4cf;
 
-  --font-sans: 'Jost Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Cormorant Garamond Variable', Georgia, 'Times New Roman', serif;
+  --font-sans:
+    'Jost Variable', 'Noto Sans Devanagari Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif:
+    'Cormorant Garamond Variable', 'Noto Serif Devanagari Variable', Georgia, 'Times New Roman',
+    serif;
 
   --shadow-soft: 0 8px 30px rgb(35 28 32 / 0.08);
   --shadow-lift: 0 14px 40px rgb(35 28 32 / 0.14);
@@ -181,6 +184,17 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-gold;
   }
+}
+
+/* Hindi. Outside any layer, so it wins over the tracking-* and text-[…]
+   utilities: Devanagari has no capitals and letter-spacing breaks its joined
+   letters, so spaced-out uppercase labels are set normally, and the tiniest
+   label sizes grow a little so the marks above and below stay readable. */
+html:lang(hi) [class*='tracking-'] {
+  letter-spacing: normal;
+}
+html:lang(hi) [class*='text-[0.6'] {
+  font-size: 0.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

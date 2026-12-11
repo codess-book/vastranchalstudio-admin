@@ -1,19 +1,18 @@
 import { can, ROLES } from '@/config/permissions';
 import { sessionStore } from '@/features/auth/session';
+import { ApiError } from '@/services/api/apiError';
 
 /** Pretend network delay, so loading states get exercised in the demo. */
 export const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The error shape the real API client will throw: status, message, field. */
-export class ApiError extends Error {
-  constructor(status, message, field) {
-    super(message);
-    this.status = status;
-    this.field = field;
-    // 4xx: the request itself was wrong, so retrying never helps.
-    this.isClientError = status >= 400 && status < 500;
-  }
-}
+export { ApiError };
+
+/**
+ * The demo backend's refusal: fail(422, 'COUPON_CODE_TAKEN', { field: 'code', params })
+ * gives the same ApiError the real API client throws.
+ */
+export const fail = (status, code, { field, params } = {}) =>
+  new ApiError({ status, code, field, params });
 
 /** "Neha (Owner)": who did it, for order and return history. The backend takes it from the session. */
 export function actor() {
@@ -43,6 +42,6 @@ export function paginate(list, page = 1, pageSize = PAGE_SIZE) {
 export const currentUser = () => sessionStore.get().user;
 
 /** Refuses with 403 unless the signed-in person may do this, like the backend. */
-export function requirePermission(permission, message = 'You don’t have access to this.') {
-  if (!can(currentUser(), permission)) throw new ApiError(403, message);
+export function requirePermission(permission, code = 'FORBIDDEN') {
+  if (!can(currentUser(), permission)) throw fail(403, code);
 }
