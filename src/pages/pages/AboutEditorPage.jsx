@@ -160,6 +160,7 @@ function AboutForm({ about }) {
               {draft.image?.url && (
                 <StoredImage
                   src={draft.image.url}
+                  width={192}
                   alt=""
                   className="mx-auto mb-5 aspect-[4/5] w-48 rounded-t-full object-cover"
                 />

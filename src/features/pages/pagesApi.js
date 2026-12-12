@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getContent, updateContent } from '@/demo/content';
-import { wait, fail } from '@/demo/http';
-import { unknownFillIns } from '@/features/pages/pageText';
+import { apiClient } from '@/services/api/apiClient';
+import { withFieldNames } from '@/services/api/fieldNames';
 
 /**
- * About us, FAQs and the policy pages. Mirrors the backend:
+ * About us, FAQs and the policy pages, from the API:
  *   GET /admin/pages                 PUT /admin/pages/about
  *   PUT /admin/pages/faq             PUT /admin/pages/policies/:slug
+ *
+ * Until the team saves a page, the server sends its starting wording.
+ * Misspelled {fill-ins} are refused there (FILL_IN_UNKNOWN).
  */
 
 /** The policy pages, in the order the storefront lists them. */
@@ -26,99 +28,45 @@ export const POLICY_PAGES = [
   { slug: 'terms', label: 'Terms & conditions', what: 'The rules for using the store.' },
 ];
 
-/** Refuses one field of the form. */
-const refuse = (field, code, params) => {
-  throw fail(422, code, { field, params });
-};
-
-const str = (value, max, field, label, required) => {
-  const v = String(value ?? '').trim();
-  if (required && !v) refuse(field, 'FIELD_REQUIRED');
-  if (v.length > max) refuse(field, 'TEXT_TOO_LONG', { max });
-  return v;
-};
-
-/** Refuses misspelled fill-ins, which would show to shoppers as {returnday}. */
-function checkFillIns(text, field) {
-  const bad = unknownFillIns(text);
-  if (bad.length) {
-    refuse(field, 'FILL_IN_UNKNOWN', { name: bad[0] });
-  }
-  return text;
-}
-
-const today = () => new Date().toISOString().slice(0, 10);
-const newId = (prefix) =>
-  `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-
 export async function getPages() {
-  await wait(200);
-  return getContent().pages;
+  const { data } = await apiClient.get('/admin/pages');
+  return data;
 }
 
 export async function saveAbout(body) {
-  await wait(400);
-  if (!body.image) refuse('image', 'PHOTO_REQUIRED');
-  const values = (body.values ?? []).map((v, i) => ({
-    title: str(v.title, 40, `values.${i}.title`, 'the heading', true),
-    text: str(v.text, 160, `values.${i}.text`, 'the text', true),
-  }));
-  const about = {
-    eyebrow: str(body.eyebrow, 40, 'eyebrow', 'the small line'),
-    heading: str(body.heading, 80, 'heading', 'the heading', true),
-    text: str(body.text, 1500, 'text', 'your story', true),
-    image: body.image,
-    values,
-    closing: {
-      heading: str(body.closing?.heading, 60, 'closing.heading', 'the heading', true),
-      text: str(body.closing?.text, 160, 'closing.text', 'the text'),
-    },
-  };
-  updateContent((c) => ({ ...c, pages: { ...c.pages, about } }));
-  return about;
-}
-
-export async function saveFaq(topics) {
-  await wait(400);
-  if (!topics.length) refuse('topics', 'FAQ_TOPIC_REQUIRED');
-  const clean = topics.map((t, i) => {
-    const topic = str(t.topic, 40, `${i}.topic`, 'the topic name', true);
-    if (!t.items.length) refuse(`${i}.topic`, 'FAQ_TOPIC_EMPTY', { topic });
-    return {
-      id: t.id ?? newId('t'),
-      topic,
-      items: t.items.map((item, k) => ({
-        id: item.id ?? newId('q'),
-        q: str(item.q, 160, `${i}.${k}.q`, 'the question', true),
-        a: checkFillIns(str(item.a, 800, `${i}.${k}.a`, 'the answer', true), `${i}.${k}.a`),
-      })),
-    };
+  const { eyebrow, heading, text, image, values, closing } = body;
+  const { data } = await apiClient.put('/admin/pages/about', {
+    eyebrow,
+    heading,
+    text,
+    image: image ?? null,
+    values: values ?? [],
+    closing,
   });
-  updateContent((c) => ({ ...c, pages: { ...c.pages, faq: clean } }));
-  return clean;
+  return data;
 }
 
+/** The form calls a question "2.0.q" (topic 2, question 0); the API "2.items.0.q". */
+export async function saveFaq(topics) {
+  const { data } = await withFieldNames(apiClient.put('/admin/pages/faq', topics), (field) =>
+    field.replace(/^(\d+)\.items\./, '$1.'),
+  );
+  return data;
+}
+
+/** The form calls a part's box "1.text"; the API "sections.1.text". */
 export async function savePolicy(slug, body) {
-  await wait(400);
-  if (!POLICY_PAGES.some((p) => p.slug === slug)) throw fail(404, 'PAGE_NOT_FOUND');
-  if (!body.sections?.length) refuse('sections', 'POLICY_PART_REQUIRED');
-  const policy = {
-    title: str(body.title, 30, 'title', 'the title', true),
-    emphasis: str(body.emphasis, 30, 'emphasis', 'the second word'),
-    intro: checkFillIns(str(body.intro, 240, 'intro', 'the opening line'), 'intro'),
-    // The date shoppers see as "Last updated": set by every save.
-    updated: today(),
-    sections: body.sections.map((s, i) => ({
-      id: s.id ?? newId('s'),
-      title: checkFillIns(str(s.title, 80, `${i}.title`, 'the heading', true), `${i}.title`),
-      text: checkFillIns(str(s.text, 3000, `${i}.text`, 'the text', true), `${i}.text`),
-    })),
-  };
-  updateContent((c) => ({
-    ...c,
-    pages: { ...c.pages, policies: { ...c.pages.policies, [slug]: policy } },
-  }));
-  return policy;
+  const { title, emphasis, intro, sections } = body;
+  const { data } = await withFieldNames(
+    apiClient.put(`/admin/pages/policies/${encodeURIComponent(slug)}`, {
+      title,
+      emphasis,
+      intro,
+      sections,
+    }),
+    (field) => field.replace(/^sections\./, ''),
+  );
+  return data;
 }
 
 /* ---------- React Query hooks ---------- */

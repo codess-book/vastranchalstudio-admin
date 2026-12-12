@@ -93,6 +93,12 @@ function Slides({ slides }) {
       }
       bodyClassName="p-0"
     >
+      {slides.length === 0 && (
+        <p className="px-5 py-8 text-center text-sm text-muted">
+          No slides yet. Until you add one, the home page shows your logo on a plain background. Add
+          your first slide with a big photo and a button.
+        </p>
+      )}
       <ul className="divide-y divide-line">
         {slides.map((slide, i) => (
           <li key={slide.id} className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5">

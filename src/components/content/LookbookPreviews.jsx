@@ -20,7 +20,12 @@ export function LookPreview({ look, index, className }) {
           )}
         >
           {look.image?.url ? (
-            <StoredImage src={look.image.url} alt="" className="size-full object-cover" />
+            <StoredImage
+              src={look.image.url}
+              width={320}
+              alt=""
+              className="size-full object-cover"
+            />
           ) : (
             <span className="flex size-full items-center justify-center text-cream/30">
               <ImageOff className="size-6" />

@@ -16,9 +16,15 @@ export function Stars({ text, emClassName = 'text-gold-dark' }) {
   );
 }
 
+/** Previews are never shown wider than about 480 px: a copy that size is plenty. */
 function Photo({ image, className }) {
   return image?.url ? (
-    <StoredImage src={image.url} alt="" className={cn('size-full object-cover', className)} />
+    <StoredImage
+      src={image.url}
+      width={480}
+      alt=""
+      className={cn('size-full object-cover', className)}
+    />
   ) : (
     <span className="flex size-full items-center justify-center bg-cream-dark text-muted">
       <ImageOff className="size-6" />

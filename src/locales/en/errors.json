@@ -64,7 +64,7 @@
   "TRACKING_REQUIRED": "Choose the courier and enter the tracking number.",
   "ORDER_CANT_CANCEL": "This order is already with the courier, so it can’t be cancelled.",
   "PAGE_NOT_FOUND": "No such page.",
-  "FILL_IN_UNKNOWN": "{{{name}}} isn’t a fill-in. Pick one from the list, or remove the curly brackets.",
+  "FILL_IN_UNKNOWN": "There’s no fill-in called “{{name}}”. Pick one from the list, or remove the curly brackets.",
   "FAQ_TOPIC_REQUIRED": "Add at least one topic.",
   "FAQ_TOPIC_EMPTY": "Add a question to “{{topic}}”, or remove the topic.",
   "POLICY_PART_REQUIRED": "Add at least one part.",
@@ -160,5 +160,7 @@
   "INTERNAL_ERROR": "Something went wrong on our side. Please try again in a minute.",
   "ROUTE_NOT_FOUND": "This doesn’t exist any more.",
   "PHOTO_NOT_UPLOADED": "This photo wasn’t uploaded here. Please upload it again.",
-  "UPLOAD_FAILED": "The upload didn’t work. Check your internet and try again."
+  "UPLOAD_FAILED": "The upload didn’t work. Check your internet and try again.",
+  "LOOKBOOK_NEEDS_LOOKS": "Add at least {{min}} looks before turning the Lookbook on.",
+  "VIDEO_NOT_UPLOADED": "This video wasn’t uploaded here. Please upload it again."
 }

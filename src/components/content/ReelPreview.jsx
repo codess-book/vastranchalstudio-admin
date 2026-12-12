@@ -28,7 +28,12 @@ export function ReelPreview({ reel, products = [], play = false, className }) {
             className="size-full object-cover"
           />
         ) : (
-          <StoredImage src={reel.poster?.url} alt="" className="size-full object-cover" />
+          <StoredImage
+            src={reel.poster?.url}
+            width={288}
+            alt=""
+            className="size-full object-cover"
+          />
         )
       ) : (
         <span className="flex size-full items-center justify-center text-white/40">
@@ -47,6 +52,7 @@ export function ReelPreview({ reel, products = [], play = false, className }) {
           <span className="mt-[4cqw] flex items-center gap-[4cqw] bg-white/95 p-[2.5cqw] pr-[4cqw]">
             <StoredImage
               src={first.image}
+              width={40}
               alt=""
               className="aspect-[3/4] w-[13cqw] shrink-0 object-cover"
             />

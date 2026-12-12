@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { StoredVideo } from '@/components/media/StoredVideo';
 import { Spinner } from '@/components/ui/Spinner';
-import { uploadVideo } from '@/features/media/mediaApi';
+import { inspectVideo, uploadVideo } from '@/features/media/mediaApi';
 import { VIDEO_RULES, videoWarnings } from '@/features/reels/reelsApi';
 import { cn } from '@/utils/cn';
 import { formatDuration } from '@/utils/format';
@@ -36,20 +36,25 @@ export function VideoField({ label, value, onChange, where, size, error }) {
     }
     setBusy(true);
     try {
-      const uploaded = await uploadVideo(file);
-      if (uploaded.video.duration > VIDEO_RULES.maxSeconds) {
+      let info;
+      try {
+        info = await inspectVideo(file);
+      } catch {
+        toast.error(`“${file.name}” couldn’t be read. Try exporting it again as MP4.`);
+        return;
+      }
+      // Checked before uploading, so a long video doesn't upload for nothing.
+      if (info.duration > VIDEO_RULES.maxSeconds) {
         toast.error(
-          `That video is ${formatDuration(uploaded.video.duration)} long. Reels can be up to ${VIDEO_RULES.maxSeconds} seconds: trim it first.`,
+          `That video is ${formatDuration(info.duration)} long. Reels can be up to ${VIDEO_RULES.maxSeconds} seconds: trim it first.`,
         );
         return;
       }
+      const uploaded = await uploadVideo(file, info);
       // The cover is a frame of this video: its shape is already checked above.
-      onChange({
-        video: uploaded.video,
-        poster: { url: uploaded.poster.url, alt: poster?.alt ?? '' },
-      });
-    } catch {
-      toast.error(`“${file.name}” couldn’t be read. Try exporting it again as MP4.`);
+      onChange({ video: uploaded.video, poster: { ...uploaded.poster, alt: poster?.alt ?? '' } });
+    } catch (err) {
+      toast.error(err.message);
     } finally {
       setBusy(false);
     }

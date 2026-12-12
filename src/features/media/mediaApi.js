@@ -1,46 +1,35 @@
-import { useEffect, useState } from 'react';
-
 import { apiClient } from '@/services/api/apiClient';
 import { ApiError } from '@/services/api/apiError';
 
 /**
- * Photo and video uploads.
+ * Photo and video uploads, straight from the browser to Cloudinary: the API
+ * gives a one-time signature, and the file never passes through our server.
  *
- * Photos: uploadImage() asks the API for a one-time signature, then sends the
- * file straight to Cloudinary (it never passes through our server) and
- * returns { url, publicId, width, height }.
+ * Photos come back as { url, publicId, width, height }. Reel videos as
+ * { url, publicId, width, height, duration, size }, with a cover photo taken
+ * from one of their frames.
  *
- * Videos are still the demo (kept in this browser, "media:<id>") until the
- * Reels section moves to the API.
- *
- * Saved addresses: a Cloudinary https URL, or in demo sections "demo:p1"
- * (bundled placeholder), "demo:reels/p1" or "media:<id>" (demo upload).
+ * Saved addresses: a Cloudinary https URL, or "demo:p1" (a bundled
+ * placeholder) in sections still on demo data.
  */
 const bundled = {
   ...import.meta.glob('/src/assets/demo/*.webp', { eager: true, import: 'default' }),
   ...import.meta.glob('/src/assets/demo/reels/*.mp4', { eager: true, import: 'default' }),
 };
 
-const DB_NAME = 'vsa-media';
-const STORE = 'files';
+/** Signs, then sends one file to Cloudinary; returns Cloudinary's answer. */
+async function send(file, kind, purpose) {
+  const { data: signed } = await apiClient.post('/admin/media/sign', { kind, purpose });
+  const form = new FormData();
+  for (const [key, value] of Object.entries(signed.fields)) form.append(key, value);
+  form.append('file', file);
 
-function openDb() {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function idb(mode, run) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(STORE, mode);
-    const request = run(tx.objectStore(STORE));
-    tx.oncomplete = () => resolve(request.result);
-    tx.onerror = () => reject(tx.error);
-  });
+  const res = await fetch(signed.uploadUrl, { method: 'POST', body: form });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError({ status: res.status, code: 'UPLOAD_FAILED', message: body.error?.message });
+  }
+  return body;
 }
 
 /** Width and height of a photo, read in the browser. */
@@ -59,19 +48,7 @@ async function measure(file) {
  * large ones down to 2400 px and serves each screen the size it needs.
  */
 export async function uploadImage(file, { purpose = 'products' } = {}) {
-  const [{ data: signed }, size] = await Promise.all([
-    apiClient.post('/admin/media/sign', { kind: 'image', purpose }),
-    measure(file),
-  ]);
-  const form = new FormData();
-  for (const [key, value] of Object.entries(signed.fields)) form.append(key, value);
-  form.append('file', file);
-
-  const res = await fetch(signed.uploadUrl, { method: 'POST', body: form });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new ApiError({ status: res.status, code: 'UPLOAD_FAILED', message: body.error?.message });
-  }
+  const [body, size] = await Promise.all([send(file, 'image', purpose), measure(file)]);
   return {
     url: body.secure_url,
     publicId: body.public_id,
@@ -97,8 +74,26 @@ export function sized(url, width) {
   return url.replace('/upload/', `/upload/${steps.join(',')}/`);
 }
 
-/** Reads a video's length and size, and takes a cover frame from it. */
-function readVideo(file) {
+/** How reels play: the phone-sized MP4 Cloudinary makes on upload (the server's REEL_VIDEO). */
+const REEL_VIDEO = 'c_limit,h_1280,q_auto,vc_auto,w_720';
+
+/** A Cloudinary video address as shoppers get it: 720 px wide, compressed, MP4. */
+export function sizedVideo(url) {
+  if (
+    typeof url !== 'string' ||
+    !url.includes('res.cloudinary.com/') ||
+    !url.includes('/video/upload/')
+  ) {
+    return url;
+  }
+  return url.replace('/upload/', `/upload/${REEL_VIDEO}/`).replace(/\.\w+$/, '.mp4');
+}
+
+/**
+ * Reads a video in the browser before it is uploaded: its shape and length
+ * (so a too-long one is refused straight away) and a cover frame.
+ */
+export function inspectVideo(file) {
   return new Promise((resolve, reject) => {
     const src = URL.createObjectURL(file);
     const video = document.createElement('video');
@@ -137,55 +132,34 @@ function readVideo(file) {
 }
 
 /**
- * Uploads a video and returns { video: { url, width, height, duration, size },
- * poster: { url, width, height } }, the poster being a frame from the video.
- * With the backend the video goes to Cloudinary, which makes the poster.
+ * Uploads a reel video and its cover (the frame from inspectVideo) and
+ * returns { video: { url, publicId, width, height, duration, size },
+ * poster: { url, publicId, width, height } }.
  */
-export async function uploadVideo(file) {
-  const { width, height, duration, frame } = await readVideo(file);
-  const id = crypto.randomUUID();
-  const posterId = crypto.randomUUID();
-  await idb('readwrite', (store) => store.put(file, id));
-  await idb('readwrite', (store) => store.put(frame, posterId));
+export async function uploadVideo(file, { frame }) {
+  const body = await send(file, 'video', 'reels');
+  const poster = await uploadImage(new File([frame], 'cover.webp', { type: 'image/webp' }), {
+    purpose: 'reels',
+  });
   return {
-    video: { url: `media:${id}`, width, height, duration: Math.round(duration), size: file.size },
-    poster: { url: `media:${posterId}`, width, height },
+    video: {
+      url: body.secure_url,
+      publicId: body.public_id,
+      width: body.width,
+      height: body.height,
+      duration: Math.round(body.duration ?? 0),
+      size: body.bytes ?? file.size,
+    },
+    poster,
   };
-}
-
-const objectUrls = new Map();
-
-async function resolveMedia(id) {
-  if (!objectUrls.has(id)) {
-    objectUrls.set(
-      id,
-      idb('readonly', (store) => store.get(id)).then((blob) =>
-        blob ? URL.createObjectURL(blob) : null,
-      ),
-    );
-  }
-  return objectUrls.get(id);
 }
 
 /** Turns a saved photo or video address into something an <img> or <video> can show. */
 export function useImageSrc(url) {
-  const sync = !url?.startsWith('media:');
-  const [loaded, setLoaded] = useState({ url: null, src: null });
-
-  useEffect(() => {
-    if (sync) return undefined;
-    let live = true;
-    resolveMedia(url.slice(6)).then((src) => live && setLoaded({ url, src }));
-    return () => {
-      live = false;
-    };
-  }, [url, sync]);
-
   if (!url) return null;
   if (url.startsWith('demo:')) {
     const key = `/src/assets/demo/${url.slice(5)}`;
     return bundled[`${key}.webp`] ?? bundled[`${key}.mp4`] ?? null;
   }
-  if (sync) return url;
-  return loaded.url === url ? loaded.src : null;
+  return url;
 }

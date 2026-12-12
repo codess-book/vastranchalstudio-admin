@@ -10,7 +10,13 @@ import { Card, PageHeader } from '@/components/ui/PageHeader';
 import { SaveBar } from '@/components/ui/SaveBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
-import { MAX_LOOKS, useLookbook, useMoveLook, useSaveIntro } from '@/features/lookbook/lookbookApi';
+import {
+  MAX_LOOKS,
+  MIN_LOOKS,
+  useLookbook,
+  useMoveLook,
+  useSaveIntro,
+} from '@/features/lookbook/lookbookApi';
 
 const introOf = ({ visible, eyebrow, heading, text }) => ({ visible, eyebrow, heading, text });
 
@@ -133,6 +139,12 @@ function Looks({ looks }) {
         </Button>
       }
     >
+      {looks.length < MIN_LOOKS && (
+        <p className="mb-4 text-sm text-muted">
+          {looks.length === 0 ? 'No looks yet. ' : ''}Add at least {MIN_LOOKS} looks, then turn the
+          Lookbook on below. Until then the home page skips it.
+        </p>
+      )}
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {looks.map((look, i) => (
           <li key={look.id}>

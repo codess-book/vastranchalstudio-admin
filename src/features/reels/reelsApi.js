@@ -1,17 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getContent, updateContent } from '@/demo/content';
-import { getDb } from '@/demo/db';
-import { wait, fail } from '@/demo/http';
+import { apiClient } from '@/services/api/apiClient';
+import { withFieldNames } from '@/services/api/fieldNames';
 
 /**
- * "Watch & shop" reels on the home page. Mirrors the backend:
+ * "Watch & shop" reels on the home page, from the API:
  *   GET    /admin/reels
  *   POST   /admin/reels             PUT    /admin/reels/:id
  *   POST   /admin/reels/:id/move    DELETE /admin/reels/:id
  *
  * Reel: { id, video: { url, width, height, duration, size },
  *         poster: { url, alt, width, height }, caption, instagramUrl,
- *         productIds, visible }
+ *         productIds, products, visible }
+ * products: the tagged ones with name, photo and price; deleted ones come
+ * back as { missing: true }, hidden ones with hidden: true.
+ * The video is on Cloudinary, which also makes the phone-sized copy shoppers
+ * play (see sizedVideo in features/media/mediaApi.js).
  */
 export const MAX_REELS = 12;
 export const MAX_TAGS = 4;
@@ -42,100 +45,37 @@ export function videoWarnings(video) {
   return warnings;
 }
 
-const INSTAGRAM = /^https:\/\/(www\.)?instagram\.com\/\S+$/;
-
-/** Tagged products with their name, photo and price; missing or hidden ones flagged. */
-function withProducts(reel, products) {
-  return {
-    ...reel,
-    products: reel.productIds.map((id) => {
-      const p = products.get(id);
-      if (!p) return { id, missing: true, name: 'Deleted product' };
-      return {
-        id,
-        slug: p.slug,
-        name: p.name,
-        image: p.images[0]?.url ?? null,
-        price: p.price,
-        hidden: p.status !== 'active',
-      };
-    }),
-  };
-}
-
 export async function listReels() {
-  await wait(200);
-  const products = new Map(getDb().products.map((p) => [p.id, p]));
-  return getContent().reels.map((r) => withProducts(r, products));
+  const { data } = await apiClient.get('/admin/reels');
+  return data;
 }
 
-function cleanReel(body) {
-  if (!body.video?.url) throw fail(422, 'VIDEO_REQUIRED', { field: 'video' });
-  if (body.video.duration > VIDEO_RULES.maxSeconds) {
-    throw fail(422, 'VIDEO_TOO_LONG', { field: 'video', params: { max: VIDEO_RULES.maxSeconds } });
-  }
-  if (body.video.size > VIDEO_RULES.maxMb * 1024 * 1024) {
-    throw fail(422, 'VIDEO_TOO_BIG', { field: 'video', params: { max: VIDEO_RULES.maxMb } });
-  }
-  const caption = (body.caption ?? '').trim();
-  if (!caption) throw fail(422, 'REEL_LINE_REQUIRED', { field: 'caption' });
-  if (caption.length > 80)
-    throw fail(422, 'TEXT_TOO_LONG', { field: 'caption', params: { max: 80 } });
-  const instagramUrl = (body.instagramUrl ?? '').trim();
-  if (instagramUrl && !INSTAGRAM.test(instagramUrl)) {
-    throw fail(422, 'INSTAGRAM_LINK', { field: 'instagramUrl' });
-  }
-  const productIds = [...new Set(body.productIds ?? [])];
-  if (productIds.length === 0) {
-    throw fail(422, 'REEL_TAG_REQUIRED', { field: 'productIds' });
-  }
-  if (productIds.length > MAX_TAGS) {
-    throw fail(422, 'REEL_TAGS_MAX', { field: 'productIds', params: { max: MAX_TAGS } });
-  }
-  const known = new Set(getDb().products.map((p) => p.id));
-  if (productIds.some((id) => !known.has(id))) {
-    throw fail(422, 'REEL_TAG_DELETED', { field: 'productIds' });
-  }
-  return {
-    video: body.video,
-    poster: body.poster ?? null,
-    caption,
-    instagramUrl,
-    productIds,
-    visible: Boolean(body.visible),
-  };
-}
+const reelBody = (r) => ({
+  video: r.video ?? null,
+  poster: r.poster ?? null,
+  caption: r.caption ?? '',
+  instagramUrl: r.instagramUrl ?? '',
+  productIds: r.productIds ?? [],
+  visible: Boolean(r.visible),
+});
+
+/** "productIds.2" (one tag) is shown under the whole tag picker. */
+const reelFields = (field) => field.replace(/^productIds\..*$/, 'productIds');
 
 export async function saveReel(id, body) {
-  await wait(400);
-  const { reels } = getContent();
-  const clean = cleanReel(body);
-  if (!id && reels.length >= MAX_REELS) {
-    throw fail(409, 'REELS_FULL', { params: { max: MAX_REELS } });
-  }
-  if (id && !reels.some((r) => r.id === id)) throw fail(404, 'REEL_NOT_FOUND');
-  const next = id
-    ? reels.map((r) => (r.id === id ? { ...r, ...clean } : r))
-    : [...reels, { id: `r${Date.now().toString(36)}`, ...clean }];
-  updateContent((c) => ({ ...c, reels: next }));
-  return { id: id ?? next.at(-1).id };
+  const request = id
+    ? apiClient.put(`/admin/reels/${encodeURIComponent(id)}`, reelBody(body))
+    : apiClient.post('/admin/reels', reelBody(body));
+  const { data } = await withFieldNames(request, reelFields);
+  return { id: data.id };
 }
 
 export async function moveReel(id, by) {
-  await wait(150);
-  updateContent((c) => {
-    const list = [...c.reels];
-    const from = list.findIndex((r) => r.id === id);
-    const to = from + by;
-    if (from < 0 || to < 0 || to >= list.length) return c;
-    [list[from], list[to]] = [list[to], list[from]];
-    return { ...c, reels: list };
-  });
+  await apiClient.post(`/admin/reels/${encodeURIComponent(id)}/move`, { by });
 }
 
 export async function deleteReel(id) {
-  await wait(250);
-  updateContent((c) => ({ ...c, reels: c.reels.filter((r) => r.id !== id) }));
+  await apiClient.delete(`/admin/reels/${encodeURIComponent(id)}`);
 }
 
 /* ---------- React Query hooks ---------- */

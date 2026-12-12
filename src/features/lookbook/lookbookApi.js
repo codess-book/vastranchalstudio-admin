@@ -1,16 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getContent, updateContent } from '@/demo/content';
-import { checkLink, text } from '@/features/home/homeApi';
-import { wait, fail } from '@/demo/http';
+import { apiClient } from '@/services/api/apiClient';
+import { lineField, withFieldNames } from '@/services/api/fieldNames';
 
 /**
- * The Lookbook band on the home page. Mirrors the backend:
+ * The Lookbook band on the home page, from the API:
  *   GET  /admin/lookbook              PUT    /admin/lookbook (intro words, on/off)
  *   POST /admin/lookbook/looks        PUT    /admin/lookbook/looks/:id
  *   POST /admin/lookbook/looks/:id/move   DELETE /admin/lookbook/looks/:id
  *
  * Lookbook: { visible, eyebrow, heading: [line1, line2], text,
  *             looks: [{ id, title, label, to, image }] }
+ * It can only be turned on with at least three looks, and keeps three while on.
  */
 export const MIN_LOOKS = 3;
 export const MAX_LOOKS = 8;
@@ -19,73 +19,37 @@ export const MAX_LOOKS = 8;
 export const isArch = (index) => index % 2 === 1;
 
 export async function getLookbook() {
-  await wait(200);
-  return getContent().lookbook;
+  const { data } = await apiClient.get('/admin/lookbook');
+  return data;
 }
 
 export async function saveIntro(body) {
-  await wait(350);
-  const line1 = text(body.heading?.[0], 24, 'line1', 'the first line');
-  if (!line1) throw fail(422, 'HEADING_REQUIRED', { field: 'line1' });
-  const intro = {
-    visible: Boolean(body.visible),
-    eyebrow: text(body.eyebrow, 40, 'eyebrow', 'the small line'),
-    heading: [line1, text(body.heading?.[1], 24, 'line2', 'the second line')],
-    text: text(body.text, 200, 'text', 'the description'),
-  };
-  updateContent((c) => ({ ...c, lookbook: { ...c.lookbook, ...intro } }));
+  await withFieldNames(
+    apiClient.put('/admin/lookbook', {
+      visible: Boolean(body.visible),
+      eyebrow: body.eyebrow ?? '',
+      heading: [body.heading?.[0] ?? '', body.heading?.[1] ?? ''],
+      text: body.text ?? '',
+    }),
+    lineField('heading'),
+  );
 }
 
-function cleanLook(body) {
-  const title = text(body.title, 24, 'title', 'the name');
-  if (!title) throw fail(422, 'LOOK_NAME_REQUIRED', { field: 'title' });
-  checkLink(body.to, 'to', 'LOOK_LINK_REQUIRED');
-  if (!body.image) throw fail(422, 'PHOTO_REQUIRED', { field: 'image' });
-  return {
-    title,
-    label: text(body.label, 24, 'label', 'the small line'),
-    to: body.to.trim(),
-    image: body.image,
-  };
-}
+const lookBody = ({ title, label, to, image }) => ({ title, label, to, image: image ?? null });
 
 export async function saveLook(id, body) {
-  await wait(400);
-  const { looks } = getContent().lookbook;
-  const clean = cleanLook(body);
-  if (!id && looks.length >= MAX_LOOKS) {
-    throw fail(409, 'LOOKS_FULL', { params: { max: MAX_LOOKS } });
-  }
-  if (id && !looks.some((l) => l.id === id)) throw fail(404, 'LOOK_NOT_FOUND');
-  const next = id
-    ? looks.map((l) => (l.id === id ? { ...l, ...clean } : l))
-    : [...looks, { id: `l${Date.now().toString(36)}`, ...clean }];
-  updateContent((c) => ({ ...c, lookbook: { ...c.lookbook, looks: next } }));
-  return { id: id ?? next.at(-1).id };
+  const { data } = id
+    ? await apiClient.put(`/admin/lookbook/looks/${encodeURIComponent(id)}`, lookBody(body))
+    : await apiClient.post('/admin/lookbook/looks', lookBody(body));
+  return { id: data.id };
 }
 
 export async function moveLook(id, by) {
-  await wait(150);
-  updateContent((c) => {
-    const list = [...c.lookbook.looks];
-    const from = list.findIndex((l) => l.id === id);
-    const to = from + by;
-    if (from < 0 || to < 0 || to >= list.length) return c;
-    [list[from], list[to]] = [list[to], list[from]];
-    return { ...c, lookbook: { ...c.lookbook, looks: list } };
-  });
+  await apiClient.post(`/admin/lookbook/looks/${encodeURIComponent(id)}/move`, { by });
 }
 
 export async function deleteLook(id) {
-  await wait(250);
-  const { looks } = getContent().lookbook;
-  if (looks.length <= MIN_LOOKS) {
-    throw fail(409, 'LOOKS_MIN', { params: { min: MIN_LOOKS } });
-  }
-  updateContent((c) => ({
-    ...c,
-    lookbook: { ...c.lookbook, looks: c.lookbook.looks.filter((l) => l.id !== id) },
-  }));
+  await apiClient.delete(`/admin/lookbook/looks/${encodeURIComponent(id)}`);
 }
 
 /* ---------- React Query hooks ---------- */
