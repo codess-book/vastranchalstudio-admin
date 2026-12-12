@@ -1,0 +1,16 @@
+{
+  "share": {
+    "title": "Share {{name}}’s invite",
+    "sentText": "We emailed the invite to {{email}}. If they rarely check email, send them this link on WhatsApp too.",
+    "freshText": "A new link for {{name}}. Send it on WhatsApp or any chat. The earlier link no longer works.",
+    "linkLabel": "Invite link",
+    "expires": "Works once, for 7 days.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "whatsapp": "Send on WhatsApp",
+    "warning": "Anyone with this link can join as {{name}}. Send it only to them.",
+    "done": "Done",
+    "button": "Share link",
+    "message": "Hi {{name}}, you’re invited to the Vastranchal Studio team. Choose your password here (works once, for 7 days):\n{{link}}\n\nनमस्ते {{name}}, आपको Vastranchal Studio टीम में जोड़ा गया है। इस लिंक से अपना पासवर्ड बनाएं (एक ही बार, 7 दिन तक चलेगा)।"
+  }
+}

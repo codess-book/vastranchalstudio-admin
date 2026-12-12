@@ -1,0 +1,16 @@
+{
+  "share": {
+    "title": "{{name}} का इनवाइट भेजें",
+    "sentText": "हमने {{email}} पर इनवाइट ईमेल भेज दिया है। अगर वे ईमेल कम देखते हैं, तो यह लिंक WhatsApp पर भी भेज दें।",
+    "freshText": "{{name}} के लिए नया लिंक। इसे WhatsApp या किसी भी चैट पर भेजें। पुराना लिंक अब नहीं चलेगा।",
+    "linkLabel": "इनवाइट लिंक",
+    "expires": "एक ही बार, 7 दिन तक चलेगा।",
+    "copy": "लिंक कॉपी करें",
+    "copied": "कॉपी हो गया",
+    "whatsapp": "WhatsApp पर भेजें",
+    "warning": "इस लिंक से कोई भी {{name}} बनकर जुड़ सकता है। इसे सिर्फ़ उन्हीं को भेजें।",
+    "done": "हो गया",
+    "button": "लिंक भेजें",
+    "message": "Hi {{name}}, you’re invited to the Vastranchal Studio team. Choose your password here (works once, for 7 days):\n{{link}}\n\nनमस्ते {{name}}, आपको Vastranchal Studio टीम में जोड़ा गया है। इस लिंक से अपना पासवर्ड बनाएं (एक ही बार, 7 दिन तक चलेगा)।"
+  }
+}

@@ -1,6 +1,8 @@
-import { Check, Mail, Minus, UserPlus } from 'lucide-react';
+import { Check, Mail, Minus, Share2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { ShareInviteModal } from '@/components/team/ShareInviteModal';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -13,6 +15,7 @@ import {
   ROLE_IDS,
   useCancelInvite,
   useChangeRole,
+  useCreateInviteLink,
   useInviteMember,
   useResendInvite,
   useSetActive,
@@ -77,7 +80,7 @@ function RoleSelect({ value, onChange, ...props }) {
   );
 }
 
-function InviteModal({ onClose }) {
+function InviteModal({ onClose, onInvited }) {
   const invite = useInviteMember();
   const [form, setForm] = useState({ name: '', email: '', role: 'staff' });
   const [error, setError] = useState(null);
@@ -90,7 +93,7 @@ function InviteModal({ onClose }) {
     invite.mutate(form, {
       onSuccess: (member) => {
         toast.success(`Invite sent to ${member.email}`);
-        onClose();
+        onInvited(member);
       },
       onError: (err) => setError(err),
     });
@@ -257,7 +260,9 @@ function statusLine(member) {
     : 'Not signed in yet';
 }
 
-function MemberRow({ member, onRole, onTurnOff }) {
+function MemberRow({ member, onRole, onTurnOff, onShare }) {
+  const { t } = useTranslation('team');
+  const shareLink = useCreateInviteLink();
   const setActive = useSetActive();
   const resend = useResendInvite();
   const cancel = useCancelInvite();
@@ -329,6 +334,19 @@ function MemberRow({ member, onRole, onTurnOff }) {
             </Button>
             <Button
               size="sm"
+              variant="outline"
+              loading={shareLink.isPending}
+              onClick={() =>
+                shareLink.mutate(member.id, {
+                  onSuccess: ({ inviteLink }) => onShare({ member, link: inviteLink, fresh: true }),
+                  onError: fail,
+                })
+              }
+            >
+              <Share2 className="size-4" /> {t('share.button')}
+            </Button>
+            <Button
+              size="sm"
               variant="ghost"
               loading={cancel.isPending}
               onClick={() =>
@@ -371,10 +389,12 @@ function MemberRow({ member, onRole, onTurnOff }) {
 }
 
 export default function TeamPage() {
+  useTranslation('team'); // loads the words for the share box with the page
   const { data, isPending } = useTeam();
   const [inviting, setInviting] = useState(false);
   const [roleChange, setRoleChange] = useState(null);
   const [turningOff, setTurningOff] = useState(null);
+  const [sharing, setSharing] = useState(null);
   const members = data?.members ?? [];
   const active = members.filter((m) => m.status === 'active').length;
   const invited = members.filter((m) => m.status === 'invited').length;
@@ -415,6 +435,7 @@ export default function TeamPage() {
                   member={member}
                   onRole={(m, role) => setRoleChange({ member: m, role })}
                   onTurnOff={setTurningOff}
+                  onShare={setSharing}
                 />
               ))}
             </ul>
@@ -429,7 +450,16 @@ export default function TeamPage() {
         </p>
       </div>
 
-      {inviting && <InviteModal onClose={() => setInviting(false)} />}
+      {inviting && (
+        <InviteModal
+          onClose={() => setInviting(false)}
+          onInvited={(member) => {
+            setInviting(false);
+            setSharing({ member, link: member.inviteLink });
+          }}
+        />
+      )}
+      {sharing && <ShareInviteModal {...sharing} onClose={() => setSharing(null)} />}
       {roleChange && (
         <RoleModal
           member={roleChange.member}

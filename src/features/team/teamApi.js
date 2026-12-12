@@ -10,6 +10,8 @@ import { apiClient } from '@/services/api/apiClient';
  * The backend checks the role on every request, so a change applies from the
  * person's next click; turning someone off also ends their open sessions.
  *
+ * Invite and resend also return { inviteLink } for the owner to share.
+ *
  * Member: { id, name, email, role, status: active | invited | deactivated,
  *   addedAt, addedBy: { id, name } | null, invitedAt, joinedAt, lastSignInAt, isMe }
  * (times in ms, like the rest of the admin).
@@ -91,6 +93,12 @@ export async function cancelInvite(id) {
   return data;
 }
 
+/** A fresh link to send on WhatsApp, without an email. The earlier link stops working. */
+export async function createInviteLink(id) {
+  const { data } = await apiClient.post(`/admin/team/${id}/link`);
+  return data;
+}
+
 export const teamKeys = { all: ['team'] };
 
 export const useTeam = () => useQuery({ queryKey: teamKeys.all, queryFn: listTeam });
@@ -108,3 +116,4 @@ export const useChangeRole = () => useTeamMutation(changeRole);
 export const useSetActive = () => useTeamMutation(setActive);
 export const useResendInvite = () => useTeamMutation(resendInvite);
 export const useCancelInvite = () => useTeamMutation(cancelInvite);
+export const useCreateInviteLink = () => useTeamMutation(createInviteLink);
