@@ -17,15 +17,12 @@ export const LOCK_MINUTES = 15;
 export const PASSWORD_MIN = 10;
 
 /**
- * Demo logins, offered on the sign-in page in development only. They exist
- * in a local database after `npm run seed:dev` in the backend.
+ * The owner's local login, offered on the sign-in page in development only.
+ * It exists in a local database after `npm run seed:dev` in the backend;
+ * everyone else is invited from the Team page.
  */
 export const DEMO_ACCOUNTS = import.meta.env.DEV
-  ? [
-      { role: 'super_admin', email: 'owner@vastranchal.in', password: 'Owner@1234' },
-      { role: 'manager', email: 'manager@vastranchal.in', password: 'Manager@1234' },
-      { role: 'staff', email: 'staff@vastranchal.in', password: 'Staff@1234' },
-    ]
+  ? [{ role: 'super_admin', email: 'owner@vastranchal.in', password: 'Owner@1234' }]
   : [];
 
 /** → { data: { user: { id, name, email, role }, expiresAt } } */
