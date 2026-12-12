@@ -142,5 +142,21 @@
   "MRP_BELOW_PRICE": "MRP can’t be lower than the selling price.",
   "SIZE_TWICE": "This size is listed twice.",
   "LIVE_NEEDS_PHOTO": "Add at least one photo before making it live, or save it as a draft.",
-  "LIVE_NEEDS_DESCRIPTION": "Write a short description (20+ letters) before making it live."
+  "LIVE_NEEDS_DESCRIPTION": "Write a short description (20+ letters) before making it live.",
+  "SESSION_EXPIRED": "Your session ended. Please sign in again.",
+  "ORIGIN_NOT_ALLOWED": "This was blocked for safety. Open the admin from its usual address.",
+  "INVITE_LINK_INVALID": "This invite link has expired or was already used. Ask the store owner for a new one.",
+  "RESET_LINK_INVALID": "This reset link has expired or was already used. Ask for a new one.",
+  "PASSWORD_TOO_SHORT": "Use at least {{min}} characters.",
+  "PASSWORD_TOO_LONG": "Keep it under {{max}} characters.",
+  "PASSWORD_IS_EMAIL": "Don’t use your email as the password.",
+  "PASSWORD_CONFIRM_REQUIRED": "Type the password again.",
+  "PASSWORDS_DIFFERENT": "The two passwords don’t match.",
+  "EMAIL_NOT_SENT": "The email couldn’t be sent. Please try again in a minute.",
+  "TOO_MANY_REQUESTS": "Too many tries. Please wait a few minutes.",
+  "VALIDATION_ERROR": "Some details aren’t right. Please check the form.",
+  "INVALID_VALUE": "This isn’t right. Please check it.",
+  "INVALID_ID": "This doesn’t exist any more.",
+  "INTERNAL_ERROR": "Something went wrong on our side. Please try again in a minute.",
+  "ROUTE_NOT_FOUND": "This doesn’t exist any more."
 }

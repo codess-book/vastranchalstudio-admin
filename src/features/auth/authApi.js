@@ -1,117 +1,51 @@
-import { fail } from '@/demo/http';
-import { getTeam, setTeam } from '@/demo/team';
-import { createPersistentStore } from '@/lib/createPersistentStore';
+import { apiClient } from '@/services/api/apiClient';
 
 /**
- * Admin sign-in. DEMO: mimics the backend (latency, error statuses and
- * messages) until the auth API exists; then each function becomes one
- * apiClient call, e.g. apiClient.post('/admin/auth/login', body), and the
- * server sets the httpOnly session cookie.
+ * Admin sign-in, against the API (/admin/auth/*). The session itself is an
+ * httpOnly cookie the browser JS can't read; session.js keeps only who is
+ * signed in, for the screens.
  *
- * Rules the backend will enforce the same way:
- *  - one generic message for a wrong email or password (no account probing);
- *  - 5 failed attempts lock the email for 15 minutes;
- *  - only active team members (with a role) may sign in.
+ * Rules the backend enforces:
+ *  - one answer for a wrong email or password (no account probing);
+ *  - 5 wrong passwords lock the email for 15 minutes;
+ *  - only active team members may sign in;
+ *  - turning someone off on the Team page signs them out at once.
  */
-
 export const MAX_ATTEMPTS = 5;
 export const LOCK_MINUTES = 15;
+/** Matches the backend: long rather than complicated. */
+export const PASSWORD_MIN = 10;
 
-/** Demo accounts. Shown on the login page in development only. */
-export const DEMO_ACCOUNTS = [
-  {
-    id: 'a_owner',
-    name: 'Neha Kapoor',
-    email: 'owner@vastranchal.in',
-    password: 'Owner@1234',
-    role: 'super_admin',
-  },
-  {
-    id: 'a_manager',
-    name: 'Riya Mehta',
-    email: 'manager@vastranchal.in',
-    password: 'Manager@1234',
-    role: 'manager',
-  },
-  {
-    id: 'a_staff',
-    name: 'Aman Verma',
-    email: 'staff@vastranchal.in',
-    password: 'Staff@1234',
-    role: 'staff',
-  },
-];
+/**
+ * Demo logins, offered on the sign-in page in development only. They exist
+ * in a local database after `npm run seed:dev` in the backend.
+ */
+export const DEMO_ACCOUNTS = import.meta.env.DEV
+  ? [
+      { role: 'super_admin', email: 'owner@vastranchal.in', password: 'Owner@1234' },
+      { role: 'manager', email: 'manager@vastranchal.in', password: 'Manager@1234' },
+      { role: 'staff', email: 'staff@vastranchal.in', password: 'Staff@1234' },
+    ]
+  : [];
 
-// Not shown as demo logins: they exist to show the refusal messages.
-const OTHER_ACCOUNTS = [
-  { email: 'former@vastranchal.in', password: 'Former@1234', role: 'staff', active: false },
-  { email: 'demo@vastranchal.in', password: 'Demo@1234', role: null },
-];
+/** → { data: { user: { id, name, email, role }, expiresAt } } */
+export const loginWithPassword = ({ email, password, remember }) =>
+  apiClient.post('/admin/auth/login', { email, password, remember });
 
-const attemptsStore = createPersistentStore('vsa:login-attempts', {});
+export const logout = () => apiClient.post('/admin/auth/logout');
 
-const wait = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
-
-const minutesLeft = (until) => Math.max(1, Math.ceil((until - Date.now()) / 60_000));
-
-export async function loginWithPassword({ email, password }) {
-  await wait();
-  const key = email.trim().toLowerCase();
-  const record = attemptsStore.get()[key];
-
-  if (record?.lockedUntil > Date.now()) {
-    const minutes = minutesLeft(record.lockedUntil);
-    throw fail(429, 'TOO_MANY_ATTEMPTS', { params: { count: minutes } });
-  }
-
-  const found = [...DEMO_ACCOUNTS, ...OTHER_ACCOUNTS].find(
-    (a) => a.email === key && a.password === password,
-  );
-  const account = found && { ...found };
-
-  if (!account) {
-    const count = (record?.lockedUntil ? 0 : (record?.count ?? 0)) + 1;
-    const locked = count >= MAX_ATTEMPTS;
-    attemptsStore.set((all) => ({
-      ...all,
-      [key]: locked
-        ? { count, lockedUntil: Date.now() + LOCK_MINUTES * 60_000 }
-        : { count, lockedUntil: null },
-    }));
-    if (locked) {
-      throw fail(429, 'TOO_MANY_ATTEMPTS', { params: { count: LOCK_MINUTES } });
-    }
-    throw fail(401, 'WRONG_PASSWORD', { params: { attemptsLeft: MAX_ATTEMPTS - count } });
-  }
-
-  attemptsStore.set(({ [key]: _cleared, ...rest }) => rest);
-
-  // The team list decides the role and whether they may sign in (Team page).
-  const member = getTeam().find((m) => m.email === account.email);
-  if (member) {
-    Object.assign(account, {
-      name: member.name,
-      role: member.role,
-      active: member.status === 'active',
-    });
-  }
-
-  if (!account.role) {
-    throw fail(403, 'NO_ADMIN_ACCESS');
-  }
-  if (account.active === false) {
-    throw fail(403, 'ACCOUNT_DEACTIVATED');
-  }
-
-  setTeam((members) =>
-    members.map((m) => (m.email === account.email ? { ...m, lastSignInAt: Date.now() } : m)),
-  );
-  const { password: _secret, active: _active, ...user } = account;
-  return { data: { user } };
-}
+/** Who the cookie belongs to now (their role may have changed). */
+export const fetchMe = () => apiClient.get('/admin/auth/me');
 
 /** Always succeeds, so the form can't be used to find out who is on the team. */
-export async function requestPasswordReset() {
-  await wait();
-  return { data: { sent: true } };
-}
+export const requestPasswordReset = ({ email }) =>
+  apiClient.post('/admin/auth/forgot-password', { email });
+
+export const resetPassword = ({ token, password }) =>
+  apiClient.post('/admin/auth/reset-password', { token, password });
+
+/** → { data: { name, email, role } } for the "choose your password" page. */
+export const checkInvite = ({ token }) => apiClient.post('/admin/auth/invite', { token });
+
+export const acceptInvite = ({ token, password }) =>
+  apiClient.post('/admin/auth/accept-invite', { token, password });

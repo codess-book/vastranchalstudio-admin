@@ -10,7 +10,6 @@ import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Input } from '@/components/ui/Input';
-import { env } from '@/config/env';
 import { DEMO_ACCOUNTS, LOCK_MINUTES, loginWithPassword } from '@/features/auth/authApi';
 import { loginSchema } from '@/features/auth/schemas';
 import { REMEMBER_DAYS, safeRedirect, startSession, useAdminAuth } from '@/features/auth/session';
@@ -32,14 +31,14 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: '', password: '', remember: false },
+    defaultValues: { email: location.state?.email ?? '', password: '', remember: false },
   });
 
   const onSubmit = async (values) => {
     setError(null);
     try {
       const { data } = await loginWithPassword(values);
-      startSession(data.user, { remember: values.remember });
+      startSession(data.user, data.expiresAt);
       toast.success(t('login.welcomeToast', { name: data.user.name.split(' ')[0] }));
       navigate(safeRedirect(location.state?.from), { replace: true });
     } catch (err) {
@@ -53,8 +52,13 @@ export default function LoginPage() {
     setError(null);
   };
 
-  const note = !error &&
-    REASON_TONES[reason] && { tone: REASON_TONES[reason], text: t(`login.reason.${reason}`) };
+  // Just set a password (invite or reset), or the last session ended.
+  const notice = location.state?.notice;
+  const note = error
+    ? null
+    : notice
+      ? { tone: 'success', text: t(`login.notice.${notice}`) }
+      : REASON_TONES[reason] && { tone: REASON_TONES[reason], text: t(`login.reason.${reason}`) };
 
   const rise = (ms) => ({ animationDelay: `${ms}ms` });
 
@@ -155,7 +159,7 @@ export default function LoginPage() {
         </div>
       </form>
 
-      {env.isDev && (
+      {DEMO_ACCOUNTS.length > 0 && (
         <div className="mt-10 animate-rise" style={rise(900)}>
           <p className="flex items-center gap-3 text-[0.6875rem] tracking-[0.2em] text-cream/40 uppercase">
             <span aria-hidden="true" className="h-px flex-1 bg-cream/15" />
@@ -165,7 +169,7 @@ export default function LoginPage() {
           <div className="mt-4 flex justify-center gap-6">
             {DEMO_ACCOUNTS.map((account) => (
               <button
-                key={account.id}
+                key={account.role}
                 type="button"
                 onClick={() => fillDemo(account)}
                 title={`${account.email} · ${account.password}`}

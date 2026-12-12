@@ -10,7 +10,10 @@ npm install
 npm run dev        # http://localhost:5174
 ```
 
-The API must be running at `VITE_API_BASE_URL` (see `.env.development`).
+The API must be running at `VITE_API_BASE_URL` (see `.env.development`). Sign-in and the Team
+page use it; run `npm run seed:dev` in the API once for the demo sign-in buttons
+(owner, manager, staff). Other sections still use demo data in `src/demo/` until their API
+section is built.
 
 ## Scripts
 

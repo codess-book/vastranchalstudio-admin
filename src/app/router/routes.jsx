@@ -23,6 +23,12 @@ export const router = createBrowserRouter([
             path: '/forgot-password',
             lazy: page(() => import('@/pages/auth/ForgotPasswordPage')),
           },
+          // Links from team emails (the secret is after the #).
+          { path: '/invite', lazy: page(() => import('@/pages/auth/AcceptInvitePage')) },
+          {
+            path: '/reset-password',
+            lazy: page(() => import('@/pages/auth/ResetPasswordPage')),
+          },
         ],
       },
       {

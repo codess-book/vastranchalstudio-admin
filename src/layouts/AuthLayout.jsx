@@ -49,7 +49,11 @@ export function AuthLayout() {
   const { isLoggedIn } = useAdminAuth();
   const location = useLocation();
   const [year] = useState(() => new Date().getFullYear());
-  if (isLoggedIn) return <Navigate to={safeRedirect(location.state?.from)} replace />;
+  // Links from team emails open even when someone is signed in on this computer.
+  const fromEmail = ['/invite', '/reset-password'].includes(location.pathname);
+  if (isLoggedIn && !fromEmail) {
+    return <Navigate to={safeRedirect(location.state?.from)} replace />;
+  }
 
   return (
     <div className="min-h-dvh bg-espresso text-cream lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">

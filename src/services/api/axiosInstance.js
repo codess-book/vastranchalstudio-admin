@@ -3,9 +3,9 @@ import { env } from '@/config/env';
 import { toApiError } from './apiError';
 
 /**
- * Auth uses httpOnly cookies (access + refresh token), so the browser
- * sends them automatically: `withCredentials` is required, and tokens
- * are never stored in localStorage.
+ * The team's session is an httpOnly cookie set by the API, so the browser
+ * sends it by itself: `withCredentials` is required, and no token is ever
+ * kept in localStorage where a script could read it.
  */
 const api = axios.create({
   baseURL: env.apiBaseUrl,
@@ -14,38 +14,16 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-const REFRESH_URL = '/auth/refresh';
-const NO_REFRESH_URLS = [REFRESH_URL, '/auth/login', '/auth/logout'];
-
-// One shared refresh request, so parallel 401s trigger a single refresh.
-let refreshPromise = null;
-
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
-    const original = error.config;
-    const shouldRefresh =
-      error.response?.status === 401 &&
-      original &&
-      !original._retry &&
-      !NO_REFRESH_URLS.some((url) => original.url?.startsWith(url));
-
-    if (!shouldRefresh) {
-      return Promise.reject(toApiError(error));
-    }
-
-    original._retry = true;
-    try {
-      refreshPromise ??= api.post(REFRESH_URL).finally(() => {
-        refreshPromise = null;
-      });
-      await refreshPromise;
-      return api(original);
-    } catch (refreshError) {
-      // Session is gone: let the auth layer clear user state.
+  (error) => {
+    const apiError = toApiError(error);
+    // The server ended the session (expired, signed out elsewhere, sign-in
+    // turned off): let the auth layer send the person to the login page.
+    if (apiError.status === 401 && apiError.code === 'SESSION_EXPIRED') {
       window.dispatchEvent(new CustomEvent('auth:session-expired'));
-      return Promise.reject(toApiError(refreshError));
     }
+    return Promise.reject(apiError);
   },
 );
 
