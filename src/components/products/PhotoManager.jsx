@@ -53,8 +53,8 @@ export function PhotoManager({ value, onChange, error }) {
     const added = [];
     for (const file of accepted) {
       try {
-        const { url, width, height } = await uploadImage(file);
-        added.push({ url, alt: '', width, height });
+        const photo = await uploadImage(file, { purpose: 'products' });
+        added.push({ ...photo, alt: '' });
       } catch {
         toast.error(t('common:upload.failed', { name: file.name }));
       } finally {
@@ -90,6 +90,7 @@ export function PhotoManager({ value, onChange, error }) {
             >
               <StoredImage
                 src={image.url}
+                width={180}
                 className="aspect-[3/4] w-full object-cover object-top"
               />
 

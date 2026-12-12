@@ -75,6 +75,7 @@ function LookForm({ look, index, count }) {
           <div className="min-w-0 space-y-6">
             <Card title="Photo">
               <ImageField
+                purpose="lookbook"
                 label="Photo of the look"
                 value={form.image}
                 onChange={(v) => set('image', v)}

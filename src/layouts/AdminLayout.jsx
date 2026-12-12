@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { NAV_GROUPS } from '@/config/navigation';
 import { can } from '@/config/permissions';
 import { useAdminAuth } from '@/features/auth/session';
+import { useCategories } from '@/features/categories/categoriesApi';
 import { createPersistentStore } from '@/lib/createPersistentStore';
 import ForbiddenPage from '@/pages/ForbiddenPage';
 
@@ -33,6 +34,8 @@ function trailFor(t, { nav, page }) {
  */
 export function AdminLayout() {
   const { t } = useTranslation();
+  // Category names show on many screens; load them once for the whole admin.
+  useCategories();
   const { user } = useAdminAuth();
   const collapsed = collapsedStore.useValue();
   const [menuOpen, setMenuOpen] = useState(false);

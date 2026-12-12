@@ -46,6 +46,7 @@ export function ProductTagPicker({ value, onChange, options, known = {}, max, er
               <li key={id} className="flex items-center gap-3 p-2.5">
                 <StoredImage
                   src={p?.image}
+                  width={40}
                   alt=""
                   className="aspect-[3/4] w-10 shrink-0 object-cover"
                 />
@@ -133,6 +134,7 @@ export function ProductTagPicker({ value, onChange, options, known = {}, max, er
                   >
                     <StoredImage
                       src={p.image}
+                      width={32}
                       alt=""
                       className="aspect-[3/4] w-8 shrink-0 object-cover"
                     />

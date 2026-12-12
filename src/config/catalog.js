@@ -4,14 +4,15 @@
  * until both read them from the backend.
  */
 
-import { getContent } from '@/demo/content';
+import { queryClient } from '@/lib/queryClient';
 
 /**
- * Categories are edited in Categories (step 6) and kept with the website
- * content. These read the current list synchronously for labels and rules;
- * screens that show the list use useCategories() so they refresh.
+ * The category list comes from the API (Categories page). The admin frame
+ * loads it once (useCategories in AdminLayout), so these can read it
+ * synchronously for names and rules; screens that show the list use
+ * useCategories() so they refresh.
  */
-export const allCategories = () => getContent().categories;
+export const allCategories = () => queryClient.getQueryData(['categories', 'list']) ?? [];
 export const findCategory = (id) => allCategories().find((c) => c.id === id) ?? null;
 /** null when the product has no category (screens show “No category” in the admin language). */
 export const categoryLabel = (id) => findCategory(id)?.label ?? null;

@@ -123,7 +123,12 @@ function Row({ row, tab, salesDays, onNotify }) {
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <StoredImage src={row.image} alt="" className="aspect-[3/4] w-11 shrink-0 object-cover" />
+        <StoredImage
+          src={row.image}
+          width={44}
+          alt=""
+          className="aspect-[3/4] w-11 shrink-0 object-cover"
+        />
         <div className="min-w-0">
           <Link
             to={`/products/${row.productId}`}

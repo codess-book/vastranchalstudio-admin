@@ -22,7 +22,7 @@ export function ArchPreview({ image, label, size = 'md', className }) {
         )}
         <div className="relative aspect-[3/4.3] overflow-hidden rounded-t-full bg-cream-dark">
           {image?.url ? (
-            <StoredImage src={image.url} alt="" className="size-full object-cover" />
+            <StoredImage src={image.url} width={260} alt="" className="size-full object-cover" />
           ) : (
             <span className="flex size-full items-center justify-center text-muted">
               <ImageOff className={small ? 'size-4' : 'size-6'} />

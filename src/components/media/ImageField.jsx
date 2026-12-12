@@ -14,7 +14,9 @@ import { cn } from '@/utils/cn';
  * Always says where it shows and the best size, warns about the wrong shape,
  * and asks for a short description for people who can't see it.
  *
- * value: { url, alt, width, height } | null
+ * value: { url, publicId, alt, width, height } | null
+ * purpose: the Cloudinary folder it goes to (categories, banners, reels,
+ *   lookbook, pages); it also decides who may upload.
  * rules: { ratio, minWidth } for the warnings; size: "1200 × 1500" for people.
  * preview: optional render function showing the photo as the website will.
  */
@@ -27,6 +29,7 @@ export function ImageField({
   rules,
   error,
   preview,
+  purpose = 'pages',
   className,
 }) {
   const { t } = useTranslation();
@@ -49,8 +52,8 @@ export function ImageField({
     }
     setBusy(true);
     try {
-      const { url, width, height } = await uploadImage(file);
-      onChange({ url, width, height, alt: value?.alt ?? '' });
+      const photo = await uploadImage(file, { purpose });
+      onChange({ ...photo, alt: value?.alt ?? '' });
     } catch {
       toast.error(t('upload.failed', { name: file.name }));
     } finally {
@@ -95,6 +98,7 @@ export function ImageField({
             ) : (
               <StoredImage
                 src={value.url}
+                width={240}
                 alt=""
                 className="h-40 w-auto max-w-full bg-cream-dark object-cover"
               />

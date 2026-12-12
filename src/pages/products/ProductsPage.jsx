@@ -226,7 +226,7 @@ export default function ProductsPage() {
                     <Link to={`/products/${product.id}`} className="flex items-center gap-4">
                       <StoredImage
                         src={product.image}
-                        loading="lazy"
+                        width={48}
                         className="h-16 w-12 shrink-0 object-cover object-top"
                       />
                       <span className="min-w-0">
@@ -272,7 +272,7 @@ export default function ProductsPage() {
                 <Link to={`/products/${product.id}`} className="shrink-0">
                   <StoredImage
                     src={product.image}
-                    loading="lazy"
+                    width={72}
                     className="h-24 w-18 object-cover object-top"
                   />
                 </Link>

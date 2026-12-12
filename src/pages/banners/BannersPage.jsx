@@ -258,6 +258,7 @@ function EditsForm({ edits }) {
                 error={errors[`${i}.to`]}
               />
               <ImageField
+                purpose="banners"
                 label="Photo"
                 value={edit.image}
                 onChange={(v) => set(i, 'image', v)}
@@ -332,6 +333,7 @@ function StoryForm({ story }) {
               <LinkPicker value={draft.to} onChange={(to) => set('to', to)} error={errors.to} />
             </div>
             <ImageField
+              purpose="banners"
               label="Photo"
               value={draft.image}
               onChange={(v) => set('image', v)}

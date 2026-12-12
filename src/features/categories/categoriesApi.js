@@ -1,13 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { SIZE_SETS } from '@/config/catalog';
-import { updateContent, getContent } from '@/demo/content';
-import { getDb } from '@/demo/db';
-import { wait, fail } from '@/demo/http';
-import { slugify } from '@/features/products/productsApi';
+import { apiClient } from '@/services/api/apiClient';
 
 /**
- * Categories. Mirrors the backend:
- *   GET    /admin/categories
+ * Categories, from the API:
+ *   GET    /admin/categories            (anyone on the team: names show everywhere)
  *   GET    /admin/categories/:id
  *   POST   /admin/categories            (new)
  *   PUT    /admin/categories/:id        (edit; the web address can't change)
@@ -16,147 +12,50 @@ import { slugify } from '@/features/products/productsApi';
  *
  * The storefront menu, the moving category names and "Shop by category"
  * on the home page are all built from this list, in this order.
+ * Category: { id (its web address), label, group, sizeSet, description,
+ *   cover, visible, onHome, sizeChart, products: { all, live } }
  */
 export const GROUPS = ['Ethnic', 'Western'];
 /** "Shop by category" on the home page has room for six arches. */
 export const HOME_LIMIT = 6;
 
-const productCounts = () => {
-  const counts = new Map();
-  for (const p of getDb().products) {
-    const c = counts.get(p.category) ?? { all: 0, live: 0 };
-    c.all += 1;
-    if (p.status === 'active') c.live += 1;
-    counts.set(p.category, c);
-  }
-  return counts;
-};
-
-const withCounts = (category, counts) => ({
-  ...category,
-  products: counts.get(category.id) ?? { all: 0, live: 0 },
-});
-
 export async function listCategories() {
-  await wait(200);
-  const counts = productCounts();
-  return getContent().categories.map((c) => withCounts(c, counts));
+  const { data } = await apiClient.get('/admin/categories');
+  return data;
 }
 
 export async function getCategory(id) {
-  await wait(150);
-  const category = getContent().categories.find((c) => c.id === id);
-  if (!category) throw fail(404, 'CATEGORY_NOT_FOUND');
-  return withCounts(category, productCounts());
+  const { data } = await apiClient.get(`/admin/categories/${encodeURIComponent(id)}`);
+  return data;
 }
 
-function check(body, categories, id) {
-  const label = body.label?.trim();
-  if (!label) throw fail(422, 'CATEGORY_NAME_REQUIRED', { field: 'label' });
-  if (label.length > 40) throw fail(422, 'TEXT_TOO_LONG', { field: 'label', params: { max: 40 } });
-  if (categories.some((c) => c.id !== id && c.label.toLowerCase() === label.toLowerCase())) {
-    throw fail(409, 'CATEGORY_NAME_TAKEN', { field: 'label', params: { name: label } });
-  }
-  if (!GROUPS.includes(body.group)) throw fail(422, 'CATEGORY_GROUP_REQUIRED', { field: 'group' });
-  if (!SIZE_SETS[body.sizeSet]) throw fail(422, 'CATEGORY_SIZES_REQUIRED', { field: 'sizeSet' });
-  const onHome = categories.filter((c) => c.onHome && c.id !== id).length;
-  if (body.onHome && body.visible && onHome >= HOME_LIMIT) {
-    throw fail(409, 'CATEGORY_HOME_FULL', { field: 'onHome', params: { max: HOME_LIMIT } });
-  }
-  if (body.onHome && !body.cover) {
-    throw fail(422, 'CATEGORY_COVER_REQUIRED', { field: 'cover' });
-  }
-  return label;
-}
-
-const clean = (body, label) => ({
-  label,
-  group: body.group,
-  sizeSet: body.sizeSet,
-  description: body.description?.trim() ?? '',
-  cover: body.cover ?? null,
-  visible: Boolean(body.visible),
-  // A hidden category can't be on the home page.
-  onHome: Boolean(body.onHome && body.visible),
-  sizeChart: cleanChart(body.sizeChart),
+/** What the API takes: the form's fields, without the read-only ones. */
+const body = (input) => ({
+  label: input.label,
+  group: input.group,
+  sizeSet: input.sizeSet,
+  description: input.description ?? '',
+  cover: input.cover ?? null,
+  visible: Boolean(input.visible),
+  onHome: Boolean(input.onHome),
+  sizeChart: input.sizeChart ?? { note: '', tables: [] },
 });
 
-/** Measurements become numbers; empty or unreadable boxes stay empty. Blank rows are dropped. */
-function cleanChart(chart) {
-  if (!chart) return { note: '', tables: [] };
-  const number = (v) => {
-    const n = Number(String(v).trim());
-    return String(v).trim() === '' || Number.isNaN(n) ? '' : n;
-  };
-  return {
-    note: chart.note?.trim() ?? '',
-    tables: (chart.tables ?? []).map((t) => ({
-      title: t.title.trim() || 'Size chart',
-      columns: t.columns.map((c) => c.trim()),
-      rows: t.rows
-        .filter((row) => String(row[0]).trim())
-        .map(([size, ...cells]) => [String(size).trim(), ...cells.map(number)]),
-    })),
-  };
-}
-
 /** Saves a category. id null makes a new one, placed last in its group. */
-export async function saveCategory(id, body) {
-  await wait(400);
-  const { categories } = getContent();
-  const label = check(body, categories, id);
-  if (id) {
-    if (!categories.some((c) => c.id === id)) {
-      throw fail(404, 'CATEGORY_NOT_FOUND');
-    }
-    updateContent((c) => ({
-      ...c,
-      categories: c.categories.map((cat) =>
-        cat.id === id ? { ...cat, ...clean(body, label) } : cat,
-      ),
-    }));
-    return { id };
-  }
-
-  const slug = slugify(body.id || label);
-  if (!slug) throw fail(422, 'ADDRESS_REQUIRED', { field: 'id' });
-  if (categories.some((c) => c.id === slug)) {
-    throw fail(409, 'CATEGORY_ADDRESS_TAKEN', { field: 'id', params: { slug } });
-  }
-  const created = { id: slug, ...clean(body, label) };
-  updateContent((c) => {
-    // After the last category of the same group, so the menu stays grouped.
-    const lastOfGroup = c.categories.findLastIndex((cat) => cat.group === created.group);
-    const next = [...c.categories];
-    next.splice(lastOfGroup + 1, 0, created);
-    return { ...c, categories: next };
-  });
-  return { id: slug };
+export async function saveCategory(id, input) {
+  const { data } = id
+    ? await apiClient.put(`/admin/categories/${encodeURIComponent(id)}`, body(input))
+    : await apiClient.post('/admin/categories', { ...body(input), id: input.id ?? '' });
+  return { id: data.id };
 }
 
 /** Moves a category one place up (-1) or down (1) within its group. */
 export async function moveCategory(id, by) {
-  await wait(150);
-  updateContent((c) => {
-    const list = [...c.categories];
-    const from = list.findIndex((cat) => cat.id === id);
-    if (from < 0) return c;
-    // The neighbour in the same group, skipping the other group.
-    let to = from + by;
-    while (list[to] && list[to].group !== list[from].group) to += by;
-    if (!list[to]) return c;
-    [list[from], list[to]] = [list[to], list[from]];
-    return { ...c, categories: list };
-  });
+  await apiClient.post(`/admin/categories/${encodeURIComponent(id)}/move`, { by });
 }
 
 export async function deleteCategory(id) {
-  await wait(300);
-  const count = productCounts().get(id)?.all ?? 0;
-  if (count > 0) {
-    throw fail(409, 'CATEGORY_HAS_PRODUCTS', { params: { count } });
-  }
-  updateContent((c) => ({ ...c, categories: c.categories.filter((cat) => cat.id !== id) }));
+  await apiClient.delete(`/admin/categories/${encodeURIComponent(id)}`);
 }
 
 /* ---------- React Query hooks ---------- */

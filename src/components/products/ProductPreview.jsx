@@ -34,6 +34,7 @@ export function ProductCardPreview({ product }) {
         {front ? (
           <StoredImage
             src={(hover && back ? back : front).url}
+            width={300}
             alt=""
             className="absolute inset-0 size-full object-cover transition-opacity duration-500"
           />

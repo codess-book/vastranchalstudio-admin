@@ -125,6 +125,7 @@ function SlideForm({ slide, number }) {
             <Card title="Photos">
               <div className="space-y-8">
                 <ImageField
+                  purpose="banners"
                   label="Computer photo"
                   value={form.image}
                   onChange={(v) => set('image', v)}
@@ -134,6 +135,7 @@ function SlideForm({ slide, number }) {
                   rules={{ ratio: 16 / 9, minWidth: 1600 }}
                 />
                 <ImageField
+                  purpose="banners"
                   label="Phone photo (optional)"
                   value={form.mobileImage}
                   onChange={(v) => set('mobileImage', v)}

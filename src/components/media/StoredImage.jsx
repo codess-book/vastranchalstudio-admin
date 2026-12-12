@@ -1,10 +1,14 @@
 import { ImageOff } from 'lucide-react';
-import { useImageSrc } from '@/features/media/mediaApi';
+import { sized, useImageSrc } from '@/features/media/mediaApi';
 import { cn } from '@/utils/cn';
 
-/** An <img> for any saved photo address (demo, uploaded or Cloudinary). */
-export function StoredImage({ src, alt = '', className, ...props }) {
-  const resolved = useImageSrc(src);
+/**
+ * An <img> for any saved photo address (demo, uploaded or Cloudinary).
+ * width: how wide it shows, in CSS pixels; Cloudinary photos are then sent
+ * at that size (twice it, for sharp phone screens) instead of the original.
+ */
+export function StoredImage({ src, alt = '', width, className, ...props }) {
+  const resolved = sized(useImageSrc(src), width && width * 2);
   if (!resolved) {
     return (
       <span
@@ -17,5 +21,14 @@ export function StoredImage({ src, alt = '', className, ...props }) {
       </span>
     );
   }
-  return <img src={resolved} alt={alt} className={cn('bg-cream-dark', className)} {...props} />;
+  return (
+    <img
+      src={resolved}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className={cn('bg-cream-dark', className)}
+      {...props}
+    />
+  );
 }

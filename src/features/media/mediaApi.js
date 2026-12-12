@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
 
+import { apiClient } from '@/services/api/apiClient';
+import { ApiError } from '@/services/api/apiError';
+
 /**
  * Photo and video uploads.
  *
- * Demo: files are shrunk in the browser and kept in IndexedDB, and the
- * saved address is "media:<id>". With the backend, uploadImage() asks it
- * for a signed Cloudinary upload, sends the file straight to Cloudinary
- * and returns the https URL; nothing else changes.
+ * Photos: uploadImage() asks the API for a one-time signature, then sends the
+ * file straight to Cloudinary (it never passes through our server) and
+ * returns { url, publicId, width, height }.
  *
- * Saved addresses: "demo:p1" (bundled placeholder photo), "demo:reels/p1"
- * (bundled placeholder video), "media:<id>" (demo upload) or a plain URL.
+ * Videos are still the demo (kept in this browser, "media:<id>") until the
+ * Reels section moves to the API.
+ *
+ * Saved addresses: a Cloudinary https URL, or in demo sections "demo:p1"
+ * (bundled placeholder), "demo:reels/p1" or "media:<id>" (demo upload).
  */
 const bundled = {
   ...import.meta.glob('/src/assets/demo/*.webp', { eager: true, import: 'default' }),
   ...import.meta.glob('/src/assets/demo/reels/*.mp4', { eager: true, import: 'default' }),
 };
-const MAX_EDGE = 2000;
 
 const DB_NAME = 'vsa-media';
 const STORE = 'files';
@@ -39,30 +43,58 @@ async function idb(mode, run) {
   });
 }
 
-/** Reads width and height, and shrinks very large photos to save space. */
-async function prepare(file) {
+/** Width and height of a photo, read in the browser. */
+async function measure(file) {
   const bitmap = await createImageBitmap(file);
-  const { width, height } = bitmap;
-  const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
-  if (scale === 1 && file.type === 'image/webp') {
-    bitmap.close();
-    return { blob: file, width, height };
-  }
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const size = { width: bitmap.width, height: bitmap.height };
   bitmap.close();
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.86));
-  return { blob, width, height };
+  return size;
 }
 
-/** Uploads a photo and returns { url, width, height } (the original size). */
-export async function uploadImage(file) {
-  const { blob, width, height } = await prepare(file);
-  const id = crypto.randomUUID();
-  await idb('readwrite', (store) => store.put(blob, id));
-  return { url: `media:${id}`, width, height };
+/**
+ * Uploads a photo to Cloudinary and returns { url, publicId, width, height }.
+ * purpose: where it is used (products, categories, banners, reels, lookbook,
+ * pages), which picks its folder and the permission needed.
+ * The original goes up untouched (best quality); Cloudinary scales very
+ * large ones down to 2400 px and serves each screen the size it needs.
+ */
+export async function uploadImage(file, { purpose = 'products' } = {}) {
+  const [{ data: signed }, size] = await Promise.all([
+    apiClient.post('/admin/media/sign', { kind: 'image', purpose }),
+    measure(file),
+  ]);
+  const form = new FormData();
+  for (const [key, value] of Object.entries(signed.fields)) form.append(key, value);
+  form.append('file', file);
+
+  const res = await fetch(signed.uploadUrl, { method: 'POST', body: form });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError({ status: res.status, code: 'UPLOAD_FAILED', message: body.error?.message });
+  }
+  return {
+    url: body.secure_url,
+    publicId: body.public_id,
+    width: body.width ?? size.width,
+    height: body.height ?? size.height,
+  };
+}
+
+/**
+ * A Cloudinary address resized for the screen: the best format for this
+ * browser (WebP/AVIF), smart compression, and at most `width` pixels wide.
+ * Other addresses are returned as they are.
+ */
+export function sized(url, width) {
+  if (
+    typeof url !== 'string' ||
+    !url.includes('res.cloudinary.com/') ||
+    !url.includes('/upload/')
+  ) {
+    return url;
+  }
+  const steps = ['f_auto', 'q_auto', ...(width ? [`c_limit,w_${Math.round(width)}`] : [])];
+  return url.replace('/upload/', `/upload/${steps.join(',')}/`);
 }
 
 /** Reads a video's length and size, and takes a cover frame from it. */

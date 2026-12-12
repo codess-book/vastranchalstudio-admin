@@ -241,6 +241,7 @@ function CategoryForm({ category }) {
 
             <Card title={t('editor.cover')}>
               <ImageField
+                purpose="categories"
                 label={t('editor.coverLabel')}
                 value={form.cover}
                 onChange={(v) => set('cover', v)}

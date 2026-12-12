@@ -158,5 +158,7 @@
   "INVALID_VALUE": "This isn’t right. Please check it.",
   "INVALID_ID": "This doesn’t exist any more.",
   "INTERNAL_ERROR": "Something went wrong on our side. Please try again in a minute.",
-  "ROUTE_NOT_FOUND": "This doesn’t exist any more."
+  "ROUTE_NOT_FOUND": "This doesn’t exist any more.",
+  "PHOTO_NOT_UPLOADED": "This photo wasn’t uploaded here. Please upload it again.",
+  "UPLOAD_FAILED": "The upload didn’t work. Check your internet and try again."
 }

@@ -1,17 +1,18 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { categoryLabel, LOW_STOCK } from '@/config/catalog';
+import { LOW_STOCK } from '@/config/catalog';
 import { env } from '@/config/env';
-import { getDb, updateDb } from '@/demo/db';
-import { paginate, wait, fail } from '@/demo/http';
+import { apiClient } from '@/services/api/apiClient';
 
 /**
- * Products. Mirrors the backend:
- *   GET    /admin/products?q=&category=&status=&stock=
+ * Products, from the API:
+ *   GET    /admin/products?q=&category=&status=&stock=&page=
  *   GET    /admin/products/:id
  *   POST   /admin/products          PUT /admin/products/:id
  *   PATCH  /admin/products/:id/status
  *   POST   /admin/products/:id/duplicate
  *   DELETE /admin/products/:id
+ *   GET    /admin/products/options  (live products, for pickers)
+ * Times arrive as ISO text and are turned into ms, like the rest of the admin.
  */
 /** Live, draft, hidden. Words in common:productStatus.<id>. */
 export const PRODUCT_STATUSES = ['active', 'draft', 'hidden'];
@@ -19,12 +20,12 @@ export const PRODUCT_STATUSES = ['active', 'draft', 'hidden'];
 /** The product's page on the customer website. */
 export const storefrontLink = (slug) => `${env.storefrontUrl}/products/${slug}`;
 
-/** "Plum Silk Saree!" -> "plum-silk-saree" */
+/** "Plum Silk Saree!" -> "plum-silk-saree" (the backend uses the same rule). */
 export const slugify = (text) =>
   text
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
@@ -37,14 +38,8 @@ export function stockSummary(product) {
   return { total, out, low, allOut: total === 0 };
 }
 
-function soldSince(db, productId, since) {
-  let units = 0;
-  for (const order of db.orders) {
-    if (order.placedAt < since || order.status === 'cancelled') continue;
-    for (const item of order.items) if (item.productId === productId) units += item.quantity;
-  }
-  return units;
-}
+const ms = (iso) => (iso ? Date.parse(iso) : null);
+const withTimes = (p) => ({ ...p, createdAt: ms(p.createdAt), updatedAt: ms(p.updatedAt) });
 
 export async function listProducts({
   q = '',
@@ -53,67 +48,15 @@ export async function listProducts({
   stock = '',
   page = 1,
 } = {}) {
-  await wait();
-  const db = getDb();
-  const monthAgo = Date.now() - 30 * 86_400_000;
-  const all = db.products.map((product) => {
-    const summary = stockSummary(product);
-    return {
-      id: product.id,
-      slug: product.slug,
-      name: product.name,
-      category: product.category,
-      categoryLabel: categoryLabel(product.category),
-      image: product.images[0]?.url ?? null,
-      price: product.price,
-      mrp: product.mrp,
-      status: product.status,
-      sizes: product.sizes,
-      stock: summary,
-      sold30: soldSince(db, product.id, monthAgo),
-      updatedAt: product.updatedAt,
-    };
+  const { data } = await apiClient.get('/admin/products', {
+    params: { q, category, status, stock, page },
   });
-
-  const needle = q.trim().toLowerCase();
-  const matchesSearch = (p) =>
-    !needle || p.name.toLowerCase().includes(needle) || p.slug.includes(needle);
-  const matchesStock = (p) =>
-    !stock ||
-    (stock === 'low' && p.stock.low.length > 0) ||
-    (stock === 'out' && p.stock.out.length > 0);
-  const base = all.filter((p) => matchesSearch(p) && (!category || p.category === category));
-
-  // Counts for the status tabs ignore the status filter itself.
-  const counts = {
-    all: base.length,
-    active: base.filter((p) => p.status === 'active').length,
-    draft: base.filter((p) => p.status === 'draft').length,
-    hidden: base.filter((p) => p.status === 'hidden').length,
-  };
-
-  return {
-    ...paginate(
-      base
-        .filter((p) => (!status || p.status === status) && matchesStock(p))
-        .sort((a, b) => b.updatedAt - a.updatedAt),
-      page,
-    ),
-    counts,
-    total: db.products.length,
-  };
+  return { ...data, items: data.items.map(withTimes) };
 }
 
 export async function getProduct(id) {
-  await wait(150);
-  const db = getDb();
-  const product = db.products.find((p) => p.id === id);
-  if (!product) throw fail(404, 'PRODUCT_NOT_FOUND');
-  return {
-    ...product,
-    orderCount: db.orders.filter((o) => o.items.some((i) => i.productId === id)).length,
-    waiting: db.stockAlerts.filter((a) => a.productId === id && !a.notifiedAt),
-  };
+  const { data } = await apiClient.get(`/admin/products/${id}`);
+  return withTimes(data);
 }
 
 const EDITABLE = [
@@ -132,91 +75,34 @@ const EDITABLE = [
   'specs',
 ];
 
-/** Creates (id null) or updates a product. Returns the saved product and any restocked sizes. */
+/** Creates (id null) or updates a product. Returns { product, restocked: [{ size, waiting }] }. */
 export async function saveProduct(id, input) {
-  await wait(400);
-  const db = getDb();
-  const data = Object.fromEntries(EDITABLE.map((key) => [key, input[key]]));
-  data.slug = slugify(data.slug || data.name);
-  if (db.products.some((p) => p.slug === data.slug && p.id !== id)) {
-    throw fail(409, 'PRODUCT_ADDRESS_TAKEN', { field: 'slug' });
-  }
-
-  const now = Date.now();
-  const existing = id ? db.products.find((p) => p.id === id) : null;
-  if (id && !existing) throw fail(404, 'PRODUCT_NOT_FOUND');
-
-  const saved = existing
-    ? { ...existing, ...data, updatedAt: now }
-    : {
-        ...data,
-        id: `p${now.toString(36)}`,
-        createdAt: now,
-        updatedAt: now,
-      };
-
-  // Sizes that were sold out and now have stock, with shoppers waiting.
-  const restocked = existing
-    ? db.stockAlerts.filter((alert) => {
-        if (alert.productId !== saved.id || alert.notifiedAt) return false;
-        const before = existing.sizes.find((s) => s.size === alert.size)?.stock ?? 0;
-        const after = saved.sizes.find((s) => s.size === alert.size)?.stock ?? 0;
-        return before === 0 && after > 0;
-      })
-    : [];
-
-  updateDb((current) => ({
-    ...current,
-    products: existing
-      ? current.products.map((p) => (p.id === id ? saved : p))
-      : [saved, ...current.products],
+  const body = Object.fromEntries(EDITABLE.map((key) => [key, input[key]]));
+  body.images = (body.images ?? []).map(({ url, publicId, alt, width, height }) => ({
+    url,
+    publicId,
+    alt: alt ?? '',
+    width,
+    height,
   }));
-  return { product: saved, restocked };
+  const { data } = id
+    ? await apiClient.put(`/admin/products/${id}`, body)
+    : await apiClient.post('/admin/products', body);
+  return { product: withTimes(data.product), restocked: data.restocked };
 }
 
 export async function setProductStatus(id, status) {
-  await wait(200);
-  updateDb((db) => ({
-    ...db,
-    products: db.products.map((p) => (p.id === id ? { ...p, status, updatedAt: Date.now() } : p)),
-  }));
+  await apiClient.patch(`/admin/products/${id}/status`, { status });
 }
 
 export async function duplicateProduct(id) {
-  await wait(300);
-  const db = getDb();
-  const source = db.products.find((p) => p.id === id);
-  if (!source) throw fail(404, 'PRODUCT_NOT_FOUND');
-  let slug = `${source.slug}-copy`;
-  for (let n = 2; db.products.some((p) => p.slug === slug); n += 1)
-    slug = `${source.slug}-copy-${n}`;
-  const now = Date.now();
-  const copy = {
-    ...structuredClone(source),
-    id: `p${now.toString(36)}`,
-    name: `${source.name} (copy)`,
-    slug,
-    status: 'draft',
-    sizes: source.sizes.map((s) => ({ ...s, stock: 0 })),
-    createdAt: now,
-    updatedAt: now,
-  };
-  updateDb((current) => ({ ...current, products: [copy, ...current.products] }));
-  return copy;
+  const { data } = await apiClient.post(`/admin/products/${id}/duplicate`);
+  return withTimes(data);
 }
 
 /** Only products that were never ordered can be deleted; others are hidden instead. */
 export async function deleteProduct(id) {
-  await wait(300);
-  const db = getDb();
-  if (db.orders.some((o) => o.items.some((i) => i.productId === id))) {
-    throw fail(409, 'PRODUCT_IN_ORDERS');
-  }
-  updateDb((current) => ({
-    ...current,
-    products: current.products.filter((p) => p.id !== id),
-    stockAlerts: current.stockAlerts.filter((a) => a.productId !== id),
-  }));
+  await apiClient.delete(`/admin/products/${id}`);
 }
 
 /* ---------- React Query hooks ---------- */
@@ -259,23 +145,10 @@ export const useSetProductStatus = () =>
 export const useDuplicateProduct = () => useProductMutation((id) => duplicateProduct(id));
 export const useDeleteProduct = () => useProductMutation((id) => deleteProduct(id));
 
-/**
- * Every live product, lightly: for pickers (banner links, reel tags).
- *   GET /admin/products/options
- */
+/** Every live product, lightly: for pickers (banner links, reel tags). */
 export async function listProductOptions() {
-  await wait(150);
-  return getDb()
-    .products.filter((p) => p.status === 'active')
-    .map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      name: p.name,
-      category: categoryLabel(p.category),
-      image: p.images[0]?.url ?? null,
-      price: p.price,
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const { data } = await apiClient.get('/admin/products/options');
+  return data;
 }
 
 export const useProductOptions = () =>

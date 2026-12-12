@@ -30,6 +30,7 @@ export const productSchema = z
       .array(
         z.object({
           url: z.string(),
+          publicId: z.string().optional(),
           alt: z.string(),
           width: z.number().optional(),
           height: z.number().optional(),

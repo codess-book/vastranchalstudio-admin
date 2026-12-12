@@ -102,6 +102,7 @@ function ReelForm({ reel, number }) {
                 />
                 {form.video && (
                   <ImageField
+                    purpose="reels"
                     label="Cover photo"
                     value={form.poster}
                     onChange={(poster) => set({ poster })}
