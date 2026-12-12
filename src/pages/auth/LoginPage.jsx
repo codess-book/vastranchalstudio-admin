@@ -10,7 +10,7 @@ import { PasswordInput } from '@/components/auth/PasswordInput';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Input } from '@/components/ui/Input';
-import { DEMO_ACCOUNTS, LOCK_MINUTES, loginWithPassword } from '@/features/auth/authApi';
+import { LOCK_MINUTES, loginWithPassword } from '@/features/auth/authApi';
 import { loginSchema } from '@/features/auth/schemas';
 import { REMEMBER_DAYS, safeRedirect, startSession, useAdminAuth } from '@/features/auth/session';
 import { fieldError } from '@/i18n';
@@ -27,7 +27,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -44,12 +43,6 @@ export default function LoginPage() {
     } catch (err) {
       setError(err);
     }
-  };
-
-  const fillDemo = (account) => {
-    setValue('email', account.email, { shouldValidate: true });
-    setValue('password', account.password, { shouldValidate: true });
-    setError(null);
   };
 
   // Just set a password (invite or reset), or the last session ended.
@@ -158,29 +151,6 @@ export default function LoginPage() {
           </Button>
         </div>
       </form>
-
-      {DEMO_ACCOUNTS.length > 0 && (
-        <div className="mt-10 animate-rise" style={rise(900)}>
-          <p className="flex items-center gap-3 text-[0.6875rem] tracking-[0.2em] text-cream/40 uppercase">
-            <span aria-hidden="true" className="h-px flex-1 bg-cream/15" />
-            {t('login.demo')}
-            <span aria-hidden="true" className="h-px flex-1 bg-cream/15" />
-          </p>
-          <div className="mt-4 flex justify-center gap-6">
-            {DEMO_ACCOUNTS.map((account) => (
-              <button
-                key={account.role}
-                type="button"
-                onClick={() => fillDemo(account)}
-                title={`${account.email} · ${account.password}`}
-                className="border-b border-transparent pb-0.5 text-xs font-medium tracking-[0.15em] text-cream/70 uppercase transition-colors hover:border-champagne hover:text-champagne"
-              >
-                {t(`common:roles.${account.role}.label`)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </>
   );
 }

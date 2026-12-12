@@ -11,7 +11,7 @@ npm run dev        # http://localhost:5174
 ```
 
 The API must be running at `VITE_API_BASE_URL` (see `.env.development`). Sign-in and the Team
-page use it; run `npm run seed:dev` in the API once for the owner's demo sign-in button;
+page use it; run `npm run seed:dev` in the API once to create the local owner login;
 invite staff and managers from the Team page. Other sections still use demo data in `src/demo/` until their API
 section is built.
 

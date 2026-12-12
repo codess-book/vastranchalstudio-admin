@@ -16,15 +16,6 @@ export const LOCK_MINUTES = 15;
 /** Matches the backend: long rather than complicated. */
 export const PASSWORD_MIN = 10;
 
-/**
- * The owner's local login, offered on the sign-in page in development only.
- * It exists in a local database after `npm run seed:dev` in the backend;
- * everyone else is invited from the Team page.
- */
-export const DEMO_ACCOUNTS = import.meta.env.DEV
-  ? [{ role: 'super_admin', email: 'owner@vastranchal.in', password: 'Owner@1234' }]
-  : [];
-
 /** → { data: { user: { id, name, email, role }, expiresAt } } */
 export const loginWithPassword = ({ email, password, remember }) =>
   apiClient.post('/admin/auth/login', { email, password, remember });
