@@ -10,6 +10,37 @@ import { formatDuration } from '@/utils/format';
 
 const formatMb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
+/** "about 40 seconds left" from how fast the first part went. */
+function timeLeft({ done, startedAt }) {
+  if (done < 0.05) return 'working out the time left…';
+  const seconds = ((Date.now() - startedAt) / 1000) * ((1 - done) / done);
+  if (seconds < 10) return 'a few seconds left';
+  if (seconds < 90) return `about ${Math.ceil(seconds / 10) * 10} seconds left`;
+  return `about ${Math.round(seconds / 60)} minutes left`;
+}
+
+/** The bar and words shown while a video uploads. */
+function UploadProgress({ progress, file }) {
+  const percent = Math.round(progress.done * 100);
+  return (
+    <span className="block w-full max-w-sm space-y-1.5" role="status">
+      <span className="flex justify-between text-xs text-ink">
+        <span>
+          Uploading {formatMb(file.size * progress.done)} of {formatMb(file.size)}
+        </span>
+        <span className="font-medium">{percent}%</span>
+      </span>
+      <span className="block h-1.5 overflow-hidden bg-line">
+        <span
+          className="block h-full bg-gold transition-[width] duration-300"
+          style={{ width: `${percent}%` }}
+        />
+      </span>
+      <span className="block text-xs text-muted">{timeLeft(progress)}. Keep this page open.</span>
+    </span>
+  );
+}
+
 /**
  * One reel video: says where it shows and the best size, checks length and
  * file size before uploading, and warns about the wrong shape.
@@ -20,6 +51,8 @@ export function VideoField({ label, value, onChange, where, size, error }) {
   const inputId = useId();
   const fileRef = useRef(null);
   const [busy, setBusy] = useState(false);
+  // { done: 0..1, startedAt, file } while a video is on its way to Cloudinary.
+  const [progress, setProgress] = useState(null);
   const [dragging, setDragging] = useState(false);
   const { video, poster } = value;
   const warnings = videoWarnings(video);
@@ -50,13 +83,18 @@ export function VideoField({ label, value, onChange, where, size, error }) {
         );
         return;
       }
-      const uploaded = await uploadVideo(file, info);
+      const startedAt = Date.now();
+      setProgress({ done: 0, startedAt, file });
+      const uploaded = await uploadVideo(file, info, {
+        onProgress: (done) => setProgress({ done, startedAt, file }),
+      });
       // The cover is a frame of this video: its shape is already checked above.
       onChange({ video: uploaded.video, poster: { ...uploaded.poster, alt: poster?.alt ?? '' } });
     } catch (err) {
       toast.error(err.message);
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
 
@@ -82,6 +120,7 @@ export function VideoField({ label, value, onChange, where, size, error }) {
         type="file"
         accept={VIDEO_RULES.types.join(',')}
         className="sr-only"
+        disabled={busy}
         onChange={(e) => {
           upload(e.target.files?.[0]);
           e.target.value = '';
@@ -132,6 +171,7 @@ export function VideoField({ label, value, onChange, where, size, error }) {
                 <Trash2 className="size-3.5" /> Remove
               </button>
             </div>
+            {progress && <UploadProgress progress={progress} file={progress.file} />}
             {warnings.map((w) => (
               <p key={w} className="flex gap-1.5 text-xs text-warning">
                 <TriangleAlert className="mt-px size-3.5 shrink-0" /> {w}
@@ -163,14 +203,19 @@ export function VideoField({ label, value, onChange, where, size, error }) {
           ) : (
             <Clapperboard className="size-6 text-gold-dark" />
           )}
-          <span className="text-sm text-ink">
-            {busy
-              ? 'Uploading… big videos take a minute'
-              : 'Click to choose a video, or drop it here'}
-          </span>
-          <span className="text-xs text-muted">
-            MP4, up to {VIDEO_RULES.maxSeconds} seconds and {VIDEO_RULES.maxMb} MB
-          </span>
+          {progress ? (
+            <UploadProgress progress={progress} file={progress.file} />
+          ) : (
+            <>
+              <span className="text-sm text-ink">
+                {busy ? 'Reading the video…' : 'Click to choose a video, or drop it here'}
+              </span>
+              <span className="text-xs text-muted">
+                MP4, up to {VIDEO_RULES.maxSeconds} seconds and {VIDEO_RULES.maxMb} MB. Smaller
+                files upload faster: the video saved from Instagram is ideal.
+              </span>
+            </>
+          )}
         </label>
       )}
       {error && <p className="text-xs text-danger">{error}</p>}

@@ -17,17 +17,78 @@ const bundled = {
   ...import.meta.glob('/src/assets/demo/reels/*.mp4', { eager: true, import: 'default' }),
 };
 
-/** Signs, then sends one file to Cloudinary; returns Cloudinary's answer. */
-async function send(file, kind, purpose) {
-  const { data: signed } = await apiClient.post('/admin/media/sign', { kind, purpose });
-  const form = new FormData();
-  for (const [key, value] of Object.entries(signed.fields)) form.append(key, value);
-  form.append('file', file);
+const uploadFailed = (status, message) => new ApiError({ status, code: 'UPLOAD_FAILED', message });
 
-  const res = await fetch(signed.uploadUrl, { method: 'POST', body: form });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new ApiError({ status: res.status, code: 'UPLOAD_FAILED', message: body.error?.message });
+/**
+ * One POST to Cloudinary, reporting bytes sent as it goes (fetch can't).
+ * headers: extra request headers (the chunk headers below).
+ */
+function post(url, form, { headers = {}, onSent } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value);
+    if (onSent) xhr.upload.onprogress = (e) => onSent(e.loaded);
+    xhr.onload = () => {
+      let body = {};
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {
+        /* not JSON: keep {} */
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body);
+      else reject(uploadFailed(xhr.status, body.error?.message));
+    };
+    xhr.onerror = () => reject(uploadFailed(0));
+    xhr.send(form);
+  });
+}
+
+/** Videos go up in pieces this big: a dropped connection resends one piece, not the whole file. */
+const CHUNK = 6 * 1024 * 1024;
+const TRIES = 3;
+
+/**
+ * Signs, then sends one file to Cloudinary; returns Cloudinary's answer.
+ * onProgress(0..1) follows the bytes sent. Big files go in pieces (Cloudinary's
+ * chunked upload: same signed fields, a shared upload id and a byte range per
+ * piece), each retried on its own.
+ */
+async function send(file, kind, purpose, onProgress) {
+  const { data: signed } = await apiClient.post('/admin/media/sign', { kind, purpose });
+  const formFor = (blob) => {
+    const form = new FormData();
+    for (const [key, value] of Object.entries(signed.fields)) form.append(key, value);
+    form.append('file', blob, file.name);
+    return form;
+  };
+  const report = (sent) => onProgress?.(Math.min(1, sent / file.size));
+
+  if (file.size <= CHUNK) {
+    return post(signed.uploadUrl, formFor(file), { onSent: report });
+  }
+
+  const uploadId = crypto.randomUUID();
+  let body;
+  for (let start = 0; start < file.size; start += CHUNK) {
+    const end = Math.min(start + CHUNK, file.size);
+    const headers = {
+      'X-Unique-Upload-Id': uploadId,
+      'Content-Range': `bytes ${start}-${end - 1}/${file.size}`,
+    };
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        body = await post(signed.uploadUrl, formFor(file.slice(start, end)), {
+          headers,
+          onSent: (loaded) => report(start + Math.min(loaded, end - start)),
+        });
+        break;
+      } catch (err) {
+        // A refusal (wrong file, bad signature) won't change on retry; a dropped connection may.
+        if (attempt >= TRIES || (err.status >= 400 && err.status < 500)) throw err;
+        await new Promise((r) => setTimeout(r, 1000 * attempt));
+      }
+    }
   }
   return body;
 }
@@ -132,15 +193,15 @@ export function inspectVideo(file) {
 }
 
 /**
- * Uploads a reel video and its cover (the frame from inspectVideo) and
- * returns { video: { url, publicId, width, height, duration, size },
- * poster: { url, publicId, width, height } }.
+ * Uploads a reel video and its cover (the frame from inspectVideo), side by
+ * side, and returns { video: { url, publicId, width, height, duration, size },
+ * poster: { url, publicId, width, height } }. onProgress(0..1) follows the video.
  */
-export async function uploadVideo(file, { frame }) {
-  const body = await send(file, 'video', 'reels');
-  const poster = await uploadImage(new File([frame], 'cover.webp', { type: 'image/webp' }), {
-    purpose: 'reels',
-  });
+export async function uploadVideo(file, { frame }, { onProgress } = {}) {
+  const [body, poster] = await Promise.all([
+    send(file, 'video', 'reels', onProgress),
+    uploadImage(new File([frame], 'cover.webp', { type: 'image/webp' }), { purpose: 'reels' }),
+  ]);
   return {
     video: {
       url: body.secure_url,
