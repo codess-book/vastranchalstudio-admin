@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getDb, updateDb } from '@/demo/db';
-import { getSettings } from '@/demo/settings';
+import { loadSettings } from '@/features/settings/settingsApi';
 import { actor, paginate, wait, fail } from '@/demo/http';
 import { refundFor, REJECT_REASONS, RETURN_TABS } from './returnStatus';
 
@@ -83,7 +83,7 @@ export async function getReturn(id) {
   const r = order.returnRequest;
   const deliveredAt = order.history.find((h) => h.status === 'delivered')?.at ?? null;
   const product = db.products.find((p) => p.id === r.items[0].productId);
-  const settings = getSettings();
+  const settings = await loadSettings();
   return {
     ...r,
     // The return window and store name, for the decision and the WhatsApp message.

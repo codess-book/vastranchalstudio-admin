@@ -3,8 +3,8 @@ import { categoryLabel } from '@/config/catalog';
 import { can, PERMISSIONS as P } from '@/config/permissions';
 import { getDb, updateDb } from '@/demo/db';
 import { actor, paginate, wait, fail } from '@/demo/http';
-import { getSettings } from '@/demo/settings';
 import { sessionStore } from '@/features/auth/session';
+import { loadSettings } from '@/features/settings/settingsApi';
 import {
   COD_OFF_REASONS,
   CUSTOMER_SORTS,
@@ -57,10 +57,16 @@ const ordersByCustomer = (db) => {
   return map;
 };
 
+// "Top" customers spend at least this much (Settings → Customers); read before each request.
+let topSpend = 30_000;
+const readRules = async () => {
+  topSpend = (await loadSettings()).customers.topSpend;
+};
+
 const tagsFor = (customer, stats, now) => ({
   isNew: customer.createdAt >= now - NEW_WITHIN_DAYS * DAY,
   isRepeat: stats.orders >= 2,
-  isTop: stats.spent >= getSettings().customers.topSpend,
+  isTop: stats.spent >= topSpend,
   isQuiet: stats.lastOrderAt !== null && stats.lastOrderAt < now - QUIET_AFTER_DAYS * DAY,
 });
 
@@ -130,14 +136,14 @@ function rows({ tab = '', q = '', sort = 'recent' } = {}) {
 }
 
 export async function listCustomers(filters) {
-  await wait();
+  await Promise.all([wait(), readRules()]);
   const result = rows(filters);
   return { ...result, ...paginate(result.items, filters?.page) };
 }
 
 /** The same list as a CSV file. Owner only: it's everyone's phone number in one place. */
 export async function exportCustomers(filters) {
-  await wait(400);
+  await Promise.all([wait(400), readRules()]);
   if (!can(currentUser(), P.CUSTOMERS_EXPORT)) {
     throw fail(403, 'CUSTOMERS_EXPORT_OWNER_ONLY');
   }
@@ -177,7 +183,7 @@ const mostCommon = (values, n) =>
     .map(([value, count]) => ({ value, count }));
 
 export async function getCustomer(id) {
-  await wait(150);
+  await Promise.all([wait(150), readRules()]);
   const db = getDb();
   const customer = db.customers.find((c) => c.id === id);
   if (!customer) throw fail(404, 'CUSTOMER_NOT_FOUND');

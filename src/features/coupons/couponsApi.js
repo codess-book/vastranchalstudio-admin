@@ -1,12 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { can, PERMISSIONS as P } from '@/config/permissions';
-import { getCoupons, setCoupons } from '@/demo/coupons';
-import { getDb } from '@/demo/db';
-import { currentUser, paginate, wait, fail } from '@/demo/http';
+import { apiClient } from '@/services/api/apiClient';
 import { formatPrice } from '@/utils/format';
 
 /**
- * Discount codes. Mirrors the backend:
+ * Discount codes, from the API:
  *   GET    /admin/coupons?tab=&q=&page=     GET /admin/coupons/:id
  *   POST   /admin/coupons                    PUT /admin/coupons/:id
  *   DELETE /admin/coupons/:id                (only if never used)
@@ -14,7 +11,9 @@ import { formatPrice } from '@/utils/format';
  *
  * Coupon: { id, code, type: percent | flat | shipping, value, maxDiscount,
  *   minOrder, startsOn, endsOn, usageLimit, oncePerCustomer, firstOrderOnly,
- *   showInBag, active, createdAt }
+ *   showInBag, active, createdAt, used, lastUsedAt, state: { id, live },
+ *   sales?, discountGiven? (only for people who see sales) }
+ * The server checks every rule; times of use count once orders exist.
  */
 export const COUPON_TYPES = [
   { id: 'percent', label: 'Percent off', hint: 'Like 10% off the order.' },
@@ -29,7 +28,8 @@ export const COUPON_TABS = [
   { id: 'ended', label: 'Ended or off' },
 ];
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** Today in India, as "2026-12-25": coupon dates are Indian calendar days, as on the server. */
+const today = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const shortDate = (iso) =>
   new Date(`${iso}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
@@ -74,152 +74,58 @@ export function describeCoupon(c) {
   return { title, detail };
 }
 
-/** How many orders used each code, and what they brought in (cancelled ones don't count). */
-function usage() {
-  const map = new Map();
-  for (const o of getDb().orders) {
-    if (!o.coupon || o.status === 'cancelled') continue;
-    const u = map.get(o.coupon) ?? { used: 0, sales: 0, discount: 0, lastUsedAt: 0 };
-    u.used += 1;
-    u.sales += o.total;
-    u.discount += o.discount;
-    u.lastUsedAt = Math.max(u.lastUsedAt, o.placedAt);
-    map.set(o.coupon, u);
-  }
-  return map;
-}
+const STATE_LABELS = {
+  live: 'Working',
+  scheduled: 'Starts later',
+  ended: 'Ended',
+  off: 'Turned off',
+  'used-up': 'Used up',
+};
 
-function withUsage(c, map, money) {
-  const u = map.get(c.code) ?? { used: 0, sales: 0, discount: 0, lastUsedAt: null };
-  return {
-    ...c,
-    ...describeCoupon(c),
-    used: u.used,
-    lastUsedAt: u.lastUsedAt || null,
-    // Sales figures only for people who may see them.
-    ...(money ? { sales: u.sales, discountGiven: u.discount } : {}),
-    state: couponState(c, u.used),
-  };
-}
-
-const TAB_STATES = { live: ['live'], scheduled: ['scheduled'], ended: ['ended', 'off', 'used-up'] };
+/** A coupon from the API, with the shopper's words and a label for its state. */
+const withWords = (c) => ({
+  ...c,
+  ...describeCoupon(c),
+  state: { ...c.state, label: STATE_LABELS[c.state.id] },
+});
 
 export async function listCoupons({ tab = '', q = '', page = 1 } = {}) {
-  await wait(200);
-  const money = can(currentUser(), P.REPORTS);
-  const map = usage();
-  const all = getCoupons()
-    .map((c) => withUsage(c, map, money))
-    .sort((a, b) => b.createdAt - a.createdAt);
-  const counts = { all: all.length };
-  for (const [id, states] of Object.entries(TAB_STATES)) {
-    counts[id] = all.filter((c) => states.includes(c.state.id)).length;
-  }
-  const query = q.trim().toUpperCase();
-  const rows = all
-    .filter((c) => !tab || TAB_STATES[tab]?.includes(c.state.id))
-    .filter((c) => !query || c.code.includes(query));
-  return { ...paginate(rows, page), counts };
+  const { data } = await apiClient.get('/admin/coupons', {
+    params: { ...(tab && { tab }), ...(q && { q }), page },
+  });
+  return { ...data, items: data.items.map(withWords) };
 }
 
 export async function getCoupon(id) {
-  await wait(150);
-  const c = getCoupons().find((x) => x.id === id);
-  if (!c) throw fail(404, 'COUPON_NOT_FOUND');
-  return withUsage(c, usage(), can(currentUser(), P.REPORTS));
+  const { data } = await apiClient.get(`/admin/coupons/${encodeURIComponent(id)}`);
+  return withWords(data);
 }
 
-/** Refuses one field of the form. */
-const refuse = (field, code, params) => {
-  throw fail(422, code, { field, params });
-};
+/** What the API takes: the form's rules, without the figures. */
+const body = (c) => ({
+  code: c.code ?? '',
+  type: c.type,
+  value: c.value ?? '',
+  maxDiscount: c.maxDiscount ?? '',
+  minOrder: c.minOrder ?? '',
+  startsOn: c.startsOn || null,
+  endsOn: c.endsOn || null,
+  usageLimit: c.usageLimit ?? '',
+  oncePerCustomer: Boolean(c.oncePerCustomer),
+  firstOrderOnly: Boolean(c.firstOrderOnly),
+  showInBag: Boolean(c.showInBag),
+  active: Boolean(c.active),
+});
 
-function whole(value, field, label, { min = 0, max = 10_00_000, required = true } = {}) {
-  if (value === '' || value === null || value === undefined) {
-    if (required) refuse(field, 'NUMBER_REQUIRED');
-    return null;
-  }
-  const n = Number(value);
-  if (!Number.isInteger(n) || n < min || n > max) {
-    refuse(field, max < 10_00_000 ? 'NUMBER_BETWEEN' : 'NUMBER_FROM', { min, max });
-  }
-  return n;
-}
-
-function cleanCoupon(body, id) {
-  const code = String(body.code ?? '')
-    .trim()
-    .toUpperCase()
-    .replace(/\s+/g, '');
-  if (!/^[A-Z0-9]{3,20}$/.test(code)) {
-    refuse('code', 'COUPON_CODE_FORMAT');
-  }
-  if (getCoupons().some((c) => c.code === code && c.id !== id)) {
-    throw fail(409, 'COUPON_CODE_TAKEN', { field: 'code', params: { code } });
-  }
-  if (!COUPON_TYPES.some((t) => t.id === body.type)) refuse('type', 'COUPON_TYPE_REQUIRED');
-  const minOrder = whole(body.minOrder, 'minOrder', 'the minimum order', { required: false }) ?? 0;
-  let value = 0;
-  let maxDiscount = null;
-  if (body.type === 'percent') {
-    value = whole(body.value, 'value', 'the percent', { min: 1, max: 90 });
-    maxDiscount = whole(body.maxDiscount, 'maxDiscount', 'the largest discount', {
-      min: 1,
-      required: false,
-    });
-  } else if (body.type === 'flat') {
-    value = whole(body.value, 'value', 'the rupees off', { min: 1, max: 1_00_000 });
-    if (minOrder && value >= minOrder) {
-      refuse('value', 'COUPON_DISCOUNT_TOO_BIG');
-    }
-  }
-  if (body.startsOn && body.endsOn && body.endsOn < body.startsOn) {
-    refuse('endsOn', 'END_BEFORE_START');
-  }
-  return {
-    code,
-    type: body.type,
-    value,
-    maxDiscount,
-    minOrder,
-    startsOn: body.startsOn || null,
-    endsOn: body.endsOn || null,
-    usageLimit: whole(body.usageLimit, 'usageLimit', 'the number of uses', {
-      min: 1,
-      required: false,
-    }),
-    oncePerCustomer: Boolean(body.oncePerCustomer),
-    firstOrderOnly: Boolean(body.firstOrderOnly),
-    showInBag: Boolean(body.showInBag),
-    active: Boolean(body.active),
-  };
-}
-
-export async function saveCoupon(id, body) {
-  await wait(400);
-  const list = getCoupons();
-  const existing = id ? list.find((c) => c.id === id) : null;
-  if (id && !existing) throw fail(404, 'COUPON_NOT_FOUND');
-  const clean = cleanCoupon(body, id);
-  // Orders store the code, so a used code can't be renamed.
-  if (existing && existing.code !== clean.code && (usage().get(existing.code)?.used ?? 0) > 0) {
-    throw fail(409, 'COUPON_CODE_LOCKED', { field: 'code', params: { code: existing.code } });
-  }
-  const saved = existing
-    ? { ...existing, ...clean }
-    : { id: `cp-${Date.now().toString(36)}`, createdAt: Date.now(), ...clean };
-  setCoupons((cs) => (existing ? cs.map((c) => (c.id === id ? saved : c)) : [saved, ...cs]));
-  return { id: saved.id };
+export async function saveCoupon(id, input) {
+  const { data } = id
+    ? await apiClient.put(`/admin/coupons/${encodeURIComponent(id)}`, body(input))
+    : await apiClient.post('/admin/coupons', body(input));
+  return { id: data.id };
 }
 
 export async function deleteCoupon(id) {
-  await wait(250);
-  const c = getCoupons().find((x) => x.id === id);
-  if (!c) throw fail(404, 'COUPON_NOT_FOUND');
-  if ((usage().get(c.code)?.used ?? 0) > 0) {
-    throw fail(409, 'COUPON_IN_USE');
-  }
-  setCoupons((cs) => cs.filter((x) => x.id !== id));
+  await apiClient.delete(`/admin/coupons/${encodeURIComponent(id)}`);
 }
 
 /* ---------- React Query hooks ---------- */
