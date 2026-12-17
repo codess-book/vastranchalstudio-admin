@@ -129,11 +129,17 @@
     "desktopBlocked": "Alerts on this computer are blocked in the browser settings.",
     "orderLine": "{{customer}}, {{city}} · {{total}} · {{method}}",
     "shortLine": "{{customer}} · {{total}}",
+    "stockLowLine": "Only {{count}} left. Add more stock soon.",
+    "stockOutLine": "Shoppers cannot buy this size now. Add stock to sell it again.",
+    "clearAll": "Clear all",
+    "dismiss": "Remove from my list",
     "types": {
       "order_placed": "New order #{{number}}",
       "order_cancelled": "#{{number}} cancelled by the customer",
       "refund_failed": "Refund failed for #{{number}}: send it from Razorpay",
-      "paid_sold_out": "#{{number}} paid after it sold out: money sent back"
+      "paid_sold_out": "#{{number}} paid after it sold out: money sent back",
+      "stock_low": "Low stock: {{name}} · size {{size}}",
+      "stock_out": "Sold out: {{name}} · size {{size}}"
     }
   },
   "layout": {

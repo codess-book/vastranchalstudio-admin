@@ -129,11 +129,17 @@
     "desktopBlocked": "ब्राउज़र की सेटिंग में इस कंप्यूटर के अलर्ट बंद हैं।",
     "orderLine": "{{customer}}, {{city}} · {{total}} · {{method}}",
     "shortLine": "{{customer}} · {{total}}",
+    "stockLowLine": "सिर्फ़ {{count}} बचे हैं। जल्दी स्टॉक बढ़ाएँ।",
+    "stockOutLine": "ग्राहक अब यह साइज़ नहीं ख़रीद सकते। फिर बेचने के लिए स्टॉक बढ़ाएँ।",
+    "clearAll": "सब हटाएँ",
+    "dismiss": "मेरी सूची से हटाएँ",
     "types": {
       "order_placed": "नया ऑर्डर #{{number}}",
       "order_cancelled": "#{{number}} ग्राहक ने कैंसल किया",
       "refund_failed": "#{{number}} का रिफ़ंड नहीं हुआ: Razorpay से भेजें",
-      "paid_sold_out": "#{{number}} का पेमेंट सामान बिकने के बाद आया: पैसे वापस भेजे"
+      "paid_sold_out": "#{{number}} का पेमेंट सामान बिकने के बाद आया: पैसे वापस भेजे",
+      "stock_low": "स्टॉक कम: {{name}} · साइज़ {{size}}",
+      "stock_out": "स्टॉक ख़त्म: {{name}} · साइज़ {{size}}"
     }
   },
   "layout": {

@@ -1,11 +1,25 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { Ban, Bell, BellRing, CircleAlert, Package, Undo2 } from 'lucide-react';
+import {
+  Ban,
+  Bell,
+  BellRing,
+  CircleAlert,
+  Package,
+  PackageX,
+  TriangleAlert,
+  Undo2,
+  X,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
-import { useMarkRead, useNotifications } from '@/features/notifications/notificationsApi';
+import {
+  useDismiss,
+  useMarkRead,
+  useNotifications,
+} from '@/features/notifications/notificationsApi';
 import { cn } from '@/utils/cn';
 import { formatPrice, timeAgo } from '@/utils/format';
 
@@ -14,12 +28,30 @@ const ICONS = {
   order_cancelled: Ban,
   refund_failed: CircleAlert,
   paid_sold_out: Undo2,
+  stock_low: TriangleAlert,
+  stock_out: PackageX,
 };
+
+const isStock = (n) => n.type.startsWith('stock_');
+
+/** Where a notification leads: its order, or the product to restock. */
+const linkFor = (n) =>
+  n.order ? `/orders/${n.order.id}` : n.product ? `/products/${n.product.id}` : '/orders';
 
 /** The words for one notification, in the admin language. */
 function useWords() {
   const { t } = useTranslation();
   return (n) => {
+    if (isStock(n)) {
+      const p = n.product ?? {};
+      return {
+        title: t(`notifications.types.${n.type}`, { name: p.name, size: p.size }),
+        body:
+          n.type === 'stock_out'
+            ? t('notifications.stockOutLine')
+            : t('notifications.stockLowLine', { count: p.stock }),
+      };
+    }
     const number = n.order?.number ?? '';
     const method = n.data?.method ? t(`payment.${n.data.method}`) : '';
     return {
@@ -27,14 +59,14 @@ function useWords() {
       body:
         n.type === 'order_placed'
           ? t('notifications.orderLine', {
-              customer: n.data.customer,
-              city: n.data.city,
-              total: formatPrice(n.data.total),
+              customer: n.data?.customer,
+              city: n.data?.city,
+              total: formatPrice(n.data?.total ?? 0),
               method,
             })
           : t('notifications.shortLine', {
-              customer: n.data.customer,
-              total: formatPrice(n.data.total),
+              customer: n.data?.customer,
+              total: formatPrice(n.data?.total ?? 0),
             }),
     };
   };
@@ -81,6 +113,7 @@ export function NotificationBell() {
   const words = useWords();
   const { data } = useNotifications();
   const markRead = useMarkRead();
+  const dismiss = useDismiss();
   const [open, setOpen] = useState(false);
   const [permission, setPermission] = useState(() =>
     canDesktop() ? window.Notification.permission : 'unsupported',
@@ -103,19 +136,20 @@ export function NotificationBell() {
     if (!fresh.length) return;
 
     chime();
-    // The order lists and the dashboard show the new order straight away.
+    // The lists and the dashboard show the change straight away.
     queryClient.invalidateQueries({ queryKey: ['orders'] });
     queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    if (fresh.some(isStock)) queryClient.invalidateQueries({ queryKey: ['stock'] });
     const go = (n) => {
       markRead.mutate([n.id]);
-      if (n.order) navigate(`/orders/${n.order.id}`);
+      navigate(linkFor(n));
     };
     fresh.slice(0, 3).forEach((n) => {
       const { title, body } = words(n);
       toast(title, {
         description: body,
         duration: 20_000,
-        action: n.order ? { label: t('notifications.open'), onClick: () => go(n) } : undefined,
+        action: { label: t('notifications.open'), onClick: () => go(n) },
       });
       if (permission === 'granted' && document.visibilityState !== 'visible') {
         try {
@@ -170,15 +204,27 @@ export function NotificationBell() {
         >
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <p className="text-sm font-medium text-ink">{t('notifications.title')}</p>
-            {unread > 0 && (
-              <button
-                type="button"
-                onClick={() => markRead.mutate(undefined)}
-                className="text-xs font-medium text-gold-dark hover:underline"
-              >
-                {t('notifications.markAll')}
-              </button>
-            )}
+            <div className="flex items-center gap-3">
+              {unread > 0 && (
+                <button
+                  type="button"
+                  onClick={() => markRead.mutate(undefined)}
+                  className="text-xs font-medium text-gold-dark hover:underline"
+                >
+                  {t('notifications.markAll')}
+                </button>
+              )}
+              {items.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => dismiss.mutate(undefined)}
+                  disabled={dismiss.isPending}
+                  className="text-xs font-medium text-muted hover:text-ink hover:underline disabled:opacity-50"
+                >
+                  {t('notifications.clearAll')}
+                </button>
+              )}
+            </div>
           </div>
 
           {items.length === 0 ? (
@@ -191,43 +237,57 @@ export function NotificationBell() {
                 const Icon = ICONS[n.type] ?? Bell;
                 const { title, body } = words(n);
                 return (
-                  <Menu.Item key={n.id} asChild>
-                    <Link
-                      to={n.order ? `/orders/${n.order.id}` : '/orders'}
-                      onClick={() => {
-                        if (!n.read) markRead.mutate([n.id]);
-                        setOpen(false);
-                      }}
-                      className={cn(
-                        'flex gap-3 px-4 py-3 outline-none transition-colors hover:bg-cream/70 data-[highlighted]:bg-cream/70',
-                        !n.read && 'bg-gold-light/25',
-                      )}
-                    >
-                      <span
+                  <div key={n.id} className={cn('flex', !n.read && 'bg-gold-light/25')}>
+                    <Menu.Item asChild>
+                      <Link
+                        to={linkFor(n)}
+                        onClick={() => {
+                          if (!n.read) markRead.mutate([n.id]);
+                          setOpen(false);
+                        }}
                         className={cn(
-                          'mt-0.5 grid size-8 shrink-0 place-items-center rounded-full',
-                          n.type === 'order_placed'
-                            ? 'bg-gold-light/60 text-gold-dark'
-                            : 'bg-danger/10 text-danger',
+                          'flex min-w-0 flex-1 gap-3 py-3 pr-1 pl-4 outline-none transition-colors hover:bg-cream/70 data-[highlighted]:bg-cream/70',
                         )}
                       >
-                        <Icon className="size-4" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-ink">{title}</span>
-                        <span className="block truncate text-xs text-muted">{body}</span>
-                        <span className="mt-0.5 block text-[0.6875rem] text-muted">
-                          {timeAgo(n.createdAt)}
-                        </span>
-                      </span>
-                      {!n.read && (
                         <span
-                          aria-label={t('notifications.unread')}
-                          className="mt-2 size-2 shrink-0 rounded-full bg-danger"
-                        />
-                      )}
-                    </Link>
-                  </Menu.Item>
+                          className={cn(
+                            'mt-0.5 grid size-8 shrink-0 place-items-center rounded-full',
+                            n.type === 'order_placed'
+                              ? 'bg-gold-light/60 text-gold-dark'
+                              : n.type === 'stock_low'
+                                ? 'bg-amber-100 text-amber-700'
+                                : 'bg-danger/10 text-danger',
+                          )}
+                        >
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium text-ink">{title}</span>
+                          <span className="block truncate text-xs text-muted">{body}</span>
+                          <span className="mt-0.5 block text-[0.6875rem] text-muted">
+                            {timeAgo(n.createdAt)}
+                          </span>
+                        </span>
+                        {!n.read && (
+                          <span
+                            aria-label={t('notifications.unread')}
+                            className="mt-2 size-2 shrink-0 rounded-full bg-danger"
+                          />
+                        )}
+                      </Link>
+                    </Menu.Item>
+                    <Menu.Item
+                      aria-label={t('notifications.dismiss')}
+                      title={t('notifications.dismiss')}
+                      onSelect={(event) => {
+                        event.preventDefault(); // keep the list open
+                        dismiss.mutate([n.id]);
+                      }}
+                      className="grid w-9 shrink-0 cursor-pointer place-items-center text-muted outline-none transition-colors hover:bg-cream/70 hover:text-ink data-[highlighted]:bg-cream/70 data-[highlighted]:text-ink"
+                    >
+                      <X className="size-4" />
+                    </Menu.Item>
+                  </div>
                 );
               })}
             </div>
