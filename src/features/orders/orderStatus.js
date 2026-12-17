@@ -4,16 +4,16 @@
  * (.action: the button that moves an order INTO this status; .help).
  *
  * tone:     badge colour
- * customer: the SMS / WhatsApp the customer gets when it happens (sent by the
- *           backend in English, like the website; shown so the team knows
- *           what goes out)
+ * customer: the gist of the email the customer gets when it happens (sent by
+ *           the backend in English, like the website; shown so the team
+ *           knows what goes out). null: no email for that step.
  */
 export const ORDER_STATUS = {
   placed: {
     tone: 'gold',
     customer: 'Thank you! We’ve got your order and will confirm it shortly.',
   },
-  confirmed: { tone: 'info', customer: 'Your order is confirmed and will be packed soon.' },
+  confirmed: { tone: 'info', customer: null },
   packed: { tone: 'info', customer: null },
   shipped: {
     tone: 'neutral',
@@ -60,7 +60,7 @@ export const ORDER_TABS = [
 ];
 
 /** Payment methods: cod, upi, card (words: common:payment.<id>). */
-export const PAYMENT_METHODS = ['cod', 'upi', 'card'];
+export const PAYMENT_METHODS = ['cod', 'upi', 'card', 'online'];
 
 /** Badge colour per payment status (words: orders:paymentStatus.<id>). */
 export const PAYMENT_STATUS = {
@@ -68,6 +68,7 @@ export const PAYMENT_STATUS = {
   paid: { tone: 'success' },
   refunded: { tone: 'neutral' },
   not_charged: { tone: 'neutral' },
+  refund_due: { tone: 'gold' },
 };
 
 /** Courier names are brand names; 'other' is shown as orders:ship.otherCourier. */

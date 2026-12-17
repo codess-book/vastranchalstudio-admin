@@ -15,7 +15,8 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
   const [note, setNote] = useState('');
   const [restock, setRestock] = useState(true);
   const [error, setError] = useState(null);
-  const prepaid = order.paymentMethod !== 'cod';
+  // Only money actually taken goes back (TODO(O3): Razorpay refunds).
+  const prepaid = order.paymentMethod !== 'cod' && order.paymentStatus === 'paid';
 
   const submit = (e) => {
     e.preventDefault();

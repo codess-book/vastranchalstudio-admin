@@ -222,7 +222,8 @@
   "payment": {
     "cod": "Cash on delivery",
     "upi": "UPI",
-    "card": "Card"
+    "card": "Card",
+    "online": "Paid online"
   },
   "returnStatus": {
     "requested": "To review",

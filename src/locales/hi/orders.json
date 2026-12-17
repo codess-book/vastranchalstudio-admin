@@ -28,8 +28,10 @@
     "pending": "डिलीवरी पर पैसे लेने हैं",
     "paid": "पेमेंट हो गया",
     "refunded": "रिफ़ंड हो गया",
-    "not_charged": "पैसे नहीं लिए गए"
+    "not_charged": "पैसे नहीं लिए गए",
+    "refund_due": "रिफ़ंड देना बाकी"
   },
+  "actors": { "customer": "ग्राहक", "system": "सिस्टम" },
   "cancelReasons": {
     "out_of_stock": "स्टॉक खत्म",
     "customer_asked": "ग्राहक ने कैंसल करने को कहा",
@@ -91,7 +93,7 @@
   "movedMany_other": "{{count}} ऑर्डर: {{status}}",
   "skipped_one": "({{count}} पहले ही आगे बढ़ चुका था)",
   "skipped_other": "({{count}} पहले ही आगे बढ़ चुके थे)",
-  "customerGets": "ग्राहक को यह SMS और WhatsApp जाता है:",
+  "customerGets": "ग्राहक को यह ईमेल जाता है:",
   "ship": {
     "title": "कूरियर को दें",
     "titleFor": "#{{number}} शिप करें",

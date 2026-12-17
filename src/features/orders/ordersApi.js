@@ -1,41 +1,40 @@
+import { useCallback } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getDb, updateDb } from '@/demo/db';
-import { can, PERMISSIONS as P } from '@/config/permissions';
-import { actor, paginate, wait, fail } from '@/demo/http';
-import { sessionStore } from '@/features/auth/session';
-import { summarize } from '@/features/customers/customersApi';
+import { useTranslation } from 'react-i18next';
+import { apiClient } from '@/services/api/apiClient';
 import { COD_CALL_ABOVE } from '@/features/dashboard/dashboardApi';
-import { canCancel, nextStatus, ORDER_TABS } from './orderStatus';
 
 /**
- * Orders. Mirrors the backend:
+ * Orders, against the API:
  *   GET   /admin/orders?status=&q=&payment=&days=&page=
  *   GET   /admin/orders/:id
  *   POST  /admin/orders/:id/status     { to, courier?, trackingId? }
  *   POST  /admin/orders/status         { ids, to }      (several at once)
- *   POST  /admin/orders/:id/cancel     { reason, restock }
+ *   POST  /admin/orders/:id/cancel     { reason, note, restock }
  *   POST  /admin/orders/:id/notes      { text }
  *
- * With the backend, "shipped" is booked through Shiprocket (courier and
- * tracking come back from it) and later steps arrive by webhook.
+ * The server checks every step (who may do it, which step comes next, two
+ * people clicking at once) and emails the shopper; the screens only ask.
+ * What a customer has spent comes only for people who may see sales.
  */
-const DAY = 86_400_000;
 
-const imageFor = (db) => {
-  const byId = new Map(db.products.map((p) => [p.id, p]));
-  return (productId) => byId.get(productId)?.images[0]?.url ?? null;
-};
+const ms = (iso) => (iso ? Date.parse(iso) : null);
 
-const matchesSearch = (order, needle) => {
-  if (!needle) return true;
-  const digits = needle.replace(/\D/g, '');
-  return (
-    order.number.toLowerCase().includes(needle) ||
-    order.customer.name.toLowerCase().includes(needle) ||
-    order.coupon?.toLowerCase() === needle ||
-    (digits.length >= 4 && order.customer.phone.includes(digits))
-  );
-};
+/** UPI or card when the gateway said so; otherwise just "online". */
+const methodOf = (method, channel) =>
+  method === 'cod' ? 'cod' : ['upi', 'card'].includes(channel) ? channel : 'online';
+
+/** The filter on the Orders page says "prepaid"; the API says "online". */
+const paymentFilter = (payment) =>
+  payment === 'prepaid' ? 'online' : payment === 'cod' ? 'cod' : undefined;
+
+const listRow = (o) => ({
+  ...o,
+  placedAt: ms(o.placedAt),
+  waitingSince: ms(o.waitingSince),
+  paymentMethod: methodOf(o.paymentMethod, o.paymentChannel),
+  bigCod: o.paymentMethod === 'cod' && o.total >= COD_CALL_ABOVE,
+});
 
 export async function listOrders({
   status = 'placed',
@@ -44,177 +43,89 @@ export async function listOrders({
   days = '',
   page = 1,
 } = {}) {
-  await wait();
-  const db = getDb();
-  const image = imageFor(db);
-  const now = Date.now();
-  const needle = q.trim().toLowerCase();
+  const method = paymentFilter(payment);
+  const { data } = await apiClient.get('/admin/orders', {
+    params: {
+      status,
+      page,
+      ...(q.trim() && { q: q.trim() }),
+      ...(method && { payment: method }),
+      ...(days && { days }),
+    },
+  });
+  return { ...data, items: data.items.map(listRow), now: ms(data.now) };
+}
 
-  const base = db.orders.filter(
-    (o) =>
-      matchesSearch(o, needle) &&
-      (!payment || (payment === 'cod' ? o.paymentMethod === 'cod' : o.paymentMethod !== 'cod')) &&
-      (!days || o.placedAt >= now - Number(days) * DAY),
-  );
-
-  const counts = Object.fromEntries(
-    ORDER_TABS.map((tab) => [
-      tab.id || 'all',
-      tab.statuses ? base.filter((o) => tab.statuses.includes(o.status)).length : base.length,
-    ]),
-  );
-
-  const tab = ORDER_TABS.find((t) => t.id === status) ?? ORDER_TABS.at(-1);
-  // Work queues show the oldest first (it has waited longest); the rest, newest first.
-  const oldestFirst = ['placed', 'confirmed', 'packed'].includes(tab.id);
-  const { items: rows, pagination } = paginate(
-    base
-      .filter((o) => !tab.statuses || tab.statuses.includes(o.status))
-      .sort((a, b) => (oldestFirst ? a.placedAt - b.placedAt : b.placedAt - a.placedAt)),
-    page,
-  );
-  const items = rows.map((o) => ({
-    id: o.id,
-    number: o.number,
-    placedAt: o.placedAt,
-    waitingSince: o.history.at(-1).at,
-    customer: o.customer.name,
-    phone: o.customer.phone,
-    city: o.address.city,
-    items: o.items.map((i) => ({ ...i, image: image(i.productId) })),
-    units: o.items.reduce((sum, i) => sum + i.quantity, 0),
-    total: o.total,
-    paymentMethod: o.paymentMethod,
-    paymentStatus: o.paymentStatus,
-    status: o.status,
-    bigCod: o.paymentMethod === 'cod' && o.total >= COD_CALL_ABOVE,
-    returnStatus: o.returnRequest?.status ?? null,
-  }));
-
-  return { items, counts, pagination, now };
+/**
+ * One order with times as milliseconds and the address as one line.
+ * People stay as { kind, name, role }; useOrder writes them in the admin
+ * language ("Neha (Owner)").
+ */
+function toOrder(o) {
+  const a = o.address ?? {};
+  return {
+    ...o,
+    placedAt: ms(o.placedAt),
+    paidAt: ms(o.paidAt),
+    deliveredAt: ms(o.deliveredAt),
+    paymentMethod: methodOf(o.paymentMethod, o.paymentChannel),
+    customer: { ...o.customer, phone: o.customer?.phone || a.phone },
+    address: { ...a, line: [a.line1, a.line2, a.landmark].filter(Boolean).join(', ') },
+    // TODO(O5): link to the customer once the Customers page reads the API.
+    customerId: null,
+    cancel: o.cancel && { ...o.cancel, at: ms(o.cancel.at) },
+    history: o.history.map((h) => ({ ...h, at: ms(h.at) })),
+    notes: (o.notes ?? []).map((n) => ({ ...n, at: ms(n.at) })),
+  };
 }
 
 export async function getOrder(id) {
-  await wait(150);
-  const db = getDb();
-  const order = db.orders.find((o) => o.id === id);
-  if (!order) throw fail(404, 'ORDER_NOT_FOUND');
-  const image = imageFor(db);
-  const customer = db.customers.find((c) => c.id === order.customerId);
-  const stats = summarize(db.orders.filter((o) => o.customerId === order.customerId));
-  return {
-    ...order,
-    items: order.items.map((i) => ({ ...i, image: image(i.productId) })),
-    customerStats: {
-      orders: stats.orders,
-      returns: stats.returns,
-      // Sales figures only for people who may see them.
-      ...(can(sessionStore.get().user, P.REPORTS) && { spent: stats.spent }),
-      codOff: customer?.codOff ?? null,
-    },
-  };
-}
-
-function moveOrder(order, to, extra = {}) {
-  if (nextStatus(order.status) !== to) {
-    throw fail(409, 'ORDER_ALREADY_UPDATED');
-  }
-  const at = Date.now();
-  const updated = {
-    ...order,
-    status: to,
-    history: [...order.history, { status: to, at, by: actor() }],
-  };
-  if (to === 'shipped') updated.courier = { name: extra.courier, trackingId: extra.trackingId };
-  if (to === 'delivered' && order.paymentMethod === 'cod') updated.paymentStatus = 'paid';
-  return updated;
+  const { data } = await apiClient.get(`/admin/orders/${id}`);
+  return toOrder(data);
 }
 
 export async function advanceOrder(id, { to, courier, trackingId }) {
-  await wait(350);
-  if (to === 'shipped' && (!courier || !trackingId?.trim())) {
-    throw fail(422, 'TRACKING_REQUIRED', { field: 'trackingId' });
-  }
-  let result;
-  updateDb((db) => ({
-    ...db,
-    orders: db.orders.map((o) => {
-      if (o.id !== id) return o;
-      result = moveOrder(o, to, { courier, trackingId: trackingId?.trim() });
-      return result;
-    }),
-  }));
-  if (!result) throw fail(404, 'ORDER_NOT_FOUND');
-  return result;
+  const body = { to, ...(to === 'shipped' && { courier, trackingId: trackingId?.trim() }) };
+  const { data } = await apiClient.post(`/admin/orders/${id}/status`, body);
+  return toOrder(data);
 }
 
-/** Moves several orders one step at once; skips any that already moved. */
+/** Moves several orders one step at once; any that already moved are skipped. */
 export async function advanceOrders(ids, to) {
-  await wait(450);
-  const wanted = new Set(ids);
-  let done = 0;
-  updateDb((db) => ({
-    ...db,
-    orders: db.orders.map((o) => {
-      if (!wanted.has(o.id) || nextStatus(o.status) !== to) return o;
-      done += 1;
-      return moveOrder(o, to);
-    }),
-  }));
-  return { done, skipped: ids.length - done };
+  const { data } = await apiClient.post('/admin/orders/status', { ids, to });
+  return data;
 }
 
 export async function cancelOrder(id, { reason, note = '', restock = true }) {
-  await wait(400);
-  const db = getDb();
-  const order = db.orders.find((o) => o.id === id);
-  if (!order) throw fail(404, 'ORDER_NOT_FOUND');
-  if (!canCancel(order.status)) {
-    throw fail(409, 'ORDER_CANT_CANCEL');
-  }
-  const at = Date.now();
-  const cancelled = {
-    ...order,
-    status: 'cancelled',
-    history: [...order.history, { status: 'cancelled', at, by: actor() }],
-    cancel: { by: 'store', reason, note: note.trim(), restocked: restock },
-    // Online payments go back automatically through Razorpay.
-    paymentStatus: order.paymentMethod === 'cod' ? 'not_charged' : 'refunded',
-  };
-
-  // Put the pieces back on the shelf.
-  const back = new Map();
-  if (restock) {
-    for (const item of order.items) {
-      back.set(`${item.productId}|${item.size}`, item.quantity);
-    }
-  }
-  updateDb((current) => ({
-    ...current,
-    orders: current.orders.map((o) => (o.id === id ? cancelled : o)),
-    products: restock
-      ? current.products.map((p) => ({
-          ...p,
-          sizes: p.sizes.map((s) => {
-            const add = back.get(`${p.id}|${s.size}`);
-            return add ? { ...s, stock: s.stock + add } : s;
-          }),
-        }))
-      : current.products,
-  }));
-  return cancelled;
+  const { data } = await apiClient.post(`/admin/orders/${id}/cancel`, {
+    reason,
+    note: note.trim(),
+    restock,
+  });
+  return toOrder(data);
 }
 
 export async function addOrderNote(id, text) {
-  await wait(200);
-  const note = { text: text.trim(), at: Date.now(), by: actor() };
-  if (!note.text) throw fail(422, 'NOTE_EMPTY', { field: 'text' });
-  updateDb((db) => ({
-    ...db,
-    orders: db.orders.map((o) => (o.id === id ? { ...o, notes: [...(o.notes ?? []), note] } : o)),
-  }));
-  return note;
+  const { data } = await apiClient.post(`/admin/orders/${id}/notes`, { text: text.trim() });
+  return data;
 }
+
+/* ---------- Names of the people in an order ---------- */
+
+/** "Neha (Owner)", "Customer" or "System", in the admin language. */
+export function actorName(by, t) {
+  if (!by || by.kind === 'system') return t('orders:actors.system');
+  if (by.kind === 'customer') return t('orders:actors.customer');
+  const role = by.role ? t(`common:roles.${by.role}.label`) : '';
+  return role ? `${by.name} (${role})` : by.name;
+}
+
+const withNames = (order, t) => ({
+  ...order,
+  history: order.history.map((h) => ({ ...h, by: actorName(h.by, t) })),
+  notes: order.notes.map((n) => ({ ...n, by: actorName(n.by, t) })),
+  cancel: order.cancel && { ...order.cancel, who: actorName(order.cancel.who, t) },
+});
 
 /* ---------- React Query hooks ---------- */
 
@@ -232,12 +143,18 @@ export const useOrders = (filters) =>
     refetchInterval: 60_000,
   });
 
-export const useOrder = (id) =>
-  useQuery({
+export function useOrder(id) {
+  const { t, i18n } = useTranslation();
+  // Names are written at display time, so they follow a language switch.
+  const { language } = i18n;
+  const select = useCallback((order) => withNames(order, t, language), [t, language]);
+  return useQuery({
     queryKey: orderKeys.detail(id),
     queryFn: () => getOrder(id),
+    select,
     retry: (count, error) => error?.status !== 404 && count < 2,
   });
+}
 
 function useOrderMutation(fn) {
   const queryClient = useQueryClient();
@@ -247,7 +164,7 @@ function useOrderMutation(fn) {
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['products'] });
-      queryClient.invalidateQueries({ queryKey: ['returns'] });
+      queryClient.invalidateQueries({ queryKey: ['stock'] });
     },
   });
 }

@@ -162,5 +162,14 @@
   "PHOTO_NOT_UPLOADED": "This photo wasn’t uploaded here. Please upload it again.",
   "UPLOAD_FAILED": "The upload didn’t work. Check your internet and try again.",
   "LOOKBOOK_NEEDS_LOOKS": "Add at least {{min}} looks before turning the Lookbook on.",
-  "VIDEO_NOT_UPLOADED": "This video wasn’t uploaded here. Please upload it again."
+  "VIDEO_NOT_UPLOADED": "This video wasn’t uploaded here. Please upload it again.",
+  "ORDER_ALREADY_CANCELLED": "This order is already cancelled.",
+  "TRACKING_INVALID": "Check the tracking number: 4–40 letters or numbers, as printed on the label.",
+  "COURIER_REQUIRED": "Choose the courier.",
+  "BULK_SHIP_NOT_ALLOWED": "Ship orders one at a time, so each gets its own tracking number.",
+  "NOTES_FULL": "This order has too many notes. Ask the owner to clean up old ones.",
+  "ORDERS_REQUIRED": "Select at least one order.",
+  "ORDERS_TOO_MANY": "Select at most 50 orders at a time.",
+  "ORDER_STEP_INVALID": "That step isn’t possible for this order. Refresh the page.",
+  "CANCEL_REASON_REQUIRED": "Choose why it’s being cancelled."
 }

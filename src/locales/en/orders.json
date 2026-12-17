@@ -28,8 +28,10 @@
     "pending": "To collect on delivery",
     "paid": "Paid",
     "refunded": "Refunded",
-    "not_charged": "Not charged"
+    "not_charged": "Not charged",
+    "refund_due": "Refund due"
   },
+  "actors": { "customer": "Customer", "system": "System" },
   "cancelReasons": {
     "out_of_stock": "Out of stock",
     "customer_asked": "Customer asked to cancel",
@@ -100,7 +102,7 @@
   "movedMany_other": "{{count}} orders: {{status}}",
   "skipped_one": "({{count}} had already moved)",
   "skipped_other": "({{count}} had already moved)",
-  "customerGets": "Customer gets an SMS and WhatsApp:",
+  "customerGets": "Customer gets an email:",
   "ship": {
     "title": "Hand to courier",
     "titleFor": "Ship #{{number}}",

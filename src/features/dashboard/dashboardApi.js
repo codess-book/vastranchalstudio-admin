@@ -1,180 +1,28 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { categoryLabel, LOW_STOCK } from '@/config/catalog';
-import { demoTime, getDb } from '@/demo/db';
+import { apiClient } from '@/services/api/apiClient';
 
 /**
- * Dashboard numbers. Mirrors GET /admin/dashboard?range=7d on the backend,
- * which runs the same sums as Mongo aggregations.
+ * Dashboard numbers: GET /admin/dashboard?range=7d. The server sums them in
+ * India time; sales, average order and category money come only for people
+ * who may see sales (the page hides those cards for everyone else).
  */
-const { DAY, HOUR, startOfDay } = demoTime;
 
-/** Big cash-on-delivery orders worth a quick confirmation call. */
+/** Big cash-on-delivery orders worth a quick confirmation call (same as the server). */
 export const COD_CALL_ABOVE = 5000;
 
 /** Date ranges; their words are dashboard:ranges.<id> and dashboard:compare.<id>. */
 export const RANGES = ['today', '7d', '30d', '90d'];
 
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * The current period, the one before it, and how to slice it into columns.
- * Columns carry times only; the screen writes them in the admin language.
- * bucket: 'hour' (today), 'weekday' (7 days), 'day' (30 days) or 'week' (3 months).
- */
-function periodFor(range, now) {
-  const today = startOfDay(now);
-  if (range === 'today') {
-    return {
-      start: today,
-      end: now,
-      prevStart: today - DAY,
-      prevEnd: now - DAY,
-      bucket: 'hour',
-      buckets: Array.from({ length: new Date(now).getHours() + 1 }, (_, h) => ({
-        start: today + h * HOUR,
-        end: today + (h + 1) * HOUR,
-      })),
-    };
-  }
-  const days = range === '7d' ? 7 : range === '30d' ? 30 : 91;
-  const step = range === '90d' ? 7 : 1;
-  const start = today - (days - 1) * DAY;
-  const buckets = [];
-  for (let t = start; t <= today; t += step * DAY) {
-    buckets.push({ start: t, end: Math.min(t + step * DAY, today + DAY) });
-  }
-  return {
-    start,
-    end: now,
-    prevStart: start - days * DAY,
-    prevEnd: start,
-    bucket: range === '7d' ? 'weekday' : step === 1 ? 'day' : 'week',
-    buckets,
-  };
-}
-
-const counts = (order) => order.status !== 'cancelled';
-
-function summarise(orders, customers, start, end) {
-  const inRange = orders.filter((o) => o.placedAt >= start && o.placedAt < end && counts(o));
-  const sales = inRange.reduce((sum, o) => sum + o.total, 0);
-  return {
-    sales,
-    orders: inRange.length,
-    average: inRange.length ? Math.round(sales / inRange.length) : 0,
-    newCustomers: customers.filter((c) => c.createdAt >= start && c.createdAt < end).length,
-    list: inRange,
-  };
-}
+const ms = (iso) => (iso ? Date.parse(iso) : null);
 
 export async function fetchDashboard(range) {
-  await wait(250);
-  const now = Date.now();
-  const db = getDb();
-  const period = periodFor(range, now);
-  const productById = new Map(db.products.map((p) => [p.id, p]));
-  const current = summarise(db.orders, db.customers, period.start, period.end);
-  const previous = summarise(db.orders, db.customers, period.prevStart, period.prevEnd);
-
-  const series = period.buckets.map((bucket) => {
-    const list = current.list.filter((o) => o.placedAt >= bucket.start && o.placedAt < bucket.end);
-    return {
-      start: bucket.start,
-      end: bucket.end,
-      sales: list.reduce((sum, o) => sum + o.total, 0),
-      orders: list.length,
-    };
-  });
-
-  // Best sellers, categories and payment mix for the period.
-  const byProduct = new Map();
-  const byCategory = new Map();
-  const byPayment = new Map();
-  for (const order of current.list) {
-    byPayment.set(order.paymentMethod, (byPayment.get(order.paymentMethod) ?? 0) + 1);
-    for (const item of order.items) {
-      const product = productById.get(item.productId);
-      const revenue = item.price * item.quantity;
-      const row = byProduct.get(item.slug) ?? {
-        slug: item.slug,
-        id: item.productId,
-        name: item.name,
-        image: product?.images[0]?.url ?? null,
-        units: 0,
-        revenue: 0,
-      };
-      row.units += item.quantity;
-      row.revenue += revenue;
-      byProduct.set(item.slug, row);
-      // Category names are the store's own words (null: no longer in a category).
-      const label = product ? categoryLabel(product.category) : null;
-      byCategory.set(label, (byCategory.get(label) ?? 0) + revenue);
-    }
-  }
-  const categoryTotal = [...byCategory.values()].reduce((a, b) => a + b, 0);
-
-  // Work waiting for the team: not tied to the date range.
-  const open = db.orders.filter(counts);
-  const lowStock = [];
-  // Shoppers already told the size is back no longer count as waiting.
-  const waitingAlerts = db.stockAlerts.filter((a) => !a.notifiedAt);
-  for (const product of db.products) {
-    if (product.status !== 'active') continue;
-    for (const { size, stock } of product.sizes) {
-      if (stock > 0 && stock <= LOW_STOCK) lowStock.push({ id: product.id, size, stock });
-    }
-  }
-
+  const { data } = await apiClient.get('/admin/dashboard', { params: { range } });
   return {
-    range,
-    kpis: {
-      sales: [current.sales, previous.sales],
-      orders: [current.orders, previous.orders],
-      average: [current.average, previous.average],
-      newCustomers: [current.newCustomers, previous.newCustomers],
-    },
-    series,
-    bucket: period.bucket,
-    topProducts: [...byProduct.values()]
-      .sort((a, b) => b.units - a.units || b.revenue - a.revenue)
-      .slice(0, 5),
-    categories: [...byCategory.entries()]
-      .map(([label, revenue]) => ({
-        label,
-        revenue,
-        share: categoryTotal ? revenue / categoryTotal : 0,
-      }))
-      .sort((a, b) => b.revenue - a.revenue),
-    payments: [...byPayment.entries()]
-      .map(([method, orders]) => ({ method, orders, share: orders / current.orders }))
-      .sort((a, b) => b.orders - a.orders),
-    attention: {
-      toConfirm: open.filter((o) => o.status === 'placed').length,
-      toPack: open.filter((o) => o.status === 'confirmed').length,
-      toShip: open.filter((o) => o.status === 'packed').length,
-      bigCod: open.filter(
-        (o) => o.status === 'placed' && o.paymentMethod === 'cod' && o.total >= COD_CALL_ABOVE,
-      ).length,
-      returns: db.orders.filter((o) => o.returnRequest?.status === 'requested').length,
-      lowStock: lowStock.length,
-      wanted: waitingAlerts.reduce((sum, alert) => sum + alert.waiting, 0),
-      wantedSizes: waitingAlerts.length,
-    },
-    recentOrders: [...db.orders]
-      .sort((a, b) => b.placedAt - a.placedAt)
-      .slice(0, 6)
-      .map((o) => ({
-        id: o.id,
-        number: o.number,
-        customer: o.customer.name,
-        city: o.address.city,
-        items: o.items.reduce((sum, item) => sum + item.quantity, 0),
-        total: o.total,
-        paymentMethod: o.paymentMethod,
-        status: o.status,
-        placedAt: o.placedAt,
-      })),
-    generatedAt: now,
+    ...data,
+    series: data.series.map((b) => ({ ...b, start: ms(b.start), end: ms(b.end) })),
+    // Category names as they were when each order was placed (the store's own words).
+    recentOrders: data.recentOrders.map((o) => ({ ...o, placedAt: ms(o.placedAt) })),
+    generatedAt: ms(data.generatedAt),
   };
 }
 

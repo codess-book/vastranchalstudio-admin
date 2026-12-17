@@ -222,7 +222,8 @@
   "payment": {
     "cod": "कैश ऑन डिलीवरी",
     "upi": "UPI",
-    "card": "कार्ड"
+    "card": "कार्ड",
+    "online": "ऑनलाइन पेमेंट"
   },
   "returnStatus": {
     "requested": "देखना है",
