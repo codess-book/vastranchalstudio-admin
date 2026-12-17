@@ -14,6 +14,11 @@
     "placeholder": "Return or order number, or name",
     "label": "Search returns"
   },
+  "offline": {
+    "description": "How returns and exchanges work for now.",
+    "title": "Returns come on WhatsApp for now",
+    "text": "Customers ask for a return or exchange on WhatsApp within 7 days of delivery. Check the photos there, arrange the pickup, and once the piece is back, send the refund: from Razorpay's dashboard for online payments, by UPI for Cash on Delivery. Returns will move here later."
+  },
   "empty": {
     "title": "Nothing here",
     "requested": "No new requests. Customers can ask for a return or exchange within 7 days of delivery.",

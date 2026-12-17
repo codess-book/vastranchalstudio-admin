@@ -18,6 +18,19 @@ import { refundFor, REJECT_REASONS, RETURN_TABS } from './returnStatus';
  */
 const DAY = 86_400_000;
 
+/**
+ * Returns are not online yet: shoppers ask on WhatsApp and the team handles
+ * them by hand (the shop's RETURNS_ONLINE is false too). Until the returns
+ * API exists the page shows that, never the demo returns.
+ * TODO(returns): the real /admin/returns API, then turn this on.
+ */
+export const RETURNS_ONLINE = false;
+const NONE = {
+  items: [],
+  counts: {},
+  pagination: { page: 1, pageSize: 20, total: 0, pageCount: 1 },
+};
+
 function find(db, id) {
   const order = db.orders.find((o) => o.returnRequest?.id === id);
   if (!order) throw fail(404, 'RETURN_NOT_FOUND');
@@ -47,6 +60,7 @@ function summary(db, order) {
 }
 
 export async function listReturns({ status = 'requested', q = '', page = 1 } = {}) {
+  if (!RETURNS_ONLINE) return NONE;
   await wait();
   const db = getDb();
   const needle = q.trim().toLowerCase();
@@ -77,6 +91,7 @@ export async function listReturns({ status = 'requested', q = '', page = 1 } = {
 }
 
 export async function getReturn(id) {
+  if (!RETURNS_ONLINE) throw fail(404, 'RETURN_NOT_FOUND');
   await wait(150);
   const db = getDb();
   const order = find(db, id);

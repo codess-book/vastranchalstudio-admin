@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { env } from '@/config/env';
 import { LanguageSwitch } from './LanguageSwitch';
+import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 
 export function Topbar({ trail, onOpenMenu }) {
@@ -38,6 +39,7 @@ export function Topbar({ trail, onOpenMenu }) {
         <ExternalLink className="size-3.5" /> {t('layout.viewWebsite')}
       </a>
       <LanguageSwitch />
+      <NotificationBell />
       <Link
         to="/help"
         aria-label={t('nav.items.help.label')}

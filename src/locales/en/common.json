@@ -116,6 +116,26 @@
     },
     "member": "team member"
   },
+  "notifications": {
+    "title": "Notifications",
+    "openNew": "Notifications: {{count}} new",
+    "empty": "Nothing new yet. New orders show up here the moment they come in.",
+    "markAll": "Mark all as read",
+    "unread": "Not read yet",
+    "open": "Open",
+    "allOrders": "Go to orders",
+    "desktopOn": "Get alerts on this computer",
+    "desktopHint": "A pop-up on screen even when you are on another tab or app.",
+    "desktopBlocked": "Alerts on this computer are blocked in the browser settings.",
+    "orderLine": "{{customer}}, {{city}} · {{total}} · {{method}}",
+    "shortLine": "{{customer}} · {{total}}",
+    "types": {
+      "order_placed": "New order #{{number}}",
+      "order_cancelled": "#{{number}} cancelled by the customer",
+      "refund_failed": "Refund failed for #{{number}}: send it from Razorpay",
+      "paid_sold_out": "#{{number}} paid after it sold out: money sent back"
+    }
+  },
   "layout": {
     "studioAdmin": "Studio admin",
     "adminMenu": "Admin",

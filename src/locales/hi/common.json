@@ -116,6 +116,26 @@
     },
     "member": "टीम मेंबर"
   },
+  "notifications": {
+    "title": "सूचनाएँ",
+    "openNew": "सूचनाएँ: {{count}} नई",
+    "empty": "अभी कुछ नया नहीं। नया ऑर्डर आते ही यहाँ दिखेगा।",
+    "markAll": "सब पढ़ा हुआ करें",
+    "unread": "अभी पढ़ा नहीं",
+    "open": "खोलें",
+    "allOrders": "ऑर्डर पर जाएँ",
+    "desktopOn": "इस कंप्यूटर पर अलर्ट पाएँ",
+    "desktopHint": "दूसरा टैब या ऐप खुला हो तब भी स्क्रीन पर पॉप-अप आएगा।",
+    "desktopBlocked": "ब्राउज़र की सेटिंग में इस कंप्यूटर के अलर्ट बंद हैं।",
+    "orderLine": "{{customer}}, {{city}} · {{total}} · {{method}}",
+    "shortLine": "{{customer}} · {{total}}",
+    "types": {
+      "order_placed": "नया ऑर्डर #{{number}}",
+      "order_cancelled": "#{{number}} ग्राहक ने कैंसल किया",
+      "refund_failed": "#{{number}} का रिफ़ंड नहीं हुआ: Razorpay से भेजें",
+      "paid_sold_out": "#{{number}} का पेमेंट सामान बिकने के बाद आया: पैसे वापस भेजे"
+    }
+  },
   "layout": {
     "studioAdmin": "स्टूडियो एडमिन",
     "adminMenu": "एडमिन",
