@@ -129,6 +129,7 @@
     "desktopBlocked": "Alerts on this computer are blocked in the browser settings.",
     "orderLine": "{{customer}}, {{city}} · {{total}} · {{method}}",
     "shortLine": "{{customer}} · {{total}}",
+    "returnLine": "{{customer}} · order #{{order}} · refund {{total}}",
     "stockLowLine": "Only {{count}} left. Add more stock soon.",
     "stockOutLine": "Shoppers cannot buy this size now. Add stock to sell it again.",
     "clearAll": "Clear all",
@@ -139,7 +140,9 @@
       "refund_failed": "Refund failed for #{{number}}: send it from Razorpay",
       "paid_sold_out": "#{{number}} paid after it sold out: money sent back",
       "stock_low": "Low stock: {{name}} · size {{size}}",
-      "stock_out": "Sold out: {{name}} · size {{size}}"
+      "stock_out": "Sold out: {{name}} · size {{size}}",
+      "return_requested": "Return asked: {{item}} ({{number}})",
+      "return_refund_failed": "Refund failed for return {{number}}: send it from Razorpay"
     }
   },
   "layout": {
@@ -256,7 +259,8 @@
     "pickup_scheduled": "Pickup booked",
     "picked_up": "To check",
     "completed": "Done",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "cancelled": "Withdrawn"
   },
   "noCategory": "No category",
   "loadFailed": "It didn’t load. Please try again.",

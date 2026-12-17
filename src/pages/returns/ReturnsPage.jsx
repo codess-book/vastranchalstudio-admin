@@ -11,7 +11,7 @@ import { usePageParam } from '@/lib/usePageParam';
 import { QueueTabs } from '@/components/ui/QueueTabs';
 import { SearchBox } from '@/components/ui/SearchBox';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { RETURNS_ONLINE, useReturns } from '@/features/returns/returnsApi';
+import { useReturns } from '@/features/returns/returnsApi';
 import { RETURN_TABS } from '@/features/returns/returnStatus';
 import { cn } from '@/utils/cn';
 import { timeAgo } from '@/utils/format';
@@ -37,21 +37,6 @@ export default function ReturnsPage() {
       },
       { replace: key === 'q' },
     );
-
-  if (!RETURNS_ONLINE) {
-    return (
-      <>
-        <PageHeader title={t('title')} description={t('offline.description')} />
-        <div className="border border-line bg-white">
-          <EmptyState
-            icon={<RotateCcw />}
-            title={t('offline.title')}
-            description={t('offline.text')}
-          />
-        </div>
-      </>
-    );
-  }
 
   return (
     <>

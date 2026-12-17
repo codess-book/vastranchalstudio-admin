@@ -237,9 +237,10 @@ function OrderView({ order }) {
             </section>
           )}
 
-          {order.returnRequest && (
+          {order.returns?.map((ret) => (
             <Link
-              to={`/returns/${order.returnRequest.id}`}
+              key={ret.id}
+              to={`/returns/${ret.id}`}
               className="flex items-center gap-3 border border-line bg-white p-4 shadow-card hover:border-gold"
             >
               <span className="grid size-10 place-items-center rounded-full bg-gold-light/60 text-gold-dark">
@@ -247,23 +248,19 @@ function OrderView({ order }) {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-ink">
-                  {t(
-                    order.returnRequest.items[0].action === 'exchange'
-                      ? 'detail.exchangeRequest'
-                      : 'detail.returnRequest',
-                    { id: order.returnRequest.id },
-                  )}
+                  {t('detail.returnRequest', { id: ret.id })}
+                  {` · ${order.items.find((i) => i.id === ret.lineId)?.name ?? ''} × ${ret.quantity}`}
                 </span>
                 <span className="block text-xs text-muted">
-                  {t(`common:returnStatus.${order.returnRequest.status}`)} ·{' '}
-                  {t('detail.opened', { when: timeAgo(order.returnRequest.createdAt) })}
+                  {t(`common:returnStatus.${ret.status}`)} ·{' '}
+                  {t('detail.opened', { when: timeAgo(Date.parse(ret.createdAt)) })}
                 </span>
               </span>
               <span className="text-xs font-medium tracking-[0.12em] text-gold-dark uppercase">
                 {t('common:actions.open')}
               </span>
             </Link>
-          )}
+          ))}
 
           <Card
             title={t('detail.itemsTitle', {

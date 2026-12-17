@@ -13,7 +13,6 @@ import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { StoredImage } from '@/components/media/StoredImage';
 import { CustomerMessage } from '@/components/orders/CustomerMessage';
-import { ShipModal } from '@/components/orders/ShipModal';
 import { Timeline } from '@/components/orders/Timeline';
 import { Outcome } from '@/components/returns/Outcome';
 import { ReturnStatusBadge } from '@/components/returns/ReturnStatusBadge';
@@ -32,8 +31,8 @@ import {
   useMarkPickedUp,
   useRejectReturn,
   useReturn,
-  useSwitchToRefund,
 } from '@/features/returns/returnsApi';
+import { actorName } from '@/features/orders/ordersApi';
 import { REJECT_REASONS, RETURN_STATUS } from '@/features/returns/returnStatus';
 import { formatDate, formatPrice } from '@/utils/format';
 
@@ -83,7 +82,8 @@ function RejectModal({ open, onOpenChange, ret }) {
             return;
           }
           reject.mutate(
-            { id: ret.id, reason, message: text },
+            // Only what the team typed: the email adds the reason itself.
+            { id: ret.id, reason, message: message.trim() },
             {
               onSuccess: () => {
                 toast.success(t('reject.done'));
@@ -132,16 +132,12 @@ function RejectModal({ open, onOpenChange, ret }) {
   );
 }
 
-/** Stage 3: the piece is back; refund it or send the new size. */
+/** Stage 3: the piece is back; check it, then send the money back. */
 function CheckPanel({ ret, onReject }) {
   const { t } = useTranslation('returns');
   const complete = useCompleteReturn();
-  const switchToRefund = useSwitchToRefund();
   const [restock, setRestock] = useState(true);
   const [reference, setReference] = useState('');
-  const [shipOpen, setShipOpen] = useState(false);
-  const item = ret.items[0];
-  const exchange = item.action === 'exchange';
   const first = ret.order.customer.name.split(' ')[0];
 
   const checklist = (
@@ -165,99 +161,17 @@ function CheckPanel({ ret, onReject }) {
     </button>
   );
 
-  if (exchange) {
-    const inStock = ret.exchangeStock > 0;
-    return (
-      <Panel
-        eyebrow={t('nextStep')}
-        title={t('check.exchangeTitle', { size: item.exchangeSize })}
-        message={
-          inStock
-            ? `Your exchange is on its way! Size ${item.exchangeSize} has been shipped.`
-            : null
-        }
-      >
-        {checklist}
-        {inStock ? (
-          <>
-            <p className="mb-4 text-sm text-ink">
-              <Trans
-                t={t}
-                i18nKey="check.inStock"
-                values={{ size: item.exchangeSize, count: ret.exchangeStock }}
-                count={ret.exchangeStock}
-                components={{ b: <span className="font-medium" /> }}
-              />
-            </p>
-            {restockBox}
-            <div className="flex flex-wrap items-center gap-4">
-              <Button variant="gold" onClick={() => setShipOpen(true)}>
-                {t('check.send', { size: item.exchangeSize })}
-              </Button>
-              {rejectLink}
-            </div>
-          </>
-        ) : (
-          <div className="space-y-3">
-            <p className="flex gap-2 bg-warning/10 px-3 py-2.5 text-sm text-warning">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-              {t('check.soldOut', { size: item.exchangeSize })}
-            </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Button
-                variant="gold"
-                loading={switchToRefund.isPending}
-                onClick={() =>
-                  switchToRefund.mutate(ret.id, {
-                    onSuccess: () => toast.success(t('check.switched')),
-                    onError,
-                  })
-                }
-              >
-                {t('check.refundInstead')}
-              </Button>
-              <Link
-                to={`/products/${item.productId}`}
-                className="text-sm text-gold-dark hover:underline"
-              >
-                {t('check.addStock')}
-              </Link>
-              {rejectLink}
-            </div>
-          </div>
-        )}
-        <ShipModal
-          open={shipOpen}
-          onOpenChange={setShipOpen}
-          title={t('check.send', { size: item.exchangeSize })}
-          description={t('check.shipHelp')}
-          confirmLabel={t('check.shipConfirm')}
-          customerText={`Your exchange is on its way! Size ${item.exchangeSize} has been shipped.`}
-          pending={complete.isPending}
-          onSubmit={(body) =>
-            complete.mutate(
-              { id: ret.id, restock, ...body },
-              {
-                onSuccess: () => {
-                  toast.success(t('exchangeSent'));
-                  setShipOpen(false);
-                },
-                onError,
-              },
-            )
-          }
-        />
-      </Panel>
-    );
-  }
-
   const original = ret.refundTo === 'original';
   const upi = ret.refundTo && !original && ret.refundTo !== 'ask' ? ret.refundTo : null;
   return (
     <Panel
       eyebrow={t('nextStep')}
       title={t('check.refundTitle', { amount: formatPrice(ret.refundAmount) })}
-      message={`Your refund of ${formatPrice(ret.refundAmount)} is done.${original ? ' It reaches your account in 5–7 working days.' : ''}`}
+      message={
+        original
+          ? `${formatPrice(ret.refundAmount)} is on its way to your original payment method (5–7 working days).`
+          : `${formatPrice(ret.refundAmount)} has been sent to your UPI ID.`
+      }
     >
       {checklist}
       {original ? (
@@ -312,26 +226,69 @@ function CheckPanel({ ret, onReject }) {
   );
 }
 
-function ReturnView({ ret }) {
+/** Done: the money and the stock, and anything still to do about the refund. */
+function DonePanel({ ret }) {
   const { t } = useTranslation('returns');
+  const refund = ret.refund;
+  const stuck = refund?.status === 'failed';
+  return (
+    <section
+      className={
+        stuck
+          ? 'border border-warning/40 bg-warning/10 p-5'
+          : 'border border-success/30 bg-success/5 p-5'
+      }
+    >
+      <p
+        className={`flex items-center gap-2 font-medium ${stuck ? 'text-warning' : 'text-success'}`}
+      >
+        {stuck ? <TriangleAlert className="size-4" /> : <CheckCircle2 className="size-4" />}{' '}
+        {t('steps.refunded')}
+      </p>
+      <p className="mt-1 text-sm text-ink">
+        {formatPrice(ret.refundAmount)}
+        {refund?.reference && (
+          <>
+            {` · ${t('done.reference')} `}
+            <span className="font-mono">{refund.reference}</span>
+          </>
+        )}
+      </p>
+      {refund?.status === 'pending' && (
+        <p className="mt-1 text-sm text-muted">{t('done.refundPending')}</p>
+      )}
+      {stuck && (
+        <p className="mt-1 text-sm text-warning">
+          {refund.attempts >= 3 ? t('done.refundFailed') : t('done.refundRetrying')}
+        </p>
+      )}
+      <p className="mt-1 text-sm text-muted">
+        {t(ret.restocked ? 'done.restocked' : 'done.notRestocked')}
+      </p>
+    </section>
+  );
+}
+
+function ReturnView({ ret }) {
+  // orders: for the names of who did each step (actorName).
+  const { t } = useTranslation(['returns', 'orders']);
   const approve = useApproveReturn();
   const pickedUp = useMarkPickedUp();
   const [rejectOpen, setRejectOpen] = useState(false);
   const item = ret.items[0];
-  const exchange = item.action === 'exchange';
   const late = ret.order.daysAfterDelivery > ret.returnDays;
 
   const reached = new Map(ret.history.map((h) => [h.status, h]));
   const flow =
-    ret.status === 'rejected'
+    ret.status === 'rejected' || ret.status === 'cancelled'
       ? ret.history.map((h) => h.status)
       : ['requested', 'pickup_scheduled', 'picked_up', 'completed'];
   const steps = flow.map((s) => ({
     key: s,
-    label: t(`steps.${s === 'completed' ? (exchange ? 'exchanged' : 'refunded') : s}`),
+    label: t(`steps.${s === 'completed' ? 'refunded' : s}`),
     at: reached.get(s)?.at,
-    by: reached.get(s)?.by,
-    tone: s === 'rejected' ? 'danger' : undefined,
+    by: reached.get(s) && actorName(reached.get(s).by, t),
+    tone: s === 'rejected' || s === 'cancelled' ? 'danger' : undefined,
   }));
 
   return (
@@ -345,7 +302,7 @@ function ReturnView({ ret }) {
       <div className="mt-3 mb-8">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-serif text-3xl font-light text-ink sm:text-4xl">
-            {t(exchange ? 'detail.exchange' : 'detail.return', { id: ret.id })}
+            {t('detail.return', { id: ret.id })}
           </h1>
           <ReturnStatusBadge status={ret.status} />
         </div>
@@ -440,24 +397,14 @@ function ReturnView({ ret }) {
             <CheckPanel ret={ret} onReject={() => setRejectOpen(true)} />
           )}
 
-          {ret.status === 'completed' && (
-            <section className="border border-success/30 bg-success/5 p-5">
-              <p className="flex items-center gap-2 font-medium text-success">
-                <CheckCircle2 className="size-4" />{' '}
-                {exchange ? t('exchangeSent') : t('steps.refunded')}
+          {ret.status === 'completed' && <DonePanel ret={ret} />}
+
+          {ret.status === 'cancelled' && (
+            <section className="border border-line bg-cream/50 p-5">
+              <p className="flex items-center gap-2 font-medium text-muted">
+                <XCircle className="size-4" /> {t('common:returnStatus.cancelled')}
               </p>
-              {ret.refund && (
-                <p className="mt-1 text-sm text-ink">
-                  {`${formatPrice(ret.refundAmount)} · ${t('done.reference')} `}
-                  <span className="font-mono">{ret.refund.reference}</span>
-                </p>
-              )}
-              {ret.exchangeShipment && (
-                <p className="mt-1 text-sm text-ink">
-                  {`${t('done.sentBy', { size: item.exchangeSize, courier: ret.exchangeShipment.courier })} · `}
-                  <span className="font-mono">{ret.exchangeShipment.trackingId}</span>
-                </p>
-              )}
+              <p className="mt-1 text-sm text-muted">{t('done.withdrawn')}</p>
             </section>
           )}
 
@@ -507,6 +454,30 @@ function ReturnView({ ret }) {
                 </p>
                 {item.note && (
                   <p className="text-sm text-muted">{t('item.note', { text: item.note })}</p>
+                )}
+                {ret.photos.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium tracking-wide text-muted uppercase">
+                      {t('item.photos', { count: ret.photos.length })}
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-2">
+                      {ret.photos.map((photo, index) => (
+                        <a
+                          key={photo.url}
+                          href={photo.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={t('item.openPhoto')}
+                        >
+                          <StoredImage
+                            src={photo.url}
+                            alt={t('item.photo', { n: index + 1 })}
+                            className="size-20 border border-line object-cover hover:border-gold"
+                          />
+                        </a>
+                      ))}
+                    </div>
+                  </div>
                 )}
                 <Outcome item={item} refundAmount={ret.refundAmount} />
                 {item.action === 'return' && ret.refundAmount < item.price * item.quantity && (

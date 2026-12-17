@@ -24,6 +24,11 @@ export const RETURN_STATUS = {
     tone: 'danger',
     customer: null,
   },
+  // The customer withdrew it before the pickup.
+  cancelled: {
+    tone: 'neutral',
+    customer: null,
+  },
 };
 
 /** Tabs on the Returns page; names in returns:tabs.<id || 'all'>. */
@@ -33,11 +38,20 @@ export const RETURN_TABS = [
   { id: 'picked_up' },
   { id: 'completed' },
   { id: 'rejected' },
+  { id: 'cancelled' },
   { id: '' },
 ];
 
 /** Why the customer is sending it back (chosen by them on the website). Words in returns:reasons. */
-export const RETURN_REASONS = ['size-small', 'size-large', 'colour', 'damaged', 'not-as-shown'];
+export const RETURN_REASONS = [
+  'size-small',
+  'size-large',
+  'not-as-pictured',
+  'quality',
+  'damaged',
+  'wrong-item',
+  'changed-mind',
+];
 
 /**
  * Why a request was turned down, stored as a code. Admin words in

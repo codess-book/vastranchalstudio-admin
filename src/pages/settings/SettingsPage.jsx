@@ -364,11 +364,6 @@ function ReturnsForm({ value }) {
               error={errors.returnDays}
               hint="7 is common for clothing in India."
             />
-            <Checkbox
-              label="Offer size exchanges as well as refunds"
-              checked={draft.exchanges}
-              onChange={set('exchanges')}
-            />
             <Input
               label="Refund reaches the customer in (working days)"
               value={draft.refundDays}

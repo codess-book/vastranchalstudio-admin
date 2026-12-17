@@ -11,11 +11,21 @@
     "all": "All"
   },
   "steps": {
-    "confirmed": { "action": "Confirm order" },
-    "packed": { "action": "Mark as packed" },
-    "shipped": { "action": "Hand to courier" },
-    "out_for_delivery": { "action": "Mark out for delivery" },
-    "delivered": { "action": "Mark as delivered" }
+    "confirmed": {
+      "action": "Confirm order"
+    },
+    "packed": {
+      "action": "Mark as packed"
+    },
+    "shipped": {
+      "action": "Hand to courier"
+    },
+    "out_for_delivery": {
+      "action": "Mark out for delivery"
+    },
+    "delivered": {
+      "action": "Mark as delivered"
+    }
   },
   "guidance": {
     "placed": "Check the items, sizes and address. If anything looks off, call the customer first.",
@@ -31,7 +41,10 @@
     "not_charged": "Not charged",
     "refund_due": "Refund due"
   },
-  "actors": { "customer": "Customer", "system": "System" },
+  "actors": {
+    "customer": "Customer",
+    "system": "System"
+  },
   "cancelReasons": {
     "out_of_stock": "Out of stock",
     "customer_asked": "Customer asked to cancel",
@@ -44,7 +57,10 @@
     "too_slow": "Delivery is too slow",
     "changed_mind": "Changed my mind"
   },
-  "search": { "label": "Search orders", "placeholder": "Order number, name, phone or coupon" },
+  "search": {
+    "label": "Search orders",
+    "placeholder": "Order number, name, phone or coupon"
+  },
   "filters": {
     "payment": "Payment",
     "allPayments": "All payments",
@@ -79,7 +95,10 @@
       "title": "Nothing on the way",
       "text": "Parcels with the courier show here until delivered."
     },
-    "other": { "title": "No orders here", "text": "Try another tab, or clear the search." }
+    "other": {
+      "title": "No orders here",
+      "text": "Try another tab, or clear the search."
+    }
   },
   "table": {
     "selectAll": "Select all on this page",
@@ -154,7 +173,6 @@
     "restocked": "The pieces were put back in stock.",
     "notRestocked": "Stock was not changed.",
     "returnRequest": "Return request {{id}}",
-    "exchangeRequest": "Exchange request {{id}}",
     "opened": "opened {{when}}",
     "itemsTitle": "Items ({{count}})",
     "size": "Size",

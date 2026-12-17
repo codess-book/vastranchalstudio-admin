@@ -129,6 +129,7 @@
     "desktopBlocked": "ब्राउज़र की सेटिंग में इस कंप्यूटर के अलर्ट बंद हैं।",
     "orderLine": "{{customer}}, {{city}} · {{total}} · {{method}}",
     "shortLine": "{{customer}} · {{total}}",
+    "returnLine": "{{customer}} · ऑर्डर #{{order}} · रिफ़ंड {{total}}",
     "stockLowLine": "सिर्फ़ {{count}} बचे हैं। जल्दी स्टॉक बढ़ाएँ।",
     "stockOutLine": "ग्राहक अब यह साइज़ नहीं ख़रीद सकते। फिर बेचने के लिए स्टॉक बढ़ाएँ।",
     "clearAll": "सब हटाएँ",
@@ -139,7 +140,9 @@
       "refund_failed": "#{{number}} का रिफ़ंड नहीं हुआ: Razorpay से भेजें",
       "paid_sold_out": "#{{number}} का पेमेंट सामान बिकने के बाद आया: पैसे वापस भेजे",
       "stock_low": "स्टॉक कम: {{name}} · साइज़ {{size}}",
-      "stock_out": "स्टॉक ख़त्म: {{name}} · साइज़ {{size}}"
+      "stock_out": "स्टॉक ख़त्म: {{name}} · साइज़ {{size}}",
+      "return_requested": "रिटर्न माँगा: {{item}} ({{number}})",
+      "return_refund_failed": "रिटर्न {{number}} का रिफ़ंड नहीं हुआ: Razorpay से भेजें"
     }
   },
   "layout": {
@@ -256,7 +259,8 @@
     "pickup_scheduled": "पिकअप बुक",
     "picked_up": "चेक करना है",
     "completed": "पूरा",
-    "rejected": "रिजेक्ट"
+    "rejected": "रिजेक्ट",
+    "cancelled": "वापस ली गई"
   },
   "noCategory": "कोई कैटेगरी नहीं",
   "loadFailed": "लोड नहीं हुआ। फिर से कोशिश करें।",

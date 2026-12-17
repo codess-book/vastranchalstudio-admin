@@ -171,5 +171,7 @@
   "ORDERS_REQUIRED": "Select at least one order.",
   "ORDERS_TOO_MANY": "Select at most 50 orders at a time.",
   "ORDER_STEP_INVALID": "That step isn’t possible for this order. Refresh the page.",
-  "CANCEL_REASON_REQUIRED": "Choose why it’s being cancelled."
+  "CANCEL_REASON_REQUIRED": "Choose why it’s being cancelled.",
+  "UTR_FORMAT": "Enter the UPI reference as shown in your UPI app (letters and numbers only).",
+  "PAYMENT_GATEWAY_DOWN": "Razorpay is not answering right now. Please try again in a minute."
 }

@@ -1,6 +1,6 @@
 {
-  "title": "Returns & exchanges",
-  "description": "Review each request, book the pickup, check the piece when it comes back, then refund or send the new size.",
+  "title": "Returns",
+  "description": "Review each request, book the pickup, check the piece when it comes back, then send the refund.",
   "tabsLabel": "Return stage",
   "tabs": {
     "requested": "To review",
@@ -8,20 +8,16 @@
     "picked_up": "To check",
     "completed": "Done",
     "rejected": "Rejected",
+    "cancelled": "Withdrawn",
     "all": "All"
   },
   "search": {
     "placeholder": "Return or order number, or name",
     "label": "Search returns"
   },
-  "offline": {
-    "description": "How returns and exchanges work for now.",
-    "title": "Returns come on WhatsApp for now",
-    "text": "Customers ask for a return or exchange on WhatsApp within 7 days of delivery. Check the photos there, arrange the pickup, and once the piece is back, send the refund: from Razorpay's dashboard for online payments, by UPI for Cash on Delivery. Returns will move here later."
-  },
   "empty": {
     "title": "Nothing here",
-    "requested": "No new requests. Customers can ask for a return or exchange within 7 days of delivery.",
+    "requested": "No new requests. Customers can ask for a return within 7 days of delivery.",
     "pickup_scheduled": "No pickups waiting.",
     "picked_up": "Nothing to check. Returned pieces show here once the courier brings them back.",
     "other": "Try another tab, or clear the search."
@@ -32,9 +28,11 @@
   "reasons": {
     "size-small": "Too small",
     "size-large": "Too large",
-    "colour": "Colour not as expected",
+    "not-as-pictured": "Looks different from the photos",
+    "quality": "Not happy with the quality",
     "damaged": "Damaged or faulty",
-    "not-as-shown": "Looks different from the photos"
+    "wrong-item": "Received the wrong item",
+    "changed-mind": "Changed their mind"
   },
   "rejectReasons": {
     "worn": "Tags removed or piece has been worn",
@@ -44,19 +42,17 @@
     "other": "Other"
   },
   "outcome": {
-    "exchange": "Exchange for <b>{{size}}</b>",
     "refund": "Refund <b>{{amount}}</b>"
   },
   "nextStep": "Next step",
   "back": "Returns",
-  "exchangeSent": "Exchange sent",
   "steps": {
     "requested": "Requested",
     "pickup_scheduled": "Pickup booked",
     "picked_up": "Picked up",
     "rejected": "Rejected",
     "refunded": "Refunded",
-    "exchanged": "New size sent"
+    "cancelled": "Withdrawn by the customer"
   },
   "reject": {
     "title": "Reject this request?",
@@ -75,16 +71,6 @@
     "stains": "No new stains, tears or smells",
     "restock": "Put the returned piece back in stock",
     "rejectLink": "Something’s wrong with it: reject",
-    "exchangeTitle": "Check the piece, then send size {{size}}",
-    "inStock_one": "Size {{size}}: <b>{{count}} in stock</b>",
-    "inStock_other": "Size {{size}}: <b>{{count}} in stock</b>",
-    "send": "Send size {{size}}",
-    "soldOut": "Size {{size}} is sold out. Give a refund instead, or add stock to the product first.",
-    "switched": "Changed to a refund",
-    "refundInstead": "Refund instead",
-    "addStock": "Add stock",
-    "shipHelp": "Pack the new size and enter the courier and tracking number.",
-    "shipConfirm": "Mark exchange as sent",
     "refundTitle": "Check the piece, then refund {{amount}}",
     "paidOnline": "They paid by {{method}}, so the money goes back the same way through Razorpay, automatically.",
     "paidCod": "This was cash on delivery, so send the money yourself by UPI and note the reference (UTR) here.",
@@ -97,7 +83,6 @@
     "refunded": "Refund recorded. Return closed."
   },
   "detail": {
-    "exchange": "Exchange {{id}}",
     "return": "Return {{id}}",
     "asked": "Asked {{date}} · order <order>#{{number}}</order>",
     "notFound": "Return not found",
@@ -124,9 +109,14 @@
   },
   "done": {
     "reference": "reference",
-    "sentBy": "Size {{size}} sent by {{courier}}",
     "reason": "Reason: {{reason}}",
-    "told": "Told the customer: “{{text}}”"
+    "told": "Told the customer: “{{text}}”",
+    "refundPending": "Refund started on Razorpay. It shows as done once the bank confirms (usually a few minutes to a day).",
+    "refundRetrying": "Razorpay refused the refund. We try again by ourselves every few minutes.",
+    "refundFailed": "Razorpay refused the refund 3 times. Please send it from the Razorpay dashboard (Payments → this payment → Refund).",
+    "restocked": "The piece is back in stock.",
+    "notRestocked": "The piece was not put back in stock.",
+    "withdrawn": "The customer withdrew this request before the pickup. Nothing to do."
   },
   "item": {
     "title": "What’s coming back",
@@ -134,7 +124,11 @@
     "reason": "Reason: “{{reason}}”",
     "note": "Customer wrote: “{{text}}”",
     "discount": "Price {{price}}, less {{less}} of the {{coupon}} discount on this piece.",
-    "coupon": "coupon"
+    "coupon": "coupon",
+    "photos_one": "Customer’s photo",
+    "photos_other": "Customer’s photos ({{count}})",
+    "openPhoto": "Open full size",
+    "photo": "Photo {{n}}"
   },
   "side": {
     "progress": "Progress",

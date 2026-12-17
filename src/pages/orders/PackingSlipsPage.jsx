@@ -121,8 +121,8 @@ function Slip({ order, settings }) {
           Thank you for shopping with {store.name}.
         </p>
         <p className="mt-1 text-center text-xs text-muted">
-          Need a different size? Request a return{returns.exchanges ? ' or exchange' : ''} within{' '}
-          {returns.returnDays} days at {store.website}/account/orders
+          Not the right fit? Request a return within {returns.returnDays} days at {store.website}
+          /account/orders
         </p>
       </div>
     </article>
