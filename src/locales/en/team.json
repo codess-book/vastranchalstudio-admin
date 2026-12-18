@@ -12,5 +12,91 @@
     "done": "Done",
     "button": "Share link",
     "message": "Hi {{name}}, you’re invited to the Vastranchal Studio team. Choose your password here (works once, for 7 days):\n{{link}}\n\nनमस्ते {{name}}, आपको Vastranchal Studio टीम में जोड़ा गया है। इस लिंक से अपना पासवर्ड बनाएं (एक ही बार, 7 दिन तक चलेगा)।"
+  },
+  "title": "Team",
+  "description": "Who can sign in to this admin, and what each person can do. Shoppers never see this.",
+  "people": "People",
+  "canSignIn_one": "{{count}} can sign in",
+  "canSignIn_other": "{{count}} can sign in",
+  "waiting_one": "{{count}} invite waiting",
+  "waiting_other": "{{count}} invites waiting",
+  "you": "(you)",
+  "whatCanDo": "What {{name}} can do",
+  "leaving": "Someone leaving? Turn off their sign-in rather than sharing your own password. Everyone signs in with their own email, so the order history always shows who did what.",
+  "status": {
+    "invited": "Invite sent {{when}} · hasn’t joined yet",
+    "off": "Sign-in turned off",
+    "me": "This is you",
+    "lastSignIn": "Last signed in {{when}}",
+    "never": "Not signed in yet"
+  },
+  "invite": {
+    "title": "Invite someone",
+    "description": "They get an email with a link to set their own password. The link works for 7 days.",
+    "name": "Their name",
+    "email": "Their email",
+    "emailHint": "The one they will sign in with. A Gmail address also lets them use “Sign in with Google”.",
+    "role": "What they can do",
+    "send": "Send invite",
+    "sent": "Invite sent to {{email}}",
+    "again": "Send again",
+    "sentAgain": "Invite sent again to {{email}}",
+    "cancel": "Cancel invite",
+    "cancelled": "Invite for {{name}} cancelled"
+  },
+  "role": {
+    "title": "Make {{name}} {{role}}?",
+    "description": "It starts from their next click. They don’t need to sign in again.",
+    "willBeAble": "{{name}} will be able to:",
+    "not": "Not: {{line}}",
+    "confirm": "Make {{role}}",
+    "done": "{{name}} is now {{role}}"
+  },
+  "off": {
+    "button": "Turn off",
+    "title": "Turn off {{name}}’s sign-in?",
+    "description": "{{name}} is signed out everywhere and can’t sign in again. Orders, returns and notes they handled stay as they are. You can turn them back on any time.",
+    "keep": "Keep access",
+    "confirm": "Turn off sign-in",
+    "done": "{{name}} can no longer sign in"
+  },
+  "on": {
+    "button": "Turn back on",
+    "done": "{{name}} can sign in again"
+  },
+  "guide": {
+    "title": "What each role can do",
+    "description": "Give each person the smallest role that lets them do their job.",
+    "can": "Can",
+    "cannot": "Can’t",
+    "staff": {
+      "example": "Packing and customer support",
+      "can": [
+        "Confirm, pack and ship orders",
+        "Handle returns",
+        "Look up customers and answer messages"
+      ],
+      "cannot": ["See sales totals", "Change products, the website or coupons"]
+    },
+    "manager": {
+      "example": "Runs the store day to day",
+      "can": [
+        "Everything staff can do",
+        "See sales and reports",
+        "Add and edit products, categories, stock and reviews",
+        "Change the website: banners, reels, lookbook, pages",
+        "Create coupons"
+      ],
+      "cannot": [
+        "Download the customer list",
+        "Change store settings",
+        "Add or remove team members"
+      ]
+    },
+    "super_admin": {
+      "example": "The business owner. Keep this to one or two people.",
+      "can": ["Everything, including store settings and this Team page"],
+      "cannot": []
+    }
   }
 }

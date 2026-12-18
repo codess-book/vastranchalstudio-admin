@@ -68,7 +68,9 @@ function walk(dir) {
   }
 }
 walk(join(src, 'features'));
-walk(join(src, 'demo'));
+// Pages and components can throw codes too.
+walk(join(src, 'pages'));
+walk(join(src, 'components'));
 
 if (problems.length) {
   console.error(`Locale check failed (${problems.length}):\n  ${problems.join('\n  ')}`);

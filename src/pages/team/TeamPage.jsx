@@ -9,9 +9,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Card, PageHeader } from '@/components/ui/PageHeader';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { ROLES } from '@/config/permissions';
 import {
-  ROLE_GUIDE,
   ROLE_IDS,
   useCancelInvite,
   useChangeRole,
@@ -24,10 +22,7 @@ import {
 import { cn } from '@/utils/cn';
 import { timeAgo } from '@/utils/format';
 
-/** "See sales" -> "see sales", to run a list into one sentence. */
-const lower = (line) => line.charAt(0).toLowerCase() + line.slice(1);
 const firstName = (name) => name.split(' ')[0];
-const roleLabel = (role) => ROLES[role]?.label ?? role;
 const initials = (name) =>
   name
     .split(' ')
@@ -36,44 +31,67 @@ const initials = (name) =>
     .join('')
     .toUpperCase();
 
+/** What a role can and can't do, in the admin language (team:guide.<role>). */
+function useRoles() {
+  const { t } = useTranslation('team');
+  return {
+    label: (role) => t(`common:roles.${role}.label`, { defaultValue: role }),
+    guide: (role) => ({
+      id: role,
+      example: t(`guide.${role}.example`),
+      can: t(`guide.${role}.can`, { returnObjects: true }),
+      cannot: t(`guide.${role}.cannot`, { returnObjects: true }),
+    }),
+  };
+}
+
 /** What each role can and can't do, side by side. */
 function RoleGuide() {
+  const { t } = useTranslation('team');
+  const roles = useRoles();
   return (
     <Card
-      title="What each role can do"
-      description="Give each person the smallest role that lets them do their job."
+      title={t('guide.title')}
+      description={t('guide.description')}
       bodyClassName="grid grid-cols-1 gap-5 md:grid-cols-3"
     >
-      {ROLE_GUIDE.map((role) => (
-        <div key={role.id} className="text-sm">
-          <p className="font-medium text-ink">{roleLabel(role.id)}</p>
-          <p className="mb-2 text-xs text-muted">{role.example}</p>
-          <ul className="space-y-1">
-            {role.can.map((line) => (
-              <li key={line} className="flex gap-2 text-ink">
-                <Check className="mt-0.5 size-4 shrink-0 text-success" aria-label="Can" />
-                {line}
-              </li>
-            ))}
-            {role.cannot.map((line) => (
-              <li key={line} className="flex gap-2 text-muted">
-                <Minus className="mt-0.5 size-4 shrink-0" aria-label="Can’t" />
-                {line}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      {ROLE_IDS.map((id) => {
+        const role = roles.guide(id);
+        return (
+          <div key={id} className="text-sm">
+            <p className="font-medium text-ink">{roles.label(id)}</p>
+            <p className="mb-2 text-xs text-muted">{role.example}</p>
+            <ul className="space-y-1">
+              {role.can.map((line) => (
+                <li key={line} className="flex gap-2 text-ink">
+                  <Check
+                    className="mt-0.5 size-4 shrink-0 text-success"
+                    aria-label={t('guide.can')}
+                  />
+                  {line}
+                </li>
+              ))}
+              {role.cannot.map((line) => (
+                <li key={line} className="flex gap-2 text-muted">
+                  <Minus className="mt-0.5 size-4 shrink-0" aria-label={t('guide.cannot')} />
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </Card>
   );
 }
 
 function RoleSelect({ value, onChange, ...props }) {
+  const roles = useRoles();
   return (
     <Select value={value} onChange={(e) => onChange(e.target.value)} {...props}>
       {ROLE_IDS.map((id) => (
         <option key={id} value={id}>
-          {roleLabel(id)}
+          {roles.label(id)}
         </option>
       ))}
     </Select>
@@ -81,6 +99,8 @@ function RoleSelect({ value, onChange, ...props }) {
 }
 
 function InviteModal({ onClose, onInvited }) {
+  const { t } = useTranslation('team');
+  const roles = useRoles();
   const invite = useInviteMember();
   const [form, setForm] = useState({ name: '', email: '', role: 'staff' });
   const [error, setError] = useState(null);
@@ -92,25 +112,25 @@ function InviteModal({ onClose, onInvited }) {
     e.preventDefault();
     invite.mutate(form, {
       onSuccess: (member) => {
-        toast.success(`Invite sent to ${member.email}`);
+        toast.success(t('invite.sent', { email: member.email }));
         onInvited(member);
       },
       onError: (err) => setError(err),
     });
   };
   const fieldError = (field) => (error?.field === field ? error.message : undefined);
-  const guide = ROLE_GUIDE.find((r) => r.id === form.role);
+  const guide = roles.guide(form.role);
 
   return (
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      title="Invite someone"
-      description="They get an email with a link to set their own password. The link works for 7 days."
+      title={t('invite.title')}
+      description={t('invite.description')}
     >
       <form onSubmit={submit} noValidate className="space-y-4">
         <Input
-          label="Their name"
+          label={t('invite.name')}
           value={form.name}
           onChange={(e) => set('name')(e.target.value)}
           error={fieldError('name')}
@@ -118,21 +138,21 @@ function InviteModal({ onClose, onInvited }) {
           autoFocus
         />
         <Input
-          label="Their email"
+          label={t('invite.email')}
           type="email"
           inputMode="email"
           value={form.email}
           onChange={(e) => set('email')(e.target.value)}
           error={fieldError('email')}
-          hint="The one they will sign in with. A Gmail address also lets them use “Sign in with Google”."
+          hint={t('invite.emailHint')}
           autoComplete="off"
         />
         <RoleSelect
-          label="What they can do"
+          label={t('invite.role')}
           value={form.role}
           onChange={set('role')}
           error={fieldError('role')}
-          hint={guide && `${guide.example}: ${guide.can.map(lower).join(', ')}.`}
+          hint={`${guide.example}: ${guide.can.join(', ')}.`}
         />
         {error && !error.field && (
           <p role="alert" className="text-sm text-danger">
@@ -141,10 +161,10 @@ function InviteModal({ onClose, onInvited }) {
         )}
         <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
+            {t('common:actions.cancel')}
           </Button>
           <Button type="submit" variant="gold" loading={invite.isPending}>
-            <Mail className="size-4" /> Send invite
+            <Mail className="size-4" /> {t('invite.send')}
           </Button>
         </div>
       </form>
@@ -154,17 +174,20 @@ function InviteModal({ onClose, onInvited }) {
 
 /** Confirms a role change, spelling out what it means for them. */
 function RoleModal({ member, role, onClose }) {
+  const { t } = useTranslation('team');
+  const roles = useRoles();
   const change = useChangeRole();
-  const guide = ROLE_GUIDE.find((r) => r.id === role);
+  const guide = roles.guide(role);
   const name = firstName(member.name);
+  const label = roles.label(role);
   return (
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      title={`Make ${name} ${roleLabel(role)}?`}
-      description="It starts from their next click. They don’t need to sign in again."
+      title={t('role.title', { name, role: label })}
+      description={t('role.description')}
     >
-      <p className="mb-2 text-sm font-medium text-ink">{name} will be able to:</p>
+      <p className="mb-2 text-sm font-medium text-ink">{t('role.willBeAble', { name })}</p>
       <ul className="mb-6 space-y-1 text-sm text-ink">
         {guide.can.map((line) => (
           <li key={line} className="flex gap-2">
@@ -175,13 +198,13 @@ function RoleModal({ member, role, onClose }) {
         {guide.cannot.map((line) => (
           <li key={line} className="flex gap-2 text-muted">
             <Minus className="mt-0.5 size-4 shrink-0" />
-            Not: {lower(line)}
+            {t('role.not', { line })}
           </li>
         ))}
       </ul>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="outline" onClick={onClose}>
-          Cancel
+          {t('common:actions.cancel')}
         </Button>
         <Button
           variant="gold"
@@ -191,7 +214,7 @@ function RoleModal({ member, role, onClose }) {
               { id: member.id, role },
               {
                 onSuccess: () => {
-                  toast.success(`${name} is now ${roleLabel(role)}`);
+                  toast.success(t('role.done', { name, role: label }));
                   onClose();
                 },
                 onError: (err) => {
@@ -202,7 +225,7 @@ function RoleModal({ member, role, onClose }) {
             )
           }
         >
-          Make {roleLabel(role)}
+          {t('role.confirm', { role: label })}
         </Button>
       </div>
     </Modal>
@@ -210,18 +233,19 @@ function RoleModal({ member, role, onClose }) {
 }
 
 function TurnOffModal({ member, onClose }) {
+  const { t } = useTranslation('team');
   const setActive = useSetActive();
   const name = firstName(member.name);
   return (
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      title={`Turn off ${name}’s sign-in?`}
-      description={`${name} is signed out everywhere and can’t sign in again. Orders, returns and notes they handled stay as they are. You can turn them back on any time.`}
+      title={t('off.title', { name })}
+      description={t('off.description', { name })}
     >
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="outline" onClick={onClose}>
-          Keep access
+          {t('off.keep')}
         </Button>
         <Button
           variant="primary"
@@ -231,7 +255,7 @@ function TurnOffModal({ member, onClose }) {
               { id: member.id, active: false },
               {
                 onSuccess: () => {
-                  toast.success(`${name} can no longer sign in`);
+                  toast.success(t('off.done', { name }));
                   onClose();
                 },
                 onError: (err) => {
@@ -242,26 +266,25 @@ function TurnOffModal({ member, onClose }) {
             )
           }
         >
-          Turn off sign-in
+          {t('off.confirm')}
         </Button>
       </div>
     </Modal>
   );
 }
 
-function statusLine(member) {
-  if (member.status === 'invited') {
-    return `Invite sent ${timeAgo(member.invitedAt)} · hasn’t joined yet`;
-  }
-  if (member.status === 'deactivated') return 'Sign-in turned off';
-  if (member.isMe) return 'This is you';
+function statusLine(member, t) {
+  if (member.status === 'invited') return t('status.invited', { when: timeAgo(member.invitedAt) });
+  if (member.status === 'deactivated') return t('status.off');
+  if (member.isMe) return t('status.me');
   return member.lastSignInAt
-    ? `Last signed in ${timeAgo(member.lastSignInAt)}`
-    : 'Not signed in yet';
+    ? t('status.lastSignIn', { when: timeAgo(member.lastSignInAt) })
+    : t('status.never');
 }
 
 function MemberRow({ member, onRole, onTurnOff, onShare }) {
   const { t } = useTranslation('team');
+  const roles = useRoles();
   const shareLink = useCreateInviteLink();
   const setActive = useSetActive();
   const resend = useResendInvite();
@@ -291,7 +314,9 @@ function MemberRow({ member, onRole, onTurnOff, onShare }) {
         <div className="min-w-0">
           <p className={cn('truncate font-medium', off ? 'text-muted' : 'text-ink')}>
             {member.name}
-            {member.isMe && <span className="ml-1.5 text-xs font-normal text-muted">(you)</span>}
+            {member.isMe && (
+              <span className="ml-1.5 text-xs font-normal text-muted">{t('you')}</span>
+            )}
           </p>
           <p className="truncate text-xs text-muted">{member.email}</p>
           <p
@@ -300,17 +325,17 @@ function MemberRow({ member, onRole, onTurnOff, onShare }) {
               invited ? 'font-medium text-gold-dark' : off ? 'text-danger' : 'text-muted',
             )}
           >
-            {statusLine(member)}
+            {statusLine(member, t)}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         {member.isMe || off ? (
-          <span className="px-2 text-sm text-ink">{roleLabel(member.role)}</span>
+          <span className="px-2 text-sm text-ink">{roles.label(member.role)}</span>
         ) : (
           <RoleSelect
-            aria-label={`What ${name} can do`}
+            aria-label={t('whatCanDo', { name })}
             value={member.role}
             onChange={(role) => role !== member.role && onRole(member, role)}
             className="w-32 sm:w-36"
@@ -325,12 +350,12 @@ function MemberRow({ member, onRole, onTurnOff, onShare }) {
               loading={resend.isPending}
               onClick={() =>
                 resend.mutate(member.id, {
-                  onSuccess: () => toast.success(`Invite sent again to ${member.email}`),
+                  onSuccess: () => toast.success(t('invite.sentAgain', { email: member.email })),
                   onError: fail,
                 })
               }
             >
-              Send again
+              {t('invite.again')}
             </Button>
             <Button
               size="sm"
@@ -351,18 +376,18 @@ function MemberRow({ member, onRole, onTurnOff, onShare }) {
               loading={cancel.isPending}
               onClick={() =>
                 cancel.mutate(member.id, {
-                  onSuccess: () => toast.success(`Invite for ${name} cancelled`),
+                  onSuccess: () => toast.success(t('invite.cancelled', { name })),
                   onError: fail,
                 })
               }
             >
-              Cancel invite
+              {t('invite.cancel')}
             </Button>
           </>
         )}
         {member.status === 'active' && !member.isMe && (
           <Button size="sm" variant="ghost" onClick={() => onTurnOff(member)}>
-            Turn off
+            {t('off.button')}
           </Button>
         )}
         {off && (
@@ -374,13 +399,13 @@ function MemberRow({ member, onRole, onTurnOff, onShare }) {
               setActive.mutate(
                 { id: member.id, active: true },
                 {
-                  onSuccess: () => toast.success(`${name} can sign in again`),
+                  onSuccess: () => toast.success(t('on.done', { name })),
                   onError: fail,
                 },
               )
             }
           >
-            Turn back on
+            {t('on.button')}
           </Button>
         )}
       </div>
@@ -389,7 +414,7 @@ function MemberRow({ member, onRole, onTurnOff, onShare }) {
 }
 
 export default function TeamPage() {
-  useTranslation('team'); // loads the words for the share box with the page
+  const { t } = useTranslation('team');
   const { data, isPending } = useTeam();
   const [inviting, setInviting] = useState(false);
   const [roleChange, setRoleChange] = useState(null);
@@ -402,21 +427,23 @@ export default function TeamPage() {
   return (
     <>
       <PageHeader
-        title="Team"
-        description="Who can sign in to this admin, and what each person can do. Shoppers never see this."
+        title={t('title')}
+        description={t('description')}
         actions={
           <Button variant="gold" onClick={() => setInviting(true)} className="shrink-0">
-            <UserPlus className="size-4" /> Invite someone
+            <UserPlus className="size-4" /> {t('invite.title')}
           </Button>
         }
       />
 
       <div className="space-y-6">
         <Card
-          title="People"
+          title={t('people')}
           description={
             data
-              ? `${active} can sign in${invited ? ` · ${invited} invite${invited === 1 ? '' : 's'} waiting` : ''}`
+              ? [t('canSignIn', { count: active }), invited > 0 && t('waiting', { count: invited })]
+                  .filter(Boolean)
+                  .join(' · ')
               : undefined
           }
           bodyClassName="p-0"
@@ -444,10 +471,7 @@ export default function TeamPage() {
 
         <RoleGuide />
 
-        <p className="text-xs text-muted">
-          Someone leaving? Turn off their sign-in rather than sharing your own password. Everyone
-          signs in with their own email, so the order history always shows who did what.
-        </p>
+        <p className="text-xs text-muted">{t('leaving')}</p>
       </div>
 
       {inviting && (

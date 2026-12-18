@@ -17,34 +17,7 @@ import { apiClient } from '@/services/api/apiClient';
  * (times in ms, like the rest of the admin).
  */
 
-/** What each role can do, in the words the owner sees when choosing one. */
-export const ROLE_GUIDE = [
-  {
-    id: 'staff',
-    can: ['Confirm, pack and ship orders', 'Handle returns', 'Look up customers'],
-    cannot: ['See sales totals', 'Change products, the website or coupons'],
-    example: 'Packing and customer support',
-  },
-  {
-    id: 'manager',
-    can: [
-      'Everything staff can do',
-      'See sales and reports',
-      'Add and edit products, categories and stock',
-      'Change the website: banners, reels, lookbook, pages',
-      'Create coupons',
-    ],
-    cannot: ['Download the customer list', 'Change store settings', 'Add or remove team members'],
-    example: 'Runs the store day to day',
-  },
-  {
-    id: 'super_admin',
-    can: ['Everything, including store settings and this Team page'],
-    cannot: [],
-    example: 'The business owner. Keep this to one or two people.',
-  },
-];
-
+/** Roles from least to most access. What each can do: team:guide.<role>. */
 export const ROLE_IDS = ['staff', 'manager', 'super_admin'];
 
 const ms = (iso) => (iso ? Date.parse(iso) : null);
