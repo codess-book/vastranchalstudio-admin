@@ -2,7 +2,7 @@ import { sized, sizedVideo, useImageSrc } from '@/features/media/mediaApi';
 import { cn } from '@/utils/cn';
 
 /**
- * A <video> for any saved video address (demo or Cloudinary). Cloudinary
+ * A <video> for any saved video address (Cloudinary). Cloudinary
  * videos play their phone-sized copy, the one shoppers get.
  */
 export function StoredVideo({ src, poster, className, ...props }) {

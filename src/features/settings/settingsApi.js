@@ -50,7 +50,7 @@ export const settingsKeys = { all: ['settings'] };
 export const useSettings = () =>
   useQuery({ queryKey: settingsKeys.all, queryFn: fetchSettings, staleTime: 5 * 60_000 });
 
-/** The settings outside React (demo sections still read them): cached, fetched once. */
+/** The settings outside React: cached, fetched once. */
 export const loadSettings = () =>
   queryClient.ensureQueryData({ queryKey: settingsKeys.all, queryFn: fetchSettings });
 

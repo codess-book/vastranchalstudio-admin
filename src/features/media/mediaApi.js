@@ -9,13 +9,8 @@ import { ApiError } from '@/services/api/apiError';
  * { url, publicId, width, height, duration, size }, with a cover photo taken
  * from one of their frames.
  *
- * Saved addresses: a Cloudinary https URL, or "demo:p1" (a bundled
- * placeholder) in sections still on demo data.
+ * Saved addresses are Cloudinary https URLs.
  */
-const bundled = {
-  ...import.meta.glob('/src/assets/demo/*.webp', { eager: true, import: 'default' }),
-  ...import.meta.glob('/src/assets/demo/reels/*.mp4', { eager: true, import: 'default' }),
-};
 
 const uploadFailed = (status, message) => new ApiError({ status, code: 'UPLOAD_FAILED', message });
 
@@ -217,10 +212,5 @@ export async function uploadVideo(file, { frame }, { onProgress } = {}) {
 
 /** Turns a saved photo or video address into something an <img> or <video> can show. */
 export function useImageSrc(url) {
-  if (!url) return null;
-  if (url.startsWith('demo:')) {
-    const key = `/src/assets/demo/${url.slice(5)}`;
-    return bundled[`${key}.webp`] ?? bundled[`${key}.mp4`] ?? null;
-  }
-  return url;
+  return url || null;
 }

@@ -3,7 +3,7 @@ import { sized, useImageSrc } from '@/features/media/mediaApi';
 import { cn } from '@/utils/cn';
 
 /**
- * An <img> for any saved photo address (demo, uploaded or Cloudinary).
+ * An <img> for any saved photo address (Cloudinary).
  * width: how wide it shows, in CSS pixels; Cloudinary photos are then sent
  * at that size (twice it, for sharp phone screens) instead of the original.
  */
