@@ -1,4 +1,5 @@
 import { Plus, TriangleAlert, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/Button';
@@ -20,27 +21,12 @@ import {
 import { useDraft } from '@/lib/useDraft';
 import { formatPrice } from '@/utils/format';
 
-const TABS = [
-  { id: 'store', label: 'Store details' },
-  { id: 'legal', label: 'Business & GST' },
-  { id: 'shipping', label: 'Delivery & COD' },
-  { id: 'returns', label: 'Returns' },
-  { id: 'topBar', label: 'Top bar' },
-  { id: 'customers', label: 'Customers' },
-  { id: 'pricing', label: 'Price helper' },
-];
-
-const SAVED = {
-  store: 'Store details saved',
-  legal: 'Business details saved',
-  shipping: 'Delivery rules saved',
-  returns: 'Return rules saved',
-  topBar: 'Top bar saved',
-  customers: 'Customer rules saved',
-};
+/** Tabs, left to right; words in settings:tabs.<id>, saved toasts in settings:saved.<id>. */
+const TABS = ['store', 'legal', 'shipping', 'returns', 'topBar', 'customers', 'pricing'];
 
 /** One settings tab: a form with its own save bar. */
 function SectionForm({ section, value, children }) {
+  const { t } = useTranslation('settings');
   const save = useSaveSettings();
   const form = useDraft(value);
   const submit = (e) => {
@@ -51,7 +37,7 @@ function SectionForm({ section, value, children }) {
         onSuccess: (clean) => {
           // Show what was stored (phone digits, lowercase email…).
           form.saved(clean);
-          toast.success(SAVED[section]);
+          toast.success(t(`saved.${section}`));
         },
         onError: (err) => {
           if (err.field) form.setErrors({ [err.field]: err.message });
@@ -74,44 +60,42 @@ function SectionForm({ section, value, children }) {
 }
 
 function StoreForm({ value }) {
+  const { t } = useTranslation('settings');
   return (
     <SectionForm section="store" value={value}>
       {({ draft, errors, set }) => (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card title="Your store" description="Shown in the website header, emails and slips.">
+          <Card title={t('store.card')} description={t('store.cardText')}>
             <div className="space-y-5">
               <Input
-                label="Store name"
+                label={t('store.name')}
                 value={draft.name}
                 onChange={set('name')}
                 error={errors.name}
                 maxLength={60}
               />
               <Input
-                label="Website address"
+                label={t('store.website')}
                 value={draft.website}
                 onChange={set('website')}
                 error={errors.website}
                 placeholder="vastranchalstudio.com"
-                hint="Printed on packing slips."
+                hint={t('store.websiteHint')}
               />
               <Input
-                label="Support hours"
+                label={t('store.hours')}
                 value={draft.supportHours}
                 onChange={set('supportHours')}
                 error={errors.supportHours}
-                placeholder="Mon to Sat, 10 am to 7 pm"
-                hint="On the Contact page."
+                placeholder={t('store.hoursPlaceholder')}
+                hint={t('store.hoursHint')}
               />
             </div>
           </Card>
-          <Card
-            title="How customers reach you"
-            description="On the Contact page, the website footer and order emails."
-          >
+          <Card title={t('store.reach')} description={t('store.reachText')}>
             <div className="space-y-5">
               <Input
-                label="Phone"
+                label={t('store.phone')}
                 type="tel"
                 inputMode="numeric"
                 value={draft.phone}
@@ -119,35 +103,37 @@ function StoreForm({ value }) {
                 error={errors.phone}
                 hint={
                   draft.phone && !errors.phone
-                    ? `Shows as ${formatPhone(draft.phone.replace(/\D/g, '').slice(-10))}`
-                    : '10-digit mobile number.'
+                    ? t('store.phoneShows', {
+                        phone: formatPhone(draft.phone.replace(/\D/g, '').slice(-10)),
+                      })
+                    : t('store.phoneHint')
                 }
               />
               <Input
-                label="WhatsApp number"
+                label={t('store.whatsapp')}
                 type="tel"
                 inputMode="numeric"
                 value={draft.whatsapp}
                 onChange={set('whatsapp')}
                 error={errors.whatsapp}
-                hint="The green “Chat on WhatsApp” button opens a chat with this number."
+                hint={t('store.whatsappHint')}
               />
               <Input
-                label="Support email"
+                label={t('store.email')}
                 type="email"
                 value={draft.email}
                 onChange={set('email')}
                 error={errors.email}
                 placeholder="hello@vastranchalstudio.com"
-                hint="Needed before launch: payment providers ask for it."
+                hint={t('store.emailHint')}
               />
               <Input
-                label="Instagram name"
+                label={t('store.instagram')}
                 value={draft.instagram}
                 onChange={set('instagram')}
                 error={errors.instagram}
                 placeholder="vastranchal.studio"
-                hint="Just the name, without @. Used for the Instagram links and the reels section."
+                hint={t('store.instagramHint')}
               />
             </div>
           </Card>
@@ -158,6 +144,7 @@ function StoreForm({ value }) {
 }
 
 function LegalForm({ value }) {
+  const { t } = useTranslation('settings');
   return (
     <SectionForm section="legal" value={value}>
       {({ draft, setDraft, errors, setErrors, set }) => {
@@ -167,13 +154,10 @@ function LegalForm({ value }) {
         };
         return (
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card
-              title="Registered business"
-              description="Printed on GST invoices and the policy pages. Check with your CA."
-            >
+            <Card title={t('legal.card')} description={t('legal.cardText')}>
               <div className="space-y-5">
                 <Input
-                  label="Registered business name"
+                  label={t('legal.name')}
                   value={draft.businessName}
                   onChange={set('businessName')}
                   error={errors.businessName}
@@ -187,42 +171,42 @@ function LegalForm({ value }) {
                   error={errors.gstin}
                   maxLength={15}
                   placeholder="23ABCDE1234F1Z5"
-                  hint="15 letters and numbers, from your GST certificate."
+                  hint={t('legal.gstinHint')}
                 />
                 <Input
-                  label="Address"
+                  label={t('legal.address')}
                   value={draft.address.line1}
                   onChange={setAddress('line1')}
                   error={errors.line1}
-                  placeholder="Shop / building, street"
+                  placeholder={t('legal.addressPlaceholder')}
                 />
                 <Input
-                  label="Address, second line (optional)"
+                  label={t('legal.address2')}
                   value={draft.address.line2}
                   onChange={setAddress('line2')}
                   error={errors.line2}
-                  placeholder="Area, landmark"
+                  placeholder={t('legal.address2Placeholder')}
                 />
                 <div className="grid gap-4 sm:grid-cols-3">
                   <Input
-                    label="City"
+                    label={t('legal.city')}
                     value={draft.address.city}
                     onChange={setAddress('city')}
                     error={errors.city}
                   />
                   <Select
-                    label="State"
+                    label={t('legal.state')}
                     value={draft.address.state}
                     onChange={setAddress('state')}
                     error={errors.state}
                   >
-                    <option value="">Choose…</option>
+                    <option value="">{t('legal.choose')}</option>
                     {INDIAN_STATES.map((s) => (
                       <option key={s}>{s}</option>
                     ))}
                   </Select>
                   <Input
-                    label="Pincode"
+                    label={t('legal.pincode')}
                     inputMode="numeric"
                     maxLength={6}
                     value={draft.address.pincode}
@@ -230,25 +214,19 @@ function LegalForm({ value }) {
                     error={errors.pincode}
                   />
                 </div>
-                <p className="text-xs text-muted">
-                  The state decides the GST on invoices: same state as the customer means CGST +
-                  SGST, another state means IGST.
-                </p>
+                <p className="text-xs text-muted">{t('legal.stateNote')}</p>
               </div>
             </Card>
-            <Card
-              title="Grievance officer"
-              description="Indian e-commerce rules ask every online store to name one person who handles complaints. Shown on the Contact page."
-            >
+            <Card title={t('legal.grievance')} description={t('legal.grievanceText')}>
               <div className="space-y-5">
                 <Input
-                  label="Name"
+                  label={t('legal.grievanceName')}
                   value={draft.grievanceName}
                   onChange={set('grievanceName')}
                   error={errors.grievanceName}
                 />
                 <Input
-                  label="Email"
+                  label={t('legal.grievanceEmail')}
                   type="email"
                   value={draft.grievanceEmail}
                   onChange={set('grievanceEmail')}
@@ -264,26 +242,24 @@ function LegalForm({ value }) {
 }
 
 function ShippingForm({ value }) {
+  const { t } = useTranslation('settings');
   return (
     <SectionForm section="shipping" value={value}>
       {({ draft, errors, set }) => (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card
-            title="Delivery charge"
-            description="Used at checkout, and quoted on the Shipping policy and FAQs."
-          >
+          <Card title={t('shipping.card')} description={t('shipping.cardText')}>
             <div className="space-y-5">
               <Input
-                label="Free delivery on orders from (₹)"
+                label={t('shipping.freeFrom')}
                 type="number"
                 min={0}
                 value={draft.freeShippingMin}
                 onChange={set('freeShippingMin')}
                 error={errors.freeShippingMin}
-                hint="0 means delivery is always free."
+                hint={t('shipping.freeFromHint')}
               />
               <Input
-                label="Delivery charge below that (₹)"
+                label={t('shipping.fee')}
                 type="number"
                 min={0}
                 value={draft.shippingFee}
@@ -292,31 +268,34 @@ function ShippingForm({ value }) {
               />
               <p className="bg-cream px-4 py-3 text-sm text-ink">
                 {Number(draft.freeShippingMin) === 0
-                  ? 'Shoppers see: Free delivery on every order.'
-                  : `Shoppers see: Free delivery above ${formatPrice(Number(draft.freeShippingMin) || 0)}, otherwise ${formatPrice(Number(draft.shippingFee) || 0)}.`}
+                  ? t('shipping.seesAlwaysFree')
+                  : t('shipping.sees', {
+                      min: formatPrice(Number(draft.freeShippingMin) || 0),
+                      fee: formatPrice(Number(draft.shippingFee) || 0),
+                    })}
               </p>
             </div>
           </Card>
           <div className="space-y-6">
-            <Card title="Cash on delivery">
+            <Card title={t('shipping.cod')}>
               <div className="space-y-5">
                 <Checkbox
-                  label="Offer cash on delivery"
+                  label={t('shipping.codOn')}
                   checked={draft.codEnabled}
                   onChange={set('codEnabled')}
                 />
                 <Input
-                  label="Largest order for cash on delivery (₹)"
+                  label={t('shipping.codLimit')}
                   type="number"
                   min={500}
                   value={draft.codLimit}
                   onChange={set('codLimit')}
                   error={errors.codLimit}
                   disabled={!draft.codEnabled}
-                  hint="Bigger orders must be paid online. Couriers usually allow up to ₹10,000–₹50,000."
+                  hint={t('shipping.codLimitHint')}
                 />
                 <Input
-                  label="Extra charge for cash on delivery (₹)"
+                  label={t('shipping.codFee')}
                   type="number"
                   min={0}
                   max={500}
@@ -324,17 +303,14 @@ function ShippingForm({ value }) {
                   onChange={set('codFee')}
                   error={errors.codFee}
                   disabled={!draft.codEnabled}
-                  hint="Added only when the customer chooses cash on delivery. It covers the courier's COD fee and parcels refused at the door, and nudges people to pay online. Most stores keep ₹49–₹99. 0 means no charge."
+                  hint={t('shipping.codFeeHint')}
                 />
               </div>
             </Card>
-            <Card
-              title="Delivery time"
-              description="Promised on product pages and the Shipping policy."
-            >
+            <Card title={t('shipping.time')} description={t('shipping.timeText')}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="Packed and sent within (hours)"
+                  label={t('shipping.dispatch')}
                   type="number"
                   min={1}
                   value={draft.dispatchHours}
@@ -342,7 +318,7 @@ function ShippingForm({ value }) {
                   error={errors.dispatchHours}
                 />
                 <Input
-                  label="Delivered in (working days)"
+                  label={t('shipping.days')}
                   value={draft.deliveryDays}
                   onChange={set('deliveryDays')}
                   error={errors.deliveryDays}
@@ -358,32 +334,29 @@ function ShippingForm({ value }) {
 }
 
 function ReturnsForm({ value }) {
+  const { t } = useTranslation('settings');
   return (
     <SectionForm section="returns" value={value}>
       {({ draft, errors, set }) => (
-        <Card
-          title="Returns and refunds"
-          description="Used when customers ask for a return, on the Returns page you work from, and quoted on the policy pages and packing slips."
-          className="max-w-2xl"
-        >
+        <Card title={t('returns.card')} description={t('returns.cardText')} className="max-w-2xl">
           <div className="space-y-5">
             <Input
-              label="Customers can ask for a return within (days after delivery)"
+              label={t('returns.days')}
               type="number"
               min={1}
               max={30}
               value={draft.returnDays}
               onChange={set('returnDays')}
               error={errors.returnDays}
-              hint="7 is common for clothing in India."
+              hint={t('returns.daysHint')}
             />
             <Input
-              label="Refund reaches the customer in (working days)"
+              label={t('returns.refundDays')}
               value={draft.refundDays}
               onChange={set('refundDays')}
               error={errors.refundDays}
               placeholder="5–7"
-              hint="After the returned piece passes your check."
+              hint={t('returns.refundDaysHint')}
             />
           </div>
         </Card>
@@ -393,6 +366,7 @@ function ReturnsForm({ value }) {
 }
 
 function TopBarForm({ value }) {
+  const { t } = useTranslation('settings');
   return (
     <SectionForm section="topBar" value={value}>
       {({ draft, setDraft, errors, setErrors }) => {
@@ -402,26 +376,23 @@ function TopBarForm({ value }) {
         };
         return (
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card
-              title="Messages in the top bar"
-              description="The thin dark strip above the menu on every page. With more than one, they take turns."
-            >
+            <Card title={t('topBar.card')} description={t('topBar.cardText')}>
               <div className="space-y-3">
                 {draft.messages.map((m, i) => (
                   <div key={i} className="flex items-start gap-2">
                     <Input
-                      label={`Message ${i + 1}`}
+                      label={t('topBar.message', { n: i + 1 })}
                       labelClassName="sr-only"
                       className="flex-1"
                       value={m}
                       onChange={(e) => setMessage(i, e.target.value)}
                       error={errors[`messages.${i}`]}
                       maxLength={60}
-                      placeholder="e.g. Free delivery above ₹999"
+                      placeholder={t('topBar.placeholder')}
                     />
                     <button
                       type="button"
-                      aria-label={`Remove message ${i + 1}`}
+                      aria-label={t('topBar.remove', { n: i + 1 })}
                       disabled={draft.messages.length === 1}
                       onClick={() =>
                         setDraft((d) => ({ messages: d.messages.filter((_, k) => k !== i) }))
@@ -439,16 +410,16 @@ function TopBarForm({ value }) {
                     size="sm"
                     onClick={() => setDraft((d) => ({ messages: [...d.messages, ''] }))}
                   >
-                    <Plus className="size-4" /> Add a message
+                    <Plus className="size-4" /> {t('topBar.add')}
                   </Button>
                 )}
               </div>
             </Card>
-            <Card title="Preview">
+            <Card title={t('topBar.preview')}>
               <div className="bg-espresso px-4 py-2.5 text-center text-[11px] tracking-[0.18em] text-cream/90 uppercase">
-                {draft.messages.filter(Boolean).join('  ·  ') || 'Your message'}
+                {draft.messages.filter(Boolean).join('  ·  ') || t('topBar.yours')}
               </div>
-              <p className="mt-2 text-xs text-muted">Short messages read best: under 40 letters.</p>
+              <p className="mt-2 text-xs text-muted">{t('topBar.short')}</p>
             </Card>
           </div>
         );
@@ -458,18 +429,19 @@ function TopBarForm({ value }) {
 }
 
 function CustomersForm({ value }) {
+  const { t } = useTranslation('settings');
   return (
     <SectionForm section="customers" value={value}>
       {({ draft, errors, set }) => (
-        <Card title="Top customers" className="max-w-2xl">
+        <Card title={t('customers.card')} className="max-w-2xl">
           <Input
-            label="A top customer has spent at least (₹)"
+            label={t('customers.topSpend')}
             type="number"
             min={1000}
             value={draft.topSpend}
             onChange={set('topSpend')}
             error={errors.topSpend}
-            hint="After refunds. They get the “Top” tag in Customers, so you can thank them or send them offers first."
+            hint={t('customers.topSpendHint')}
           />
         </Card>
       )}
@@ -479,6 +451,7 @@ function CustomersForm({ value }) {
 
 /** The costs behind the price helper on the product page (never shown to shoppers). */
 function PricingForm({ value }) {
+  const { t } = useTranslation('settings');
   return (
     <SectionForm section="pricing" value={value}>
       {({ draft, errors, set }) => {
@@ -489,14 +462,10 @@ function PricingForm({ value }) {
           roundTo: draft.roundTo,
         });
         return (
-          <Card
-            title="What one order costs you"
-            description="The product page uses these to suggest a selling price. Customers never see them. Rough numbers are fine; update them when Razorpay or Shiprocket rates change."
-            className="max-w-2xl"
-          >
+          <Card title={t('pricing.card')} description={t('pricing.cardText')} className="max-w-2xl">
             <div className="space-y-5">
               <Input
-                label="Razorpay fee, with its GST (%)"
+                label={t('pricing.gateway')}
                 type="number"
                 step="0.01"
                 min={0}
@@ -504,34 +473,34 @@ function PricingForm({ value }) {
                 value={draft.gatewayPercent}
                 onChange={set('gatewayPercent')}
                 error={errors.gatewayPercent}
-                hint="Standard plan: 2% + 18% GST on it = 2.36%. See your Razorpay dashboard for your rate."
+                hint={t('pricing.gatewayHint')}
               />
               <Input
-                label="Shiprocket charge for one parcel (₹)"
+                label={t('pricing.ship')}
                 type="number"
                 min={0}
                 value={draft.shipCost}
                 onChange={set('shipCost')}
                 error={errors.shipCost}
-                hint="Check Shiprocket's rate calculator from your pickup pincode for a 0.5 kg parcel, with GST. Take a far city, not the nearest."
+                hint={t('pricing.shipHint')}
               />
               <Input
-                label="Packing for one order (₹)"
+                label={t('pricing.pack')}
                 type="number"
                 min={0}
                 value={draft.packCost}
                 onChange={set('packCost')}
                 error={errors.packCost}
-                hint="Box or courier bag, tissue, tag, thank-you card, tape."
+                hint={t('pricing.packHint')}
               />
-              <Select label="Round prices to" value={draft.roundTo} onChange={set('roundTo')}>
+              <Select label={t('pricing.round')} value={draft.roundTo} onChange={set('roundTo')}>
                 <option value="99">₹…99 (₹1,599, ₹1,699)</option>
                 <option value="49">₹…49 or ₹…99 (₹1,649, ₹1,699)</option>
-                <option value="none">Exact rupee</option>
+                <option value="none">{t('pricing.exact')}</option>
               </Select>
               {example && (
                 <p className="bg-cream px-4 py-3 text-sm text-ink">
-                  {`Example: to keep ₹1,500 for a piece, the helper suggests ${formatPrice(example)}.`}
+                  {t('pricing.example', { price: formatPrice(example) })}
                 </p>
               )}
             </div>
@@ -553,32 +522,30 @@ const FORMS = {
 };
 
 export default function SettingsPage() {
+  const { t } = useTranslation('settings');
   const [params, setParams] = useSearchParams();
-  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'store';
+  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'store';
   const { data, isPending } = useSettings();
   const missing = data ? missingForLaunch(data) : [];
   const Form = FORMS[tab];
 
   return (
     <>
-      <PageHeader
-        title="Settings"
-        description="Your store’s details and rules. The website, checkout, policy pages and packing slips all use these, so they always agree."
-      />
+      <PageHeader title={t('title')} description={t('description')} />
       {missing.length > 0 && (
         <div className="mb-6 flex gap-3 border border-warning/30 bg-warning/5 px-4 py-3 text-sm text-ink">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
           <p>
-            Before the store goes live, fill in:{' '}
+            {t('missing')}{' '}
             {missing.map((m, i) => (
-              <span key={m.label}>
+              <span key={m.id}>
                 {i > 0 && ', '}
                 <button
                   type="button"
                   onClick={() => setParams({ tab: m.section })}
                   className="font-medium underline underline-offset-2 hover:text-gold-dark"
                 >
-                  {m.label}
+                  {t(`missingItems.${m.id}`)}
                 </button>
               </span>
             ))}
@@ -587,8 +554,8 @@ export default function SettingsPage() {
         </div>
       )}
       <QueueTabs
-        label="Settings section"
-        tabs={TABS}
+        label={t('tabsLabel')}
+        tabs={TABS.map((id) => ({ id, label: t(`tabs.${id}`) }))}
         value={tab}
         onChange={(id) => setParams(id === 'store' ? {} : { tab: id })}
       />

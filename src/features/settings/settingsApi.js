@@ -29,13 +29,11 @@ export async function saveSettings(section, body) {
 export function missingForLaunch(settings) {
   const { store, legal } = settings;
   return [
-    !store.email && { section: 'store', label: 'Support email' },
-    !legal.address.line1 && { section: 'legal', label: 'Business address' },
-    !legal.gstin && { section: 'legal', label: 'GSTIN' },
-    !(legal.grievanceName && legal.grievanceEmail) && {
-      section: 'legal',
-      label: 'Grievance officer',
-    },
+    // Words in settings:missingItems.<id>.
+    !store.email && { section: 'store', id: 'email' },
+    !legal.address.line1 && { section: 'legal', id: 'address' },
+    !legal.gstin && { section: 'legal', id: 'gstin' },
+    !(legal.grievanceName && legal.grievanceEmail) && { section: 'legal', id: 'grievance' },
   ].filter(Boolean);
 }
 
