@@ -10,6 +10,7 @@ import { SaveBar } from '@/components/ui/SaveBar';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { INDIAN_STATES } from '@/config/indianStates';
+import { suggestPrice } from '@/config/pricing';
 import {
   formatPhone,
   missingForLaunch,
@@ -26,6 +27,7 @@ const TABS = [
   { id: 'returns', label: 'Returns' },
   { id: 'topBar', label: 'Top bar' },
   { id: 'customers', label: 'Customers' },
+  { id: 'pricing', label: 'Price helper' },
 ];
 
 const SAVED = {
@@ -313,6 +315,17 @@ function ShippingForm({ value }) {
                   disabled={!draft.codEnabled}
                   hint="Bigger orders must be paid online. Couriers usually allow up to ₹10,000–₹50,000."
                 />
+                <Input
+                  label="Extra charge for cash on delivery (₹)"
+                  type="number"
+                  min={0}
+                  max={500}
+                  value={draft.codFee}
+                  onChange={set('codFee')}
+                  error={errors.codFee}
+                  disabled={!draft.codEnabled}
+                  hint="Added only when the customer chooses cash on delivery. It covers the courier's COD fee and parcels refused at the door, and nudges people to pay online. Most stores keep ₹49–₹99. 0 means no charge."
+                />
               </div>
             </Card>
             <Card
@@ -464,6 +477,71 @@ function CustomersForm({ value }) {
   );
 }
 
+/** The costs behind the price helper on the product page (never shown to shoppers). */
+function PricingForm({ value }) {
+  return (
+    <SectionForm section="pricing" value={value}>
+      {({ draft, errors, set }) => {
+        const example = suggestPrice(1500, {
+          gatewayPercent: Number(draft.gatewayPercent) || 0,
+          shipCost: Number(draft.shipCost) || 0,
+          packCost: Number(draft.packCost) || 0,
+          roundTo: draft.roundTo,
+        });
+        return (
+          <Card
+            title="What one order costs you"
+            description="The product page uses these to suggest a selling price. Customers never see them. Rough numbers are fine; update them when Razorpay or Shiprocket rates change."
+            className="max-w-2xl"
+          >
+            <div className="space-y-5">
+              <Input
+                label="Razorpay fee, with its GST (%)"
+                type="number"
+                step="0.01"
+                min={0}
+                max={10}
+                value={draft.gatewayPercent}
+                onChange={set('gatewayPercent')}
+                error={errors.gatewayPercent}
+                hint="Standard plan: 2% + 18% GST on it = 2.36%. See your Razorpay dashboard for your rate."
+              />
+              <Input
+                label="Shiprocket charge for one parcel (₹)"
+                type="number"
+                min={0}
+                value={draft.shipCost}
+                onChange={set('shipCost')}
+                error={errors.shipCost}
+                hint="Check Shiprocket's rate calculator from your pickup pincode for a 0.5 kg parcel, with GST. Take a far city, not the nearest."
+              />
+              <Input
+                label="Packing for one order (₹)"
+                type="number"
+                min={0}
+                value={draft.packCost}
+                onChange={set('packCost')}
+                error={errors.packCost}
+                hint="Box or courier bag, tissue, tag, thank-you card, tape."
+              />
+              <Select label="Round prices to" value={draft.roundTo} onChange={set('roundTo')}>
+                <option value="99">₹…99 (₹1,599, ₹1,699)</option>
+                <option value="49">₹…49 or ₹…99 (₹1,649, ₹1,699)</option>
+                <option value="none">Exact rupee</option>
+              </Select>
+              {example && (
+                <p className="bg-cream px-4 py-3 text-sm text-ink">
+                  {`Example: to keep ₹1,500 for a piece, the helper suggests ${formatPrice(example)}.`}
+                </p>
+              )}
+            </div>
+          </Card>
+        );
+      }}
+    </SectionForm>
+  );
+}
+
 const FORMS = {
   store: StoreForm,
   legal: LegalForm,
@@ -471,6 +549,7 @@ const FORMS = {
   returns: ReturnsForm,
   topBar: TopBarForm,
   customers: CustomersForm,
+  pricing: PricingForm,
 };
 
 export default function SettingsPage() {

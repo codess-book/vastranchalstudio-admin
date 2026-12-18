@@ -3,8 +3,16 @@
   "description": "Everything you sell: photos, prices, sizes and stock. Changes show on the website as soon as you save.",
   "add": "Add product",
   "tabsLabel": "Show products",
-  "tabs": { "all": "All", "active": "Live", "draft": "Drafts", "hidden": "Hidden" },
-  "search": { "placeholder": "Search by name", "label": "Search products" },
+  "tabs": {
+    "all": "All",
+    "active": "Live",
+    "draft": "Drafts",
+    "hidden": "Hidden"
+  },
+  "search": {
+    "placeholder": "Search by name",
+    "label": "Search products"
+  },
   "filters": {
     "category": "Category",
     "allCategories": "All categories",
@@ -34,7 +42,12 @@
   },
   "edited": "edited {{when}}",
   "colours": "Colours",
-  "badges": { "none": "None", "New": "New", "Sale": "Sale", "Limited": "Limited" },
+  "badges": {
+    "none": "None",
+    "New": "New",
+    "Sale": "Sale",
+    "Limited": "Limited"
+  },
   "actions": {
     "more": "More actions for {{name}}",
     "view": "See it on the website",
@@ -62,7 +75,11 @@
     "more": "One more of {{size}}",
     "pieces": "Pieces in stock, size {{size}}",
     "remove": "Remove size {{size}}",
-    "note": { "soldOut": "Sold out", "low": "Running low", "ok": "In stock" },
+    "note": {
+      "soldOut": "Sold out",
+      "low": "Running low",
+      "ok": "In stock"
+    },
     "waiting_one": "{{count}} shopper is waiting for this size. Add stock and they can be told it’s back.",
     "waiting_other": "{{count}} shoppers are waiting for this size. Add stock and they can be told it’s back.",
     "newPlaceholder": "Another size, e.g. 3XL",
@@ -92,7 +109,10 @@
     "add": "Add photos",
     "drop": "Click or drop here"
   },
-  "preview": { "photoHere": "Your main photo shows here", "name": "Product name" },
+  "preview": {
+    "photoHere": "Your main photo shows here",
+    "name": "Product name"
+  },
   "where": {
     "category": "{{name}} page, and {{group}}",
     "categoryPage": "Its category page",
@@ -188,9 +208,32 @@
       "previewHelp": "How it looks in the shop. Point at it to see the 2nd photo.",
       "where": "Where it shows"
     },
-    "bar": { "addLive": "Add and make live", "saveDraft": "Save draft" },
+    "bar": {
+      "addLive": "Add and make live",
+      "saveDraft": "Save draft"
+    },
     "leaveHelp": "Your changes to this product will be lost.",
     "notFound": "Product not found",
     "backToList": "Back to products"
+  },
+  "helper": {
+    "title": "Price helper: what should I charge?",
+    "intro": "Type how much you want to keep for one piece. The helper adds Razorpay’s fee, shipping and packing (and GST if you have a GSTIN), and suggests a selling price.",
+    "wantLabel": "I want to keep (₹ per piece)",
+    "wantPlaceholder": "e.g. 1500",
+    "wantHint": "After all costs: what reaches your bank for this piece.",
+    "setPrice": "Set the selling price to",
+    "use": "Use {{price}}",
+    "used": "This is the price now",
+    "atPrice": "At {{price}}, for one piece",
+    "customerPays": "Customer pays",
+    "fee": "Razorpay fee",
+    "gst": "GST {{rate}}% (goes to the government)",
+    "ship": "Shiprocket shipping",
+    "pack": "Packing",
+    "keep": "You keep",
+    "empty": "Enter a selling price above, or what you want to keep, to see where the money goes.",
+    "notesNoGst": "Counted as if paid online with free delivery, the usual worst case. COD orders pay their own COD charge. Change the costs in <settings>Settings → Price helper</settings>.",
+    "notesGst": "Counted as if paid online with free delivery, the usual worst case. GST is taken out because your store has a GSTIN. COD orders pay their own COD charge. Change the costs in <settings>Settings → Price helper</settings>."
   }
 }

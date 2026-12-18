@@ -201,6 +201,7 @@
     "shipping": "Shipping",
     "notFound": "Order not found",
     "loadFailed": "It didn’t load. Please try again.",
-    "back": "Back to orders"
+    "back": "Back to orders",
+    "codFee": "Cash on delivery charge"
   }
 }

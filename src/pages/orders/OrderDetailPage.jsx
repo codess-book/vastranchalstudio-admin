@@ -323,6 +323,12 @@ function OrderView({ order }) {
                   {order.shipping ? formatPrice(order.shipping) : t('detail.free')}
                 </dd>
               </div>
+              {order.codFee > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-muted">{t('detail.codFee')}</dt>
+                  <dd className="tabular-nums">{formatPrice(order.codFee)}</dd>
+                </div>
+              )}
               <div className="flex justify-between border-t border-line pt-2 text-base font-semibold">
                 <dt>{t('detail.total')}</dt>
                 <dd className="tabular-nums">{formatPrice(order.total)}</dd>

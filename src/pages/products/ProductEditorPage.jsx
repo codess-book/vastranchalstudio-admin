@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useBlocker, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { PhotoManager } from '@/components/products/PhotoManager';
+import { PriceHelper } from '@/components/products/PriceHelper';
 import { ProductActions } from '@/components/products/ProductActions';
 import { ProductStatusBadge } from '@/components/products/ProductBits';
 import { ProductCardPreview, WhereItShows } from '@/components/products/ProductPreview';
@@ -381,6 +382,9 @@ function ProductForm({ product }) {
               </div>
               <div className="mt-5">
                 <PriceSummary price={watched.price} mrp={watched.mrp} />
+              </div>
+              <div className="mt-5">
+                <PriceHelper price={watched.price} />
               </div>
             </FormSection>
 

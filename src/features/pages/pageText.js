@@ -25,6 +25,7 @@ export const FILL_INS = [
   },
   { key: 'shippingFee', label: 'Delivery charge', value: (s) => rupees(s.shipping.shippingFee) },
   { key: 'codLimit', label: 'Largest COD order', value: (s) => rupees(s.shipping.codLimit) },
+  { key: 'codFee', label: 'Cash on delivery charge', value: (s) => rupees(s.shipping.codFee ?? 0) },
   {
     key: 'dispatchHours',
     label: 'Sent within (hours)',
