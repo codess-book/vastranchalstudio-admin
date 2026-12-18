@@ -112,11 +112,10 @@
     "reason": "Reason: {{reason}}",
     "told": "Told the customer: “{{text}}”",
     "refundPending": "Refund started on Razorpay. It shows as done once the bank confirms (usually a few minutes to a day).",
-    "refundRetrying": "Razorpay refused the refund. We try again by ourselves every few minutes.",
-    "refundFailed": "Razorpay refused the refund 3 times. Please send it from the Razorpay dashboard (Payments → this payment → Refund).",
     "restocked": "The piece is back in stock.",
     "notRestocked": "The piece was not put back in stock.",
-    "withdrawn": "The customer withdrew this request before the pickup. Nothing to do."
+    "withdrawn": "The customer withdrew this request before the pickup. Nothing to do.",
+    "outside": "Sent outside Razorpay by the team (UPI / bank)."
   },
   "item": {
     "title": "What’s coming back",

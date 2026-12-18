@@ -54,6 +54,8 @@ export const markPickedUp = (id) => post(id, 'picked-up');
 /** The piece passed the check: restock it (optional) and send the money back. */
 export const completeReturn = (id, { restock = true, reference }) =>
   post(id, 'complete', { restock, reference: reference?.trim() || undefined });
+/** Razorpay refused the refund: the team sent it by UPI / bank; its transaction number. */
+export const refundedOutside = (id, reference) => post(id, 'refunded-outside', { reference });
 export const rejectReturn = (id, { reason, message = '' }) =>
   post(id, 'reject', { reason, message: message.trim() });
 
@@ -105,4 +107,6 @@ export const useApproveReturn = () => useReturnMutation((id) => approveReturn(id
 export const useMarkPickedUp = () => useReturnMutation((id) => markPickedUp(id));
 export const useCompleteReturn = () =>
   useReturnMutation(({ id, ...body }) => completeReturn(id, body));
+export const useReturnRefundedOutside = () =>
+  useReturnMutation(({ id, reference }) => refundedOutside(id, reference));
 export const useRejectReturn = () => useReturnMutation(({ id, ...body }) => rejectReturn(id, body));

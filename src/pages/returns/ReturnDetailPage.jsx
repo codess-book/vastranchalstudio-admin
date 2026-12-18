@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { StoredImage } from '@/components/media/StoredImage';
 import { CustomerMessage } from '@/components/orders/CustomerMessage';
 import { Timeline } from '@/components/orders/Timeline';
+import { OutsideRefund } from '@/components/orders/OutsideRefund';
 import { Outcome } from '@/components/returns/Outcome';
 import { ReturnStatusBadge } from '@/components/returns/ReturnStatusBadge';
 import { Button } from '@/components/ui/Button';
@@ -31,6 +32,7 @@ import {
   useMarkPickedUp,
   useRejectReturn,
   useReturn,
+  useReturnRefundedOutside,
 } from '@/features/returns/returnsApi';
 import { actorName } from '@/features/orders/ordersApi';
 import { REJECT_REASONS, RETURN_STATUS } from '@/features/returns/returnStatus';
@@ -229,6 +231,7 @@ function CheckPanel({ ret, onReject }) {
 /** Done: the money and the stock, and anything still to do about the refund. */
 function DonePanel({ ret }) {
   const { t } = useTranslation('returns');
+  const outside = useReturnRefundedOutside();
   const refund = ret.refund;
   const stuck = refund?.status === 'failed';
   return (
@@ -258,10 +261,16 @@ function DonePanel({ ret }) {
         <p className="mt-1 text-sm text-muted">{t('done.refundPending')}</p>
       )}
       {stuck && (
-        <p className="mt-1 text-sm text-warning">
-          {refund.attempts >= 3 ? t('done.refundFailed') : t('done.refundRetrying')}
-        </p>
+        <div className="mt-3">
+          <OutsideRefund
+            id={ret.id}
+            amount={ret.refundAmount}
+            attempts={refund.attempts}
+            mutation={outside}
+          />
+        </div>
       )}
+      {refund?.outside && <p className="mt-1 text-sm text-muted">{t('done.outside')}</p>}
       <p className="mt-1 text-sm text-muted">
         {t(ret.restocked ? 'done.restocked' : 'done.notRestocked')}
       </p>

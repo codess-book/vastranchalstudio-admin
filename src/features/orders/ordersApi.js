@@ -105,6 +105,12 @@ export async function cancelOrder(id, { reason, note = '', restock = true }) {
   return toOrder(data);
 }
 
+/** Razorpay refused the refund: the team sent it by UPI / bank; its transaction number. */
+export async function refundedOutside(id, reference) {
+  const { data } = await apiClient.post(`/admin/orders/${id}/refunded-outside`, { reference });
+  return toOrder(data);
+}
+
 export async function addOrderNote(id, text) {
   const { data } = await apiClient.post(`/admin/orders/${id}/notes`, { text: text.trim() });
   return data;
@@ -172,4 +178,6 @@ function useOrderMutation(fn) {
 export const useAdvanceOrder = () => useOrderMutation(({ id, ...body }) => advanceOrder(id, body));
 export const useAdvanceOrders = () => useOrderMutation(({ ids, to }) => advanceOrders(ids, to));
 export const useCancelOrder = () => useOrderMutation(({ id, ...body }) => cancelOrder(id, body));
+export const useRefundedOutside = () =>
+  useOrderMutation(({ id, reference }) => refundedOutside(id, reference));
 export const useAddOrderNote = () => useOrderMutation(({ id, text }) => addOrderNote(id, text));

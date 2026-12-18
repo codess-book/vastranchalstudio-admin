@@ -25,12 +25,14 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { Card } from '@/components/ui/PageHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Notes } from '@/components/ui/Notes';
+import { OutsideRefund } from '@/components/orders/OutsideRefund';
 import { COD_CALL_ABOVE } from '@/features/dashboard/dashboardApi';
 import {
   useAddOrderNote,
   useAdvanceOrder,
   useCancelOrder,
   useOrder,
+  useRefundedOutside,
 } from '@/features/orders/ordersApi';
 import {
   canCancel,
@@ -137,6 +139,7 @@ function OrderView({ order }) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const ship = useAdvanceOrder();
   const cancel = useCancelOrder();
+  const refundedOutside = useRefundedOutside();
   const paymentTone = PAYMENT_STATUS[order.paymentStatus].tone;
   const cancelled = order.status === 'cancelled';
 
@@ -352,6 +355,16 @@ function OrderView({ order }) {
                 </span>
               </span>
             </div>
+            {order.paymentStatus === 'refund_due' && order.refund?.status === 'failed' && (
+              <div className="border-t border-line p-4">
+                <OutsideRefund
+                  id={order.id}
+                  amount={order.total}
+                  attempts={order.refund.attempts}
+                  mutation={refundedOutside}
+                />
+              </div>
+            )}
           </Card>
 
           <OrderNotes order={order} />

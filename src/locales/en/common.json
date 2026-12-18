@@ -335,5 +335,19 @@
     "altHelp": "Read out to people who can’t see the photo, and helps Google show it. Write it in English.",
     "choose": "Click to choose a photo, or drop it here",
     "types": "JPG, PNG or WebP, up to {{max}} MB"
+  },
+  "outsideRefund": {
+    "title": "Razorpay could not send this refund",
+    "retrying": "Razorpay refused this refund. We try again by ourselves every few minutes; if it keeps failing, send it yourself:",
+    "text": "{{amount}} is owed to the customer.",
+    "step1": "First check the Razorpay dashboard (Payments → this payment): if a refund is shown there, do nothing here.",
+    "step2": "Send the money to the customer yourself by UPI or bank transfer (ask them for their UPI ID on WhatsApp).",
+    "step3": "Type the transaction number (UTR) from your UPI or bank app below.",
+    "utr": "UPI / bank reference (UTR)",
+    "utrPlaceholder": "12-digit number from your UPI app",
+    "button": "Mark as refunded",
+    "required": "Type the transaction number.",
+    "done": "Refund recorded. It will not be sent again.",
+    "warning": "Once marked, the website never tries this refund on Razorpay again, so the customer cannot be paid twice."
   }
 }
