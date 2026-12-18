@@ -32,10 +32,19 @@
   "notify": {
     "title_one": "Tell {{count}} shopper?",
     "title_other": "Tell {{count}} shoppers?",
-    "description": "Each one gets this WhatsApp message, with a link to the product.",
-    "send": "Send message",
-    "sent_one": "Message sent to {{count}} shopper",
-    "sent_other": "Message sent to {{count}} shoppers"
+    "description": "Shoppers who left an email get one right away. For WhatsApp you get a ready-made chat for each number next.",
+    "preview": "Good news! {{name}} in size {{size}} is back in stock at {{store}}. Shop it before it sells out again.",
+    "send": "Tell them",
+    "sent_one": "{{count}} shopper marked as told",
+    "sent_other": "{{count}} shoppers marked as told",
+    "doneTitle_one": "{{count}} shopper told",
+    "doneTitle_other": "{{count}} shoppers told",
+    "emailed_one": "{{count}} email sent by itself.",
+    "emailed_other": "{{count}} emails sent by themselves.",
+    "noEmails": "Nobody left an email, so no emails went out.",
+    "whatsappSteps": "Now tap WhatsApp for each number and press Send. The message and product link are already typed in.",
+    "opened": "Opened",
+    "close": "Done"
   },
   "size": "Size {{size}}",
   "left_one": "{{count}} left",

@@ -66,12 +66,76 @@ function StockBox({ row }) {
   );
 }
 
-/** The WhatsApp message shoppers get, shown before sending. */
+/**
+ * Telling shoppers a size is back: those who left an email get one by
+ * itself; for WhatsApp the team taps each person's ready-made chat and
+ * presses Send (sending automatically needs the paid WhatsApp Business API).
+ */
 function NotifyModal({ row, onClose }) {
   const { t } = useTranslation('stock');
   const notify = useNotifyWaiting();
   const store = useSettings().data?.store;
-  const message = `Good news! ${row.name} in size ${row.size} is back in stock at ${store?.name ?? 'our store'}. Tap to shop before it sells out again: ${store?.website ?? ''}`;
+  const [result, setResult] = useState(null);
+  const [opened, setOpened] = useState(() => new Set());
+  const message = t('notify.preview', {
+    name: row.name,
+    size: row.size,
+    store: store?.name ?? 'our store',
+  });
+
+  if (result) {
+    return (
+      <Modal
+        open
+        onOpenChange={(open) => !open && onClose()}
+        title={t('notify.doneTitle', { count: result.notified })}
+        description={
+          result.emailed ? t('notify.emailed', { count: result.emailed }) : t('notify.noEmails')
+        }
+      >
+        {result.whatsapp.length > 0 && (
+          <>
+            <p className="mb-3 text-sm text-ink">{t('notify.whatsappSteps')}</p>
+            <ul className="mb-6 max-h-72 space-y-2 overflow-y-auto">
+              {result.whatsapp.map((w) => (
+                <li
+                  key={w.phone}
+                  className="flex items-center justify-between gap-3 border border-line px-3 py-2"
+                >
+                  <span className="text-sm tabular-nums text-ink">+91 {w.phone}</span>
+                  <Button
+                    as="a"
+                    href={w.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    size="sm"
+                    variant={opened.has(w.phone) ? 'outline' : 'gold'}
+                    onClick={() => setOpened((all) => new Set(all).add(w.phone))}
+                  >
+                    {opened.has(w.phone) ? (
+                      <>
+                        <Check className="size-4" /> {t('notify.opened')}
+                      </>
+                    ) : (
+                      <>
+                        <MessageCircle className="size-4" /> WhatsApp
+                      </>
+                    )}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <div className="flex justify-end">
+          <Button variant="outline" onClick={onClose}>
+            {t('notify.close')}
+          </Button>
+        </div>
+      </Modal>
+    );
+  }
+
   return (
     <Modal
       open
@@ -93,9 +157,9 @@ function NotifyModal({ row, onClose }) {
             notify.mutate(
               { productId: row.productId, size: row.size },
               {
-                onSuccess: ({ notified }) => {
-                  toast.success(t('notify.sent', { count: notified }));
-                  onClose();
+                onSuccess: (data) => {
+                  toast.success(t('notify.sent', { count: data.notified }));
+                  setResult(data);
                 },
                 onError: (e) => {
                   toast.error(e.message);
@@ -105,7 +169,7 @@ function NotifyModal({ row, onClose }) {
             )
           }
         >
-          <MessageCircle className="size-4" /> {t('notify.send')}
+          <BellRing className="size-4" /> {t('notify.send')}
         </Button>
       </div>
     </Modal>
