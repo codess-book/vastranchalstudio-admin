@@ -54,6 +54,10 @@
         "label": "Stock alerts",
         "hint": "Shoppers waiting for a sold-out size to come back."
       },
+      "reviews": {
+        "label": "Reviews",
+        "hint": "Approve shoppers’ reviews before they show on product pages."
+      },
       "website": {
         "label": "Your website",
         "hint": "A map of every photo and text on the website, and where to change it."
@@ -148,8 +152,11 @@
       "stock_out": "Sold out: {{name}} · size {{size}}",
       "return_requested": "Return asked: {{item}} ({{number}})",
       "return_refund_failed": "Refund failed for return {{number}}: send it from Razorpay",
-      "contact_message": "New message from {{name}}"
-    }
+      "contact_message": "New message from {{name}}",
+      "review_pending": "New review from {{name}}"
+    },
+    "reviewLine_one": "{{product}} · {{count}} star",
+    "reviewLine_other": "{{product}} · {{count}} stars"
   },
   "layout": {
     "studioAdmin": "Studio admin",
@@ -401,5 +408,30 @@
     },
     "whatsappHello": "Hi {{name}}, this is {{store}} about your message ({{number}}).",
     "mailSubject": "Your message {{number}} — {{store}}"
+  },
+  "reviews": {
+    "title": "Reviews",
+    "description": "Reviews shoppers wrote on product pages. Only approved ones show on the website and count in the stars.",
+    "tabsLabel": "Reviews by status",
+    "tabs": {
+      "pending": "Waiting",
+      "approved": "Live",
+      "rejected": "Rejected",
+      "all": "All"
+    },
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "size": "Size {{size}}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "hide": "Take down",
+    "moved": {
+      "approved": "Approved. It shows on the product page now.",
+      "rejected": "Kept off the website.",
+      "pending": "Back to waiting."
+    },
+    "empty": "No reviews here",
+    "emptyPending": "Nothing waiting. New reviews from product pages show up here first.",
+    "emptyOther": "Nothing in this tab yet."
   }
 }

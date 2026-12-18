@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Settings,
   Shirt,
+  Star,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -46,6 +47,7 @@ export const NAV_GROUPS = [
       { key: 'products', to: '/products', icon: Shirt, permission: P.PRODUCTS },
       { key: 'categories', to: '/categories', icon: FolderTree, permission: P.CATEGORIES },
       { key: 'stockAlerts', to: '/stock-alerts', icon: BellRing, permission: P.PRODUCTS },
+      { key: 'reviews', to: '/reviews', icon: Star, permission: P.PRODUCTS },
     ],
   },
   {

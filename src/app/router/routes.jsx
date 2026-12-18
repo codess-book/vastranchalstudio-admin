@@ -85,6 +85,11 @@ export const router = createBrowserRouter([
                 ],
               },
               {
+                path: 'reviews',
+                handle: { nav: '/reviews' },
+                lazy: page(() => import('@/pages/reviews/ReviewsPage')),
+              },
+              {
                 path: 'messages',
                 handle: { nav: '/messages' },
                 children: [

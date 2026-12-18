@@ -8,6 +8,7 @@ import {
   PackageX,
   Mail,
   RotateCcw,
+  Star,
   TriangleAlert,
   Undo2,
   X,
@@ -35,21 +36,24 @@ const ICONS = {
   return_requested: RotateCcw,
   return_refund_failed: CircleAlert,
   contact_message: Mail,
+  review_pending: Star,
 };
 
 const isStock = (n) => n.type.startsWith('stock_');
 
 /** Where a notification leads: its order, or the product to restock. */
 const linkFor = (n) =>
-  n.message
-    ? `/messages/${n.message.number}`
-    : n.returnRequest
-      ? `/returns/${n.returnRequest.number}`
-      : n.order
-        ? `/orders/${n.order.id}`
-        : n.product
-          ? `/products/${n.product.id}`
-          : '/orders';
+  n.type === 'review_pending'
+    ? '/reviews'
+    : n.message
+      ? `/messages/${n.message.number}`
+      : n.returnRequest
+        ? `/returns/${n.returnRequest.number}`
+        : n.order
+          ? `/orders/${n.order.id}`
+          : n.product
+            ? `/products/${n.product.id}`
+            : '/orders';
 
 /** The words for one notification, in the admin language. */
 function useWords() {
@@ -63,6 +67,15 @@ function useWords() {
           n.type === 'stock_out'
             ? t('notifications.stockOutLine')
             : t('notifications.stockLowLine', { count: p.stock }),
+      };
+    }
+    if (n.type === 'review_pending') {
+      return {
+        title: t('notifications.types.review_pending', { name: n.data?.customer ?? '' }),
+        body: t('notifications.reviewLine', {
+          product: n.product?.name ?? '',
+          count: n.product?.stock ?? 0,
+        }),
       };
     }
     if (n.message) {
