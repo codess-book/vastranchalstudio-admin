@@ -453,6 +453,12 @@ function OrderView({ order }) {
                 {order.courier.name === 'other' ? t('ship.otherCourier') : order.courier.name}
               </p>
               <p className="mt-0.5 font-mono text-sm text-muted">{order.courier.trackingId}</p>
+              {order.invoice && (
+                <p className="mt-3 border-t border-line pt-3 text-sm text-muted">
+                  {t('detail.invoiceNo')}{' '}
+                  <span className="font-mono text-ink">{order.invoice.number}</span>
+                </p>
+              )}
             </Card>
           )}
         </aside>
