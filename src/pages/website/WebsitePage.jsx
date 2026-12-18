@@ -1,10 +1,11 @@
+import { Trans, useTranslation } from 'react-i18next';
 import { ArrowRight, ExternalLink, Image, Lightbulb, Play, Sparkles, Type } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { env } from '@/config/env';
-import { HOME_SECTIONS, KIND_LABELS, OTHER_PAGES } from '@/config/websiteMap';
+import { useWebsiteMap } from '@/config/websiteMap';
 import { cn } from '@/utils/cn';
 
 const KIND_STYLES = {
@@ -15,6 +16,7 @@ const KIND_STYLES = {
 };
 
 function KindChip({ kind }) {
+  const { kindLabel } = useWebsiteMap();
   const { icon: Icon, className } = KIND_STYLES[kind];
   return (
     <span
@@ -23,7 +25,7 @@ function KindChip({ kind }) {
         className,
       )}
     >
-      <Icon className="size-3" /> {KIND_LABELS[kind]}
+      <Icon className="size-3" /> {kindLabel(kind)}
     </span>
   );
 }
@@ -147,6 +149,7 @@ const WIRES = {
 };
 
 function PageDrawing({ selected, onSelect }) {
+  const { home } = useWebsiteMap();
   return (
     <div className="mx-auto w-full max-w-72 border border-line bg-white p-2 shadow-soft">
       <div className="mb-2 flex items-center gap-1 px-1">
@@ -156,7 +159,7 @@ function PageDrawing({ selected, onSelect }) {
         <span className="ml-2 h-2.5 flex-1 rounded-full bg-cream" />
       </div>
       <ol className="space-y-1">
-        {HOME_SECTIONS.map((section, index) => {
+        {home.map((section, index) => {
           const Wire = WIRES[section.id];
           const active = selected === section.id;
           return (
@@ -192,6 +195,7 @@ function PageDrawing({ selected, onSelect }) {
 }
 
 function SectionCard({ section, index, active, onSelect }) {
+  const { t } = useTranslation('website');
   return (
     <li
       id={`section-${section.id}`}
@@ -225,19 +229,24 @@ function SectionCard({ section, index, active, onSelect }) {
         <div className="space-y-4 border-t border-line bg-cream/40 px-5 py-4 sm:pl-17">
           {section.size && (
             <p className="text-sm text-ink">
-              <span className="font-medium">Best size: </span>
+              <span className="font-medium">{t('website:bestSize')} </span>
               {section.size}
             </p>
           )}
           {section.kind === 'auto' && (
             <p className="text-sm text-ink">
-              Nothing to upload here: it updates by itself. To change what shows, go to{' '}
-              <span className="font-medium">{section.editLabel}</span>.
+              <Trans
+                t={t}
+                i18nKey="website:nothingToUploadHereIt"
+                values={{ place: section.editLabel }}
+                components={{ b: <span className="font-medium" /> }}
+              />
             </p>
           )}
           <div className="flex flex-wrap gap-2">
             <Button as={Link} to={section.editTo} size="sm">
-              {section.kind === 'auto' ? 'Open' : 'Change it'}: {section.editLabel}
+              {section.kind === 'auto' ? t('website:open') : t('website:changeIt')}:{' '}
+              {section.editLabel}
               <ArrowRight className="size-3.5" />
             </Button>
             <Button
@@ -248,7 +257,7 @@ function SectionCard({ section, index, active, onSelect }) {
               size="sm"
               variant="outline"
             >
-              See it live <ExternalLink className="size-3.5" />
+              {t('website:seeItLive')} <ExternalLink className="size-3.5" />
             </Button>
           </div>
         </div>
@@ -258,7 +267,9 @@ function SectionCard({ section, index, active, onSelect }) {
 }
 
 export default function WebsitePage() {
-  const [selected, setSelected] = useState(HOME_SECTIONS[2].id);
+  const { t } = useTranslation('website');
+  const { home, other } = useWebsiteMap();
+  const [selected, setSelected] = useState(home[2].id);
 
   const select = (id) => {
     setSelected(id);
@@ -270,8 +281,8 @@ export default function WebsitePage() {
   return (
     <>
       <PageHeader
-        title="Your website"
-        description="Every photo, video and text on your website, and where to change it. Tap a part of the home page to see what it is."
+        title={t('website:yourWebsite')}
+        description={t('website:everyPhotoVideoAndText')}
         actions={
           <Button
             as="a"
@@ -280,35 +291,35 @@ export default function WebsitePage() {
             rel="noreferrer"
             variant="outline"
           >
-            Open website <ExternalLink className="size-4" />
+            {t('website:openWebsite')} <ExternalLink className="size-4" />
           </Button>
         }
       />
 
       <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 border border-line bg-white px-5 py-3 text-xs text-muted">
-        <span className="font-medium text-ink">Key:</span>
+        <span className="font-medium text-ink">{t('website:key')}</span>
         {Object.keys(KIND_STYLES).map((kind) => (
           <span key={kind} className="flex items-center gap-2">
             <KindChip kind={kind} />
             {
               {
-                photo: 'you upload a photo',
-                video: 'you upload a video',
-                text: 'you type the words',
-                auto: 'updates by itself',
+                photo: t('website:youUploadAPhoto'),
+                video: t('website:youUploadAVideo'),
+                text: t('website:youTypeTheWords'),
+                auto: t('website:updatesByItself'),
               }[kind]
             }
           </span>
         ))}
       </div>
 
-      <h2 className="mb-5 font-serif text-2xl text-ink">Home page, top to bottom</h2>
+      <h2 className="mb-5 font-serif text-2xl text-ink">{t('website:homePageTopToBottom')}</h2>
       <div className="grid gap-8 lg:grid-cols-[18rem_minmax(0,1fr)] xl:gap-12">
         <div className="pl-6 lg:sticky lg:top-24 lg:self-start">
           <PageDrawing selected={selected} onSelect={select} />
         </div>
         <ol className="space-y-3">
-          {HOME_SECTIONS.map((section, index) => (
+          {home.map((section, index) => (
             <SectionCard
               key={section.id}
               section={section}
@@ -320,12 +331,10 @@ export default function WebsitePage() {
         </ol>
       </div>
 
-      <h2 className="mt-16 mb-2 font-serif text-2xl text-ink">Other pages</h2>
-      <p className="mb-6 text-sm text-muted">
-        These pages mostly fill themselves from your products and settings.
-      </p>
+      <h2 className="mt-16 mb-2 font-serif text-2xl text-ink">{t('website:otherPages')}</h2>
+      <p className="mb-6 text-sm text-muted">{t('website:thesePagesMostlyFillThemselves')}</p>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {OTHER_PAGES.map((page) => (
+        {other.map((page) => (
           <section key={page.id} className="border border-line bg-white p-5">
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="text-base font-medium text-ink">{page.title}</h3>
@@ -345,7 +354,7 @@ export default function WebsitePage() {
                 <li key={item.text} className="py-2.5 text-sm">
                   <p className="text-ink">{item.text}</p>
                   <p className="mt-0.5 text-xs text-muted">
-                    Comes from:{' '}
+                    {t('website:comesFrom')}{' '}
                     {item.to ? (
                       <Link to={item.to} className="font-medium text-gold-dark hover:underline">
                         {item.from}
@@ -364,13 +373,13 @@ export default function WebsitePage() {
       <div className="mt-10 flex gap-4 border border-gold/40 bg-gold-light/30 p-5 text-sm text-ink">
         <Lightbulb className="mt-0.5 size-5 shrink-0 text-gold-dark" />
         <p>
-          <span className="font-medium">Tip:</span> changes show on the website as soon as you save.
-          Each upload screen also shows where its photo appears. For step-by-step help, open{' '}
+          <span className="font-medium">{t('website:tip')}</span>{' '}
+          {t('website:changesShowOnTheWebsite')}{' '}
           <Link
             to="/help"
             className="font-medium text-gold-dark underline-offset-4 hover:underline"
           >
-            Help & guide
+            {t('website:helpGuide')}
           </Link>
           .
         </p>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ImageOff } from 'lucide-react';
 import { Stars } from '@/components/content/HomePreviews';
 import { StoredImage } from '@/components/media/StoredImage';
@@ -10,6 +11,7 @@ import { cn } from '@/utils/cn';
  * its own width, so a thumbnail is a small copy.
  */
 export function LookPreview({ look, index, className }) {
+  const { t } = useTranslation('content');
   return (
     <div className={cn('@container', className)}>
       <div className="bg-espresso p-[6cqw]">
@@ -40,7 +42,7 @@ export function LookPreview({ look, index, className }) {
           {look.label || ' '}
         </p>
         <p className="truncate font-serif text-[8.5cqw] leading-tight text-cream">
-          {look.title || 'Name of the look'}
+          {look.title || t('content:nameOfTheLook')}
         </p>
       </div>
     </div>
@@ -49,6 +51,7 @@ export function LookPreview({ look, index, className }) {
 
 /** The words at the start of the Lookbook band. */
 export function LookbookIntroPreview({ intro, className }) {
+  const { t } = useTranslation('content');
   return (
     <div className={cn('@container', className)}>
       <div className="bg-espresso p-[7cqw]">
@@ -59,7 +62,7 @@ export function LookbookIntroPreview({ intro, className }) {
           </p>
         )}
         <p className="font-serif text-[13cqw] leading-[0.95] font-light text-cream">
-          <Stars text={intro.heading[0] || 'Heading'} emClassName="text-champagne" />
+          <Stars text={intro.heading[0] || t('content:heading')} emClassName="text-champagne" />
           {intro.heading[1] && (
             <>
               <br />

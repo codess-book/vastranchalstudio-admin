@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -12,9 +13,8 @@ import { Textarea } from '@/components/ui/Textarea';
 import { usePages, useSaveAbout } from '@/features/pages/pagesApi';
 import { useDraft } from '@/lib/useDraft';
 
-const STARS_HINT = 'Put *stars* around words to make them gold and italic.';
-
 function AboutForm({ about }) {
+  const { t } = useTranslation('sitePages');
   const save = useSaveAbout();
   const { draft, setDraft, errors, setErrors, dirty, undo, saved } = useDraft(about);
   const set = (key, value) => {
@@ -38,7 +38,7 @@ function AboutForm({ about }) {
     save.mutate(draft, {
       onSuccess: (clean) => {
         saved(clean);
-        toast.success('About us saved');
+        toast.success(t('sitePages:aboutUsSaved'));
       },
       onError: (err) => {
         if (err.field) setErrors({ [err.field]: err.message });
@@ -53,59 +53,56 @@ function AboutForm({ about }) {
         to="/pages"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Pages
+        <ArrowLeft className="size-4" /> {t('sitePages:pages')}
       </Link>
-      <h1 className="mb-1 font-serif text-3xl text-ink sm:text-4xl">About us</h1>
-      <p className="mb-6 text-sm text-muted">On your website at /pages/about.</p>
+      <h1 className="mb-1 font-serif text-3xl text-ink sm:text-4xl">{t('sitePages:aboutUs')}</h1>
+      <p className="mb-6 text-sm text-muted">{t('sitePages:onYourWebsiteAtPages')}</p>
 
       <form onSubmit={submit} noValidate>
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="min-w-0 space-y-6">
-            <Card
-              title="Your story"
-              description="The first part of the page: a photo with your story beside it."
-            >
+            <Card title={t('sitePages:yourStory')} description={t('sitePages:theFirstPartOfThe')}>
               <div className="space-y-5">
                 <ImageField
-                  label="Photo"
+                  label={t('sitePages:photo')}
                   value={draft.image}
                   onChange={(v) => set('image', v)}
                   error={errors.image}
-                  where="Beside your story, with a rounded top. Keep the subject in the middle."
-                  size="1200 × 1500 portrait."
+                  where={t('sitePages:besideYourStoryWithA')}
+                  size={t('common:uploadSizes.portrait1500')}
                   rules={{ ratio: 4 / 5, minWidth: 900 }}
                 />
                 <Input
-                  label="Small line above (optional)"
+                  label={t('sitePages:smallLineAboveOptional')}
                   value={draft.eyebrow}
                   onChange={(e) => set('eyebrow', e.target.value)}
                   error={errors.eyebrow}
                   maxLength={40}
                 />
                 <Input
-                  label="Heading"
+                  label={t('sitePages:heading')}
                   value={draft.heading}
                   onChange={(e) => set('heading', e.target.value)}
                   error={errors.heading}
                   maxLength={80}
-                  hint={STARS_HINT}
+                  hint={t('sitePages:starsHint')}
                 />
                 <Textarea
-                  label="Your story"
+                  label={t('sitePages:yourStory')}
                   value={draft.text}
                   onChange={(e) => set('text', e.target.value)}
                   error={errors.text}
                   rows={7}
                   maxLength={1500}
                   count={draft.text.length}
-                  hint="A blank line starts a new paragraph. Two or three short paragraphs read best."
+                  hint={t('sitePages:aBlankLineStartsA')}
                 />
               </div>
             </Card>
 
             <Card
-              title="What you stand for"
-              description="Four short points in a row, each with its own small icon (the icons stay the same)."
+              title={t('sitePages:whatYouStandFor')}
+              description={t('sitePages:fourShortPointsInA')}
             >
               <div className="grid gap-5 sm:grid-cols-2">
                 {draft.values.map((v, i) => (
@@ -118,7 +115,7 @@ function AboutForm({ about }) {
                       maxLength={40}
                     />
                     <Textarea
-                      label="A line about it"
+                      label={t('sitePages:aLineAboutIt')}
                       value={v.text}
                       onChange={(e) => setValue(i, 'text', e.target.value)}
                       error={errors[`values.${i}.text`]}
@@ -132,20 +129,20 @@ function AboutForm({ about }) {
             </Card>
 
             <Card
-              title="Closing invitation"
-              description="The dark box at the end, with “Shop the collection” and “Talk to us” buttons."
+              title={t('sitePages:closingInvitation')}
+              description={t('sitePages:theDarkBoxAtThe')}
             >
               <div className="space-y-5">
                 <Input
-                  label="Heading"
+                  label={t('sitePages:heading')}
                   value={draft.closing.heading}
                   onChange={(e) => setClosing('heading', e.target.value)}
                   error={errors['closing.heading']}
                   maxLength={60}
-                  hint={STARS_HINT}
+                  hint={t('sitePages:starsHint')}
                 />
                 <Input
-                  label="Line under it (optional)"
+                  label={t('sitePages:lineUnderItOptional')}
                   value={draft.closing.text}
                   onChange={(e) => setClosing('text', e.target.value)}
                   error={errors['closing.text']}
@@ -156,7 +153,7 @@ function AboutForm({ about }) {
           </div>
 
           <aside className="xl:sticky xl:top-24 xl:max-h-[calc(100dvh-8rem)] xl:self-start xl:overflow-y-auto">
-            <Card title="Preview">
+            <Card title={t('sitePages:preview')}>
               {draft.image?.url && (
                 <StoredImage
                   src={draft.image.url}
@@ -170,7 +167,10 @@ function AboutForm({ about }) {
                   {draft.eyebrow}
                 </p>
               )}
-              <StarHeading text={draft.heading || 'Heading'} className="mt-2 text-2xl" />
+              <StarHeading
+                text={draft.heading || t('sitePages:heading')}
+                className="mt-2 text-2xl"
+              />
               <PageBody text={draft.text} className="mt-3" />
               <ul className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 text-center">
                 {draft.values.map((v, i) => (
@@ -182,7 +182,7 @@ function AboutForm({ about }) {
               </ul>
               <div className="mt-6 bg-primary px-4 py-6 text-center">
                 <StarHeading
-                  text={draft.closing.heading || 'Heading'}
+                  text={draft.closing.heading || t('sitePages:heading')}
                   className="text-xl text-cream"
                 />
                 {draft.closing.text && (

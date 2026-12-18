@@ -1,0 +1,79 @@
+{
+  "pages": "Pages",
+  "aboutUs": "About us",
+  "onYourWebsiteAtPages": "On your website at /pages/about.",
+  "yourStory": "Your story",
+  "theFirstPartOfThe": "The first part of the page: a photo with your story beside it.",
+  "photo": "Photo",
+  "smallLineAboveOptional": "Small line above (optional)",
+  "heading": "Heading",
+  "aBlankLineStartsA": "A blank line starts a new paragraph. Two or three short paragraphs read best.",
+  "whatYouStandFor": "What you stand for",
+  "fourShortPointsInA": "Four short points in a row, each with its own small icon (the icons stay the same).",
+  "aLineAboutIt": "A line about it",
+  "closingInvitation": "Closing invitation",
+  "theDarkBoxAtThe": "The dark box at the end, with “Shop the collection” and “Talk to us” buttons.",
+  "lineUnderItOptional": "Line under it (optional)",
+  "preview": "Preview",
+  "onYourWebsiteAtPages2": "On your website at /pages/{{slug}}. Saving sets “Last updated” to today.",
+  "topOfThePage": "Top of the page",
+  "title": "Title",
+  "inGoldItalicsAfterIt": "In gold italics after it (optional)",
+  "eGPolicy": "e.g. policy",
+  "openingLine": "Opening line",
+  "text": "Text",
+  "addAPart": "Add a part",
+  "withTodaysNumbersFromSettings": "With today’s numbers from Settings.",
+  "fillIns": "Fill-ins",
+  "pageNotFound": "Page not found",
+  "backToPages": "Back to pages",
+  "faqs": "FAQs",
+  "onYourWebsiteAtPages3": "On your website at /pages/faq, grouped by topic. Shoppers tap a question to see the answer.",
+  "topicName": "Topic name",
+  "eGShipping": "e.g. Shipping",
+  "answer": "Answer",
+  "addAQuestion": "Add a question",
+  "addATopic": "Add a topic",
+  "aboutUsFaqsAndYour": "About us, FAQs and your policies. Numbers like the return days fill themselves in from Settings, so the pages always match how your store works.",
+  "aboutAndHelp": "About and help",
+  "contactUs": "Contact us",
+  "policies": "Policies",
+  "linkedInTheWebsiteFooter": "Linked in the website footer. Payment providers read these before approving your store.",
+  "aboutUsSaved": "About us saved",
+  "besideYourStoryWithA": "Beside your story, with a rounded top. Keep the subject in the middle.",
+  "faqsSaved": "FAQs saved",
+  "yourStoryAPhotoAnd": "Your story, a photo and what you stand for.",
+  "fillsItselfFromSettingsPhone": "Fills itself from Settings: phone, WhatsApp, email, hours and the grievance officer.",
+  "starsHint": "Put *stars* around words to make them gold and italic.",
+  "shoppersRead": "Shoppers read: {{text}}",
+  "faqCount_one": "{{questions}} questions in {{count}} topic.",
+  "faqCount_other": "{{questions}} questions in {{count}} topics.",
+  "updated": "Updated {{date}}",
+  "moveUp": "Move part {{n}} up",
+  "moveDown": "Move part {{n}} down",
+  "removePart": "Remove part {{n}}",
+  "saved": "{{page}} saved",
+  "policy": {
+    "shipping": {
+      "label": "Shipping",
+      "what": "Delivery charges, times, tracking and COD."
+    },
+    "returns": {
+      "label": "Returns & refunds",
+      "what": "The return window, conditions and how refunds work."
+    },
+    "cancellation": {
+      "label": "Cancellation",
+      "what": "Cancelling before shipping and refund times."
+    },
+    "privacy": {
+      "label": "Privacy",
+      "what": "What customer data you keep and why."
+    },
+    "terms": {
+      "label": "Terms & conditions",
+      "what": "The rules for using the store."
+    }
+  },
+  "layoutHint": "A blank line starts a new paragraph. Start lines with “- ” for bullets, or “! ” for a highlighted note. Rows with “ | ” between columns make a table."
+}

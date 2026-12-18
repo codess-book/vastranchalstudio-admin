@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Clapperboard, MapPin, RefreshCw, Ruler, Trash2, TriangleAlert } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -11,22 +12,26 @@ import { formatDuration } from '@/utils/format';
 const formatMb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 /** "about 40 seconds left" from how fast the first part went. */
-function timeLeft({ done, startedAt }) {
-  if (done < 0.05) return 'working out the time left…';
+function timeLeft({ done, startedAt }, t) {
+  if (done < 0.05) return t('content:time.working');
   const seconds = ((Date.now() - startedAt) / 1000) * ((1 - done) / done);
-  if (seconds < 10) return 'a few seconds left';
-  if (seconds < 90) return `about ${Math.ceil(seconds / 10) * 10} seconds left`;
-  return `about ${Math.round(seconds / 60)} minutes left`;
+  if (seconds < 10) return t('content:time.few');
+  if (seconds < 90) return t('content:time.seconds', { count: Math.ceil(seconds / 10) * 10 });
+  return t('content:time.minutes', { count: Math.round(seconds / 60) });
 }
 
 /** The bar and words shown while a video uploads. */
 function UploadProgress({ progress, file }) {
+  const { t } = useTranslation('content');
   const percent = Math.round(progress.done * 100);
   return (
     <span className="block w-full max-w-sm space-y-1.5" role="status">
       <span className="flex justify-between text-xs text-ink">
         <span>
-          Uploading {formatMb(file.size * progress.done)} of {formatMb(file.size)}
+          {t('content:uploading', {
+            done: formatMb(file.size * progress.done),
+            total: formatMb(file.size),
+          })}
         </span>
         <span className="font-medium">{percent}%</span>
       </span>
@@ -36,7 +41,9 @@ function UploadProgress({ progress, file }) {
           style={{ width: `${percent}%` }}
         />
       </span>
-      <span className="block text-xs text-muted">{timeLeft(progress)}. Keep this page open.</span>
+      <span className="block text-xs text-muted">
+        {t('content:keepThisPageOpen', { left: timeLeft(progress, t) })}
+      </span>
     </span>
   );
 }
@@ -48,6 +55,7 @@ function UploadProgress({ progress, file }) {
  * value: { video, poster } (either may be null); onChange gets the same.
  */
 export function VideoField({ label, value, onChange, where, size, error }) {
+  const { t } = useTranslation('content');
   const inputId = useId();
   const fileRef = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -60,11 +68,11 @@ export function VideoField({ label, value, onChange, where, size, error }) {
   const upload = async (file) => {
     if (!file) return;
     if (!VIDEO_RULES.types.includes(file.type)) {
-      toast.error('Use an MP4 video (the kind Instagram and phones save).');
+      toast.error(t('content:useAnMp4VideoThe'));
       return;
     }
     if (file.size > VIDEO_RULES.maxMb * 1024 * 1024) {
-      toast.error(`That video is ${formatMb(file.size)}. Keep it under ${VIDEO_RULES.maxMb} MB.`);
+      toast.error(t('content:tooBig', { size: formatMb(file.size), max: VIDEO_RULES.maxMb }));
       return;
     }
     setBusy(true);
@@ -73,13 +81,16 @@ export function VideoField({ label, value, onChange, where, size, error }) {
       try {
         info = await inspectVideo(file);
       } catch {
-        toast.error(`“${file.name}” couldn’t be read. Try exporting it again as MP4.`);
+        toast.error(t('content:unreadable', { name: file.name }));
         return;
       }
       // Checked before uploading, so a long video doesn't upload for nothing.
       if (info.duration > VIDEO_RULES.maxSeconds) {
         toast.error(
-          `That video is ${formatDuration(info.duration)} long. Reels can be up to ${VIDEO_RULES.maxSeconds} seconds: trim it first.`,
+          t('content:tooLong', {
+            length: formatDuration(info.duration),
+            max: VIDEO_RULES.maxSeconds,
+          }),
         );
         return;
       }
@@ -109,7 +120,7 @@ export function VideoField({ label, value, onChange, where, size, error }) {
         )}
         {size && (
           <p className="mt-0.5 flex gap-1.5 text-xs text-muted">
-            <Ruler className="mt-px size-3.5 shrink-0 text-gold-dark" /> Best: {size}
+            <Ruler className="mt-px size-3.5 shrink-0 text-gold-dark" /> {t('content:best')} {size}
           </p>
         )}
       </div>
@@ -141,17 +152,17 @@ export function VideoField({ label, value, onChange, where, size, error }) {
           <div className="min-w-0 flex-1 space-y-3">
             <dl className="grid grid-cols-3 gap-2 text-xs">
               <div>
-                <dt className="text-muted">Length</dt>
+                <dt className="text-muted">{t('content:length')}</dt>
                 <dd className="font-medium text-ink">{formatDuration(video.duration)}</dd>
               </div>
               <div>
-                <dt className="text-muted">Size</dt>
+                <dt className="text-muted">{t('content:size')}</dt>
                 <dd className="font-medium text-ink">
                   {video.width} × {video.height}
                 </dd>
               </div>
               <div>
-                <dt className="text-muted">File</dt>
+                <dt className="text-muted">{t('content:file')}</dt>
                 <dd className="font-medium text-ink">{formatMb(video.size)}</dd>
               </div>
             </dl>
@@ -161,14 +172,14 @@ export function VideoField({ label, value, onChange, where, size, error }) {
                 className="inline-flex h-9 cursor-pointer items-center gap-1.5 border border-line bg-white px-3 text-xs font-medium tracking-[0.1em] text-ink uppercase hover:border-ink"
               >
                 {busy ? <Spinner className="size-3.5" /> : <RefreshCw className="size-3.5" />}
-                Replace
+                {t('content:replace')}
               </label>
               <button
                 type="button"
                 onClick={() => onChange({ video: null, poster: null })}
                 className="inline-flex h-9 items-center gap-1.5 px-3 text-xs text-danger hover:underline"
               >
-                <Trash2 className="size-3.5" /> Remove
+                <Trash2 className="size-3.5" /> {t('content:remove')}
               </button>
             </div>
             {progress && <UploadProgress progress={progress} file={progress.file} />}
@@ -208,11 +219,10 @@ export function VideoField({ label, value, onChange, where, size, error }) {
           ) : (
             <>
               <span className="text-sm text-ink">
-                {busy ? 'Reading the video…' : 'Click to choose a video, or drop it here'}
+                {busy ? t('content:readingTheVideo') : t('content:clickToChooseAVideo')}
               </span>
               <span className="text-xs text-muted">
-                MP4, up to {VIDEO_RULES.maxSeconds} seconds and {VIDEO_RULES.maxMb} MB. Smaller
-                files upload faster: the video saved from Instagram is ideal.
+                {t('content:mp4UpTo', { seconds: VIDEO_RULES.maxSeconds, mb: VIDEO_RULES.maxMb })}
               </span>
             </>
           )}

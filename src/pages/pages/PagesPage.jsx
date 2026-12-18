@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowRight, FileText, HelpCircle, Info, Phone } from 'lucide-react';
 import { Link } from 'react-router';
 import { Card, PageHeader } from '@/components/ui/PageHeader';
@@ -37,45 +38,46 @@ function Row({ to, icon: Icon, title, what, meta, address }) {
 }
 
 export default function PagesPage() {
+  const { t } = useTranslation('sitePages');
   const { data, isPending } = usePages();
   return (
     <>
-      <PageHeader
-        title="Pages"
-        description="About us, FAQs and your policies. Numbers like the return days fill themselves in from Settings, so the pages always match how your store works."
-      />
+      <PageHeader title={t('sitePages:pages')} description={t('sitePages:aboutUsFaqsAndYour')} />
       {isPending ? (
         <Skeleton className="h-96" />
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card title="About and help" bodyClassName="p-0">
+          <Card title={t('sitePages:aboutAndHelp')} bodyClassName="p-0">
             <ul className="divide-y divide-line">
               <Row
                 to="/pages/about"
                 icon={Info}
-                title="About us"
-                what="Your story, a photo and what you stand for."
+                title={t('sitePages:aboutUs')}
+                what={t('sitePages:yourStoryAPhotoAnd')}
                 address="/pages/about"
               />
               <Row
                 to="/pages/faq"
                 icon={HelpCircle}
-                title="FAQs"
-                what={`${data.faq.reduce((n, t) => n + t.items.length, 0)} questions in ${data.faq.length} topics.`}
+                title={t('sitePages:faqs')}
+                what={t('sitePages:faqCount', {
+                  questions: data.faq.reduce((n, topic) => n + topic.items.length, 0),
+                  count: data.faq.length,
+                })}
                 address="/pages/faq"
               />
               <Row
                 to="/settings"
                 icon={Phone}
-                title="Contact us"
-                what="Fills itself from Settings: phone, WhatsApp, email, hours and the grievance officer."
+                title={t('sitePages:contactUs')}
+                what={t('sitePages:fillsItselfFromSettingsPhone')}
                 address="/pages/contact"
               />
             </ul>
           </Card>
           <Card
-            title="Policies"
-            description="Linked in the website footer. Payment providers read these before approving your store."
+            title={t('sitePages:policies')}
+            description={t('sitePages:linkedInTheWebsiteFooter')}
             bodyClassName="p-0"
           >
             <ul className="divide-y divide-line">
@@ -84,10 +86,10 @@ export default function PagesPage() {
                   key={p.slug}
                   to={`/pages/policies/${p.slug}`}
                   icon={FileText}
-                  title={p.label}
-                  what={p.what}
+                  title={t(`sitePages:policy.${p.slug}.label`)}
+                  what={t(`sitePages:policy.${p.slug}.what`)}
                   address={`/pages/${p.slug}`}
-                  meta={`Updated ${updatedOn(data.policies[p.slug].updated)}`}
+                  meta={t('sitePages:updated', { date: updatedOn(data.policies[p.slug].updated) })}
                 />
               ))}
             </ul>

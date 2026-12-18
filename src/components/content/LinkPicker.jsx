@@ -1,24 +1,26 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { useCategories } from '@/features/categories/categoriesApi';
 import { useProductOptions } from '@/features/products/productsApi';
 
+/** Places on the website; words in content:places.<key>. */
 const SHOP = [
-  ['/collections/new-arrivals', 'New arrivals'],
-  ['/collections/bestsellers', 'Bestsellers'],
-  ['/collections/sale', 'Sale'],
-  ['/collections/ethnic', 'All ethnic wear'],
-  ['/collections/western', 'All western wear'],
-  ['/collections/all', 'Everything'],
+  ['/collections/new-arrivals', 'newArrivals'],
+  ['/collections/bestsellers', 'bestsellers'],
+  ['/collections/sale', 'sale'],
+  ['/collections/ethnic', 'ethnic'],
+  ['/collections/western', 'western'],
+  ['/collections/all', 'all'],
 ];
 
 const PAGES = [
-  ['/pages/about', 'About us'],
-  ['/pages/contact', 'Contact us'],
-  ['/pages/faq', 'FAQs'],
-  ['/pages/returns', 'Returns & exchange'],
-  ['/pages/shipping', 'Shipping policy'],
+  ['/pages/about', 'about'],
+  ['/pages/contact', 'contact'],
+  ['/pages/faq', 'faq'],
+  ['/pages/returns', 'returns'],
+  ['/pages/shipping', 'shipping'],
 ];
 
 const CUSTOM = '__custom';
@@ -28,7 +30,8 @@ const CUSTOM = '__custom';
  * types addresses. "Another address…" allows anything else.
  * value: a path like "/collections/sarees" (or an https:// link).
  */
-export function LinkPicker({ label = 'Button goes to', value, onChange, error, hint }) {
+export function LinkPicker({ label, value, onChange, error, hint }) {
+  const { t } = useTranslation('content');
   const { data: categories } = useCategories();
   const { data: products } = useProductOptions();
 
@@ -46,7 +49,7 @@ export function LinkPicker({ label = 'Button goes to', value, onChange, error, h
   return (
     <div className="space-y-2">
       <Select
-        label={label}
+        label={label ?? t('content:buttonGoesTo')}
         value={isCustom ? CUSTOM : (value ?? '')}
         onChange={(e) => {
           if (e.target.value === CUSTOM) {
@@ -60,15 +63,15 @@ export function LinkPicker({ label = 'Button goes to', value, onChange, error, h
         error={isCustom ? undefined : error}
         hint={isCustom ? undefined : hint}
       >
-        <option value="">Choose a page…</option>
-        <optgroup label="Shop">
+        <option value="">{t('content:chooseAPage')}</option>
+        <optgroup label={t('content:shop')}>
           {SHOP.map(([to, name]) => (
             <option key={to} value={to}>
-              {name}
+              {t(`content:places.${name}`)}
             </option>
           ))}
         </optgroup>
-        <optgroup label="Categories">
+        <optgroup label={t('content:categories')}>
           {(categories ?? [])
             .filter((c) => c.visible)
             .map((c) => (
@@ -77,30 +80,30 @@ export function LinkPicker({ label = 'Button goes to', value, onChange, error, h
               </option>
             ))}
         </optgroup>
-        <optgroup label="A product">
+        <optgroup label={t('content:aProduct')}>
           {(products ?? []).map((p) => (
             <option key={p.id} value={`/products/${p.slug}`}>
               {p.name}
             </option>
           ))}
         </optgroup>
-        <optgroup label="Pages">
+        <optgroup label={t('content:pages')}>
           {PAGES.map(([to, name]) => (
             <option key={to} value={to}>
-              {name}
+              {t(`content:places.${name}`)}
             </option>
           ))}
         </optgroup>
-        <option value={CUSTOM}>Another address…</option>
+        <option value={CUSTOM}>{t('content:anotherAddress')}</option>
       </Select>
       {isCustom && (
         <Input
-          aria-label="Address"
+          aria-label={t('content:address')}
           value={value ?? ''}
           onChange={(e) => onChange(e.target.value.trim())}
           placeholder="/collections/sarees?colour=red"
           error={error}
-          hint="Copy it from your website’s address bar, starting from the / after the website name."
+          hint={t('content:copyItFromYourWebsites')}
         />
       )}
     </div>

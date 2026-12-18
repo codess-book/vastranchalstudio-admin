@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -55,6 +56,7 @@ function Arrows({ label, i, count, onMove, onRemove, removable = true }) {
 }
 
 function FaqForm({ faq }) {
+  const { t } = useTranslation('sitePages');
   const save = useSaveFaq();
   const settings = useSettings().data;
   const { draft, setDraft, errors, setErrors, dirty, undo, saved } = useDraft(faq);
@@ -74,7 +76,7 @@ function FaqForm({ faq }) {
     save.mutate(draft, {
       onSuccess: (clean) => {
         saved(clean);
-        toast.success('FAQs saved');
+        toast.success(t('sitePages:faqsSaved'));
       },
       onError: (err) => {
         if (err.field) setErrors({ [err.field]: err.message });
@@ -89,12 +91,10 @@ function FaqForm({ faq }) {
         to="/pages"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Pages
+        <ArrowLeft className="size-4" /> {t('sitePages:pages')}
       </Link>
-      <h1 className="mb-1 font-serif text-3xl text-ink sm:text-4xl">FAQs</h1>
-      <p className="mb-6 text-sm text-muted">
-        On your website at /pages/faq, grouped by topic. Shoppers tap a question to see the answer.
-      </p>
+      <h1 className="mb-1 font-serif text-3xl text-ink sm:text-4xl">{t('sitePages:faqs')}</h1>
+      <p className="mb-6 text-sm text-muted">{t('sitePages:onYourWebsiteAtPages3')}</p>
 
       <form onSubmit={submit} noValidate>
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -116,12 +116,12 @@ function FaqForm({ faq }) {
               >
                 <div className="space-y-5">
                   <Input
-                    label="Topic name"
+                    label={t('sitePages:topicName')}
                     value={topic.topic}
                     onChange={(e) => setTopic(i, { topic: e.target.value })}
                     error={errors[`${i}.topic`]}
                     maxLength={40}
-                    placeholder="e.g. Shipping"
+                    placeholder={t('sitePages:eGShipping')}
                   />
                   <ol className="space-y-4">
                     {topic.items.map((item, k) => (
@@ -148,7 +148,7 @@ function FaqForm({ faq }) {
                           </span>
                         </div>
                         <Textarea
-                          label="Answer"
+                          label={t('sitePages:answer')}
                           className="mt-3"
                           value={item.a}
                           onChange={(e) => setItem(i, k, { a: e.target.value })}
@@ -158,7 +158,7 @@ function FaqForm({ faq }) {
                           count={item.a.length}
                           hint={
                             item.a.includes('{') && settings
-                              ? `Shoppers read: ${fillIn(item.a, settings)}`
+                              ? t('sitePages:shoppersRead', { text: fillIn(item.a, settings) })
                               : undefined
                           }
                         />
@@ -170,7 +170,7 @@ function FaqForm({ faq }) {
                     size="sm"
                     onClick={() => setTopic(i, { items: [...topic.items, { q: '', a: '' }] })}
                   >
-                    <Plus className="size-4" /> Add a question
+                    <Plus className="size-4" /> {t('sitePages:addAQuestion')}
                   </Button>
                 </div>
               </Card>
@@ -179,11 +179,11 @@ function FaqForm({ faq }) {
               variant="outline"
               onClick={() => update((d) => [...d, { topic: '', items: [{ q: '', a: '' }] }])}
             >
-              <Plus className="size-4" /> Add a topic
+              <Plus className="size-4" /> {t('sitePages:addATopic')}
             </Button>
           </div>
           <aside className="xl:sticky xl:top-24 xl:self-start">
-            <Card title="Fill-ins">
+            <Card title={t('sitePages:fillIns')}>
               <FillInList settings={settings} />
             </Card>
           </aside>

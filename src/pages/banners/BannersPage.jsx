@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, CalendarClock, Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -28,14 +29,8 @@ import {
 import { useDraft } from '@/lib/useDraft';
 import { cn } from '@/utils/cn';
 
-const TABS = [
-  { id: 'slides', label: 'Slideshow' },
-  { id: 'brand', label: 'Brand line' },
-  { id: 'edits', label: 'Ethnic & Western edits' },
-  { id: 'story', label: 'Brand story' },
-];
-
-const STARS_HINT = 'Put *stars* around a word to make it gold and italic, like *tradition*.';
+/** Parts of the home page; words in banners:tabs.<id>. */
+const TABS = ['slides', 'brand', 'edits', 'story'];
 const shortDate = (iso) =>
   new Date(`${iso}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
@@ -45,12 +40,13 @@ const failed = (setErrors) => (err) => {
 };
 
 function StatePill({ slide }) {
+  const { t } = useTranslation('banners');
   const state = slideState(slide);
   const dates =
     slide.startsOn || slide.endsOn
       ? [
-          slide.startsOn && `from ${shortDate(slide.startsOn)}`,
-          slide.endsOn && `until ${shortDate(slide.endsOn)}`,
+          slide.startsOn && t('banners:from', { date: shortDate(slide.startsOn) }),
+          slide.endsOn && t('banners:until', { date: shortDate(slide.endsOn) }),
         ]
           .filter(Boolean)
           .join(' ')
@@ -63,7 +59,7 @@ function StatePill({ slide }) {
           state.live ? 'bg-success/10 text-success' : 'bg-cream-dark text-ink',
         )}
       >
-        {state.label}
+        {t(`banners:state.${state.id}`)}
       </span>
       {dates && (
         <span className="inline-flex items-center gap-1 text-muted">
@@ -75,12 +71,13 @@ function StatePill({ slide }) {
 }
 
 function Slides({ slides }) {
+  const { t } = useTranslation('banners');
   const move = useMoveSlide();
   const full = slides.length >= MAX_SLIDES;
   return (
     <Card
       title={`Slides (${slides.length})`}
-      description="The big photos at the top of the home page, in this order. They change every few seconds. 3 to 5 work best."
+      description={t('banners:theBigPhotosAtThe')}
       action={
         <Button
           {...(full ? { disabled: true } : { as: Link, to: '/banners/slides/new' })}
@@ -88,15 +85,14 @@ function Slides({ slides }) {
           size="sm"
           className="shrink-0"
         >
-          <Plus className="size-4" /> Add slide
+          <Plus className="size-4" /> {t('banners:addSlide')}
         </Button>
       }
       bodyClassName="p-0"
     >
       {slides.length === 0 && (
         <p className="px-5 py-8 text-center text-sm text-muted">
-          No slides yet. Until you add one, the home page shows your logo on a plain background. Add
-          your first slide with a big photo and a button.
+          {t('banners:noSlidesYetUntilYou')}
         </p>
       )}
       <ul className="divide-y divide-line">
@@ -105,7 +101,7 @@ function Slides({ slides }) {
             <span className="flex flex-col">
               <button
                 type="button"
-                aria-label={`Move slide ${i + 1} up`}
+                aria-label={t('banners:moveUp', { n: i + 1 })}
                 disabled={i === 0 || move.isPending}
                 onClick={() => move.mutate({ id: slide.id, by: -1 })}
                 className="p-1 text-muted hover:text-ink disabled:opacity-25"
@@ -114,7 +110,7 @@ function Slides({ slides }) {
               </button>
               <button
                 type="button"
-                aria-label={`Move slide ${i + 1} down`}
+                aria-label={t('banners:moveDown', { n: i + 1 })}
                 disabled={i === slides.length - 1 || move.isPending}
                 onClick={() => move.mutate({ id: slide.id, by: 1 })}
                 className="p-1 text-muted hover:text-ink disabled:opacity-25"
@@ -127,7 +123,9 @@ function Slides({ slides }) {
               className={cn('w-32 shrink-0 sm:w-44', !slideState(slide).live && 'opacity-50')}
             />
             <Link to={`/banners/slides/${slide.id}`} className="group min-w-0 flex-1">
-              <span className="block text-xs text-muted">Slide {i + 1}</span>
+              <span className="block text-xs text-muted">
+                {t('banners:slide')} {i + 1}
+              </span>
               <span className="block font-medium text-ink group-hover:text-gold-dark group-hover:underline">
                 {slide.lines.filter(Boolean).join(' ')}
               </span>
@@ -137,14 +135,14 @@ function Slides({ slides }) {
               <StatePill slide={slide} />
             </Link>
             <Button as={Link} to={`/banners/slides/${slide.id}`} variant="outline" size="sm">
-              Edit
+              {t('banners:edit')}
             </Button>
           </li>
         ))}
       </ul>
       {full && (
         <p className="border-t border-line px-5 py-3 text-xs text-muted">
-          The slideshow is full ({MAX_SLIDES} slides). Delete one to add another.
+          {t('banners:theSlideshowIsFull', { max: MAX_SLIDES })}
         </p>
       )}
     </Card>
@@ -152,6 +150,7 @@ function Slides({ slides }) {
 }
 
 function BrandLineForm({ brandLine }) {
+  const { t } = useTranslation('banners');
   const save = useSaveBrandLine();
   const { draft, setDraft, errors, setErrors, dirty, undo, saved } = useDraft(brandLine);
   const set = (key) => (e) => setDraft((d) => ({ ...d, [key]: e.target.value }));
@@ -163,37 +162,34 @@ function BrandLineForm({ brandLine }) {
         save.mutate(draft, {
           onSuccess: () => {
             saved();
-            toast.success('Brand line saved');
+            toast.success(t('banners:brandLineSaved'));
           },
           onError: failed(setErrors),
         });
       }}
     >
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card
-          title="Brand line"
-          description="One large sentence under the slideshow. The words light up as people scroll."
-        >
+        <Card title={t('banners:brandLine')} description={t('banners:oneLargeSentenceUnderThe')}>
           <div className="space-y-5">
             <Input
-              label="Small line above"
+              label={t('banners:smallLineAbove')}
               value={draft.eyebrow}
               onChange={set('eyebrow')}
               maxLength={50}
               error={errors.eyebrow}
             />
             <Textarea
-              label="The sentence"
+              label={t('banners:theSentence')}
               value={draft.text}
               onChange={set('text')}
               rows={4}
               maxLength={180}
               error={errors.text}
-              hint={STARS_HINT}
+              hint={t('banners:starsHint')}
             />
           </div>
         </Card>
-        <Card title="Preview">
+        <Card title={t('banners:preview')}>
           <BrandLinePreview brandLine={draft} />
         </Card>
       </div>
@@ -203,6 +199,7 @@ function BrandLineForm({ brandLine }) {
 }
 
 function EditsForm({ edits }) {
+  const { t } = useTranslation('banners');
   const save = useSaveEdits();
   const { draft, setDraft, errors, setErrors, dirty, undo, saved } = useDraft(edits);
   const set = (i, key, value) =>
@@ -215,44 +212,41 @@ function EditsForm({ edits }) {
         save.mutate(draft, {
           onSuccess: () => {
             saved();
-            toast.success('Edits saved');
+            toast.success(t('banners:editsSaved'));
           },
           onError: failed(setErrors),
         });
       }}
     >
-      <p className="mb-4 text-sm text-muted">
-        Two big photos side by side on the home page, each with a short line and a “Shop the edit”
-        button.
-      </p>
+      <p className="mb-4 text-sm text-muted">{t('banners:twoBigPhotosSideBy')}</p>
       <div className="grid gap-6 xl:grid-cols-2">
         {draft.map((edit, i) => (
-          <Card key={edit.id} title={i === 0 ? 'Left: ethnic' : 'Right: western'}>
+          <Card key={edit.id} title={i === 0 ? t('banners:leftEthnic') : t('banners:rightWestern')}>
             <div className="space-y-5">
               <Input
-                label="Small line above"
+                label={t('banners:smallLineAbove')}
                 value={edit.eyebrow}
                 onChange={(e) => set(i, 'eyebrow', e.target.value)}
                 maxLength={40}
               />
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="Heading"
+                  label={t('banners:heading')}
                   value={edit.title}
                   onChange={(e) => set(i, 'title', e.target.value)}
                   maxLength={30}
                   error={errors[`${i}.title`]}
                 />
                 <Input
-                  label="Highlighted words"
+                  label={t('banners:highlightedWords')}
                   value={edit.emphasis}
                   onChange={(e) => set(i, 'emphasis', e.target.value)}
                   maxLength={30}
-                  hint="Shown after the heading, in gold italics."
+                  hint={t('banners:shownAfterTheHeadingIn')}
                 />
               </div>
               <Textarea
-                label="Short description"
+                label={t('banners:shortDescription')}
                 value={edit.text}
                 onChange={(e) => set(i, 'text', e.target.value)}
                 rows={2}
@@ -265,12 +259,12 @@ function EditsForm({ edits }) {
               />
               <ImageField
                 purpose="banners"
-                label="Photo"
+                label={t('banners:photo')}
                 value={edit.image}
                 onChange={(v) => set(i, 'image', v)}
                 error={errors[`${i}.image`]}
-                where={`The ${i === 0 ? 'left' : 'right'} half of the edits section on the home page.`}
-                size="1200 × 1500 portrait."
+                where={t(i === 0 ? 'banners:whereLeft' : 'banners:whereRight')}
+                size={t('common:uploadSizes.portrait1500')}
                 rules={{ ratio: 4 / 5, minWidth: 900 }}
                 preview={() => <EditPreview edit={edit} className="w-56" />}
               />
@@ -284,6 +278,7 @@ function EditsForm({ edits }) {
 }
 
 function StoryForm({ story }) {
+  const { t } = useTranslation('banners');
   const save = useSaveStory();
   const { draft, setDraft, errors, setErrors, dirty, undo, saved } = useDraft(story);
   const set = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
@@ -295,34 +290,31 @@ function StoryForm({ story }) {
         save.mutate(draft, {
           onSuccess: () => {
             saved();
-            toast.success('Brand story saved');
+            toast.success(t('banners:brandStorySaved'));
           },
           onError: failed(setErrors),
         });
       }}
     >
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Card
-          title="Brand story"
-          description="A photo and a few lines about who you are, near the end of the home page."
-        >
+        <Card title={t('banners:brandStory')} description={t('banners:aPhotoAndAFew')}>
           <div className="space-y-5">
             <Input
-              label="Small line above"
+              label={t('banners:smallLineAbove')}
               value={draft.eyebrow}
               onChange={(e) => set('eyebrow', e.target.value)}
               maxLength={40}
             />
             <Input
-              label="Heading"
+              label={t('banners:heading')}
               value={draft.heading}
               onChange={(e) => set('heading', e.target.value)}
               maxLength={80}
               error={errors.heading}
-              hint={STARS_HINT}
+              hint={t('banners:starsHint')}
             />
             <Textarea
-              label="Text"
+              label={t('banners:text')}
               value={draft.text}
               onChange={(e) => set('text', e.target.value)}
               rows={5}
@@ -331,7 +323,7 @@ function StoryForm({ story }) {
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                label="Button text"
+                label={t('banners:buttonText')}
                 value={draft.cta}
                 onChange={(e) => set('cta', e.target.value)}
                 maxLength={28}
@@ -340,17 +332,17 @@ function StoryForm({ story }) {
             </div>
             <ImageField
               purpose="banners"
-              label="Photo"
+              label={t('banners:photo')}
               value={draft.image}
               onChange={(v) => set('image', v)}
               error={errors.image}
-              where="Beside the brand story text on the home page."
-              size="1200 × 1500 portrait."
+              where={t('banners:besideTheBrandStoryText')}
+              size={t('common:uploadSizes.portrait1500')}
               rules={{ ratio: 4 / 5, minWidth: 900 }}
             />
           </div>
         </Card>
-        <Card title="Preview">
+        <Card title={t('banners:preview')}>
           <StoryPreview story={draft} />
         </Card>
       </div>
@@ -360,19 +352,17 @@ function StoryForm({ story }) {
 }
 
 export default function BannersPage() {
+  const { t } = useTranslation('banners');
   const [params, setParams] = useSearchParams();
-  const tab = TABS.some((t) => t.id === params.get('tab')) ? params.get('tab') : 'slides';
+  const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'slides';
   const { data, isPending } = useHome();
 
   return (
     <>
-      <PageHeader
-        title="Home banners"
-        description="The photos and words on your home page. Changes show on the website as soon as you save."
-      />
+      <PageHeader title={t('banners:homeBanners')} description={t('banners:thePhotosAndWordsOn')} />
       <QueueTabs
-        label="Home page part"
-        tabs={TABS}
+        label={t('banners:homePagePart')}
+        tabs={TABS.map((id) => ({ id, label: t(`banners:tabs.${id}`) }))}
         value={tab}
         onChange={(id) => setParams(id === 'slides' ? {} : { tab: id })}
       />

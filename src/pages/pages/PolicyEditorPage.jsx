@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -10,11 +11,12 @@ import { SaveBar } from '@/components/ui/SaveBar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Textarea } from '@/components/ui/Textarea';
 import { POLICY_PAGES, usePages, useSavePolicy } from '@/features/pages/pagesApi';
-import { fillIn, LAYOUT_HINT } from '@/features/pages/pageText';
+import { fillIn } from '@/features/pages/pageText';
 import { useSettings } from '@/features/settings/settingsApi';
 import { useDraft } from '@/lib/useDraft';
 
 function PolicyForm({ slug, label, policy }) {
+  const { t } = useTranslation('sitePages');
   const save = useSavePolicy();
   const settings = useSettings().data;
   const { draft, setDraft, errors, setErrors, dirty, undo, saved } = useDraft(policy);
@@ -44,7 +46,7 @@ function PolicyForm({ slug, label, policy }) {
       {
         onSuccess: (clean) => {
           saved(clean);
-          toast.success(`${label} saved`);
+          toast.success(t('sitePages:saved', { page: label }));
         },
         onError: (err) => {
           if (err.field) setErrors({ [err.field]: err.message });
@@ -60,37 +62,35 @@ function PolicyForm({ slug, label, policy }) {
         to="/pages"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Pages
+        <ArrowLeft className="size-4" /> {t('sitePages:pages')}
       </Link>
       <h1 className="mb-1 font-serif text-3xl text-ink sm:text-4xl">{label}</h1>
-      <p className="mb-6 text-sm text-muted">
-        On your website at /pages/{slug}. Saving sets “Last updated” to today.
-      </p>
+      <p className="mb-6 text-sm text-muted">{t('sitePages:onYourWebsiteAtPages2', { slug })}</p>
 
       <form onSubmit={submit} noValidate>
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div className="min-w-0 space-y-6">
-            <Card title="Top of the page">
+            <Card title={t('sitePages:topOfThePage')}>
               <div className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input
-                    label="Title"
+                    label={t('sitePages:title')}
                     value={draft.title}
                     onChange={(e) => set('title', e.target.value)}
                     error={errors.title}
                     maxLength={30}
                   />
                   <Input
-                    label="In gold italics after it (optional)"
+                    label={t('sitePages:inGoldItalicsAfterIt')}
                     value={draft.emphasis}
                     onChange={(e) => set('emphasis', e.target.value)}
                     error={errors.emphasis}
                     maxLength={30}
-                    placeholder="e.g. policy"
+                    placeholder={t('sitePages:eGPolicy')}
                   />
                 </div>
                 <Textarea
-                  label="Opening line"
+                  label={t('sitePages:openingLine')}
                   value={draft.intro}
                   onChange={(e) => set('intro', e.target.value)}
                   error={errors.intro}
@@ -109,7 +109,7 @@ function PolicyForm({ slug, label, policy }) {
                   <span className="flex items-center">
                     <button
                       type="button"
-                      aria-label={`Move part ${i + 1} up`}
+                      aria-label={t('sitePages:moveUp', { n: i + 1 })}
                       disabled={i === 0}
                       onClick={() => move(i, -1)}
                       className="p-1.5 text-muted hover:text-ink disabled:opacity-25"
@@ -118,7 +118,7 @@ function PolicyForm({ slug, label, policy }) {
                     </button>
                     <button
                       type="button"
-                      aria-label={`Move part ${i + 1} down`}
+                      aria-label={t('sitePages:moveDown', { n: i + 1 })}
                       disabled={i === draft.sections.length - 1}
                       onClick={() => move(i, 1)}
                       className="p-1.5 text-muted hover:text-ink disabled:opacity-25"
@@ -127,7 +127,7 @@ function PolicyForm({ slug, label, policy }) {
                     </button>
                     <button
                       type="button"
-                      aria-label={`Remove part ${i + 1}`}
+                      aria-label={t('sitePages:removePart', { n: i + 1 })}
                       disabled={draft.sections.length === 1}
                       onClick={() =>
                         setDraft((d) => ({
@@ -144,14 +144,14 @@ function PolicyForm({ slug, label, policy }) {
               >
                 <div className="space-y-4">
                   <Input
-                    label="Heading"
+                    label={t('sitePages:heading')}
                     value={s.title}
                     onChange={(e) => setSection(i, 'title', e.target.value)}
                     error={errors[`${i}.title`]}
                     maxLength={80}
                   />
                   <Textarea
-                    label="Text"
+                    label={t('sitePages:text')}
                     value={s.text}
                     onChange={(e) => setSection(i, 'text', e.target.value)}
                     error={errors[`${i}.text`]}
@@ -161,7 +161,7 @@ function PolicyForm({ slug, label, policy }) {
                     )}
                     count={s.text.length}
                     maxLength={3000}
-                    hint={LAYOUT_HINT}
+                    hint={t('sitePages:layoutHint')}
                   />
                 </div>
               </Card>
@@ -174,25 +174,28 @@ function PolicyForm({ slug, label, policy }) {
                 setDraft((d) => ({ ...d, sections: [...d.sections, { title: '', text: '' }] }))
               }
             >
-              <Plus className="size-4" /> Add a part
+              <Plus className="size-4" /> {t('sitePages:addAPart')}
             </Button>
           </div>
 
           <aside className="space-y-6 xl:sticky xl:top-24 xl:max-h-[calc(100dvh-8rem)] xl:self-start xl:overflow-y-auto">
-            <Card title="Preview" description="With today’s numbers from Settings.">
+            <Card
+              title={t('sitePages:preview')}
+              description={t('sitePages:withTodaysNumbersFromSettings')}
+            >
               <PageHeading {...draft} settings={settings} />
               <div className="mt-4 space-y-5">
                 {draft.sections.map((s, i) => (
                   <section key={s.id ?? i}>
                     <h3 className="mb-2 font-serif text-lg text-ink">
-                      {s.title ? fillIn(s.title, settings) : 'Heading'}
+                      {s.title ? fillIn(s.title, settings) : t('sitePages:heading')}
                     </h3>
                     <PageBody text={s.text} settings={settings} />
                   </section>
                 ))}
               </div>
             </Card>
-            <Card title="Fill-ins">
+            <Card title={t('sitePages:fillIns')}>
               <FillInList settings={settings} />
             </Card>
           </aside>
@@ -204,6 +207,7 @@ function PolicyForm({ slug, label, policy }) {
 }
 
 export default function PolicyEditorPage() {
+  const { t } = useTranslation('sitePages');
   const { slug } = useParams();
   const { data, isPending } = usePages();
   const page = POLICY_PAGES.find((p) => p.slug === slug);
@@ -211,10 +215,10 @@ export default function PolicyEditorPage() {
     return (
       <div className="border border-line bg-white">
         <EmptyState
-          title="Page not found"
+          title={t('sitePages:pageNotFound')}
           action={
             <Button as={Link} to="/pages" variant="outline">
-              Back to pages
+              {t('sitePages:backToPages')}
             </Button>
           }
         />
@@ -222,5 +226,12 @@ export default function PolicyEditorPage() {
     );
   }
   if (isPending) return <Skeleton className="h-96" />;
-  return <PolicyForm key={slug} slug={slug} label={page.label} policy={data.policies[slug]} />;
+  return (
+    <PolicyForm
+      key={slug}
+      slug={slug}
+      label={t(`sitePages:policy.${slug}.label`)}
+      policy={data.policies[slug]}
+    />
+  );
 }

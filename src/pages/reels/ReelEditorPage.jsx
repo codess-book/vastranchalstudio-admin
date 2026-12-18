@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -36,6 +37,7 @@ const formOf = ({ video, poster, caption, instagramUrl, productIds, visible }) =
 });
 
 function ReelForm({ reel, number }) {
+  const { t } = useTranslation('reels');
   const navigate = useNavigate();
   const save = useSaveReel();
   const remove = useDeleteReel();
@@ -64,7 +66,7 @@ function ReelForm({ reel, number }) {
       {
         onSuccess: ({ id }) => {
           setBase(form);
-          toast.success(isNew ? 'Reel added' : 'Reel saved');
+          toast.success(isNew ? t('reels:reelAdded') : t('reels:reelSaved'));
           if (isNew) navigate(`/reels/${id}`, { replace: true });
         },
         onError: (err) => {
@@ -81,65 +83,65 @@ function ReelForm({ reel, number }) {
         to="/reels"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Reels
+        <ArrowLeft className="size-4" /> {t('reels:reels')}
       </Link>
       <h1 className="mb-6 font-serif text-3xl text-ink sm:text-4xl">
-        {isNew ? 'Add a reel' : `Reel ${number}`}
+        {isNew ? t('reels:addAReel') : t('reels:reelNumber', { n: number })}
       </h1>
 
       <form onSubmit={submit} noValidate>
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 space-y-6">
-            <Card title="Video">
+            <Card title={t('reels:video')}>
               <div className="space-y-8">
                 <VideoField
-                  label="Video"
+                  label={t('reels:video')}
                   value={{ video: form.video, poster: form.poster }}
                   onChange={set}
                   error={errors.video}
-                  where="Plays silently in the “Watch & shop” row of the home page. Tapping it opens the full video with sound."
-                  size="vertical 9:16 (1080 × 1920), MP4, up to 60 seconds and 100 MB. Your Instagram reel file works as it is."
+                  where={t('reels:playsSilentlyInTheWatch')}
+                  size={t('common:uploadSizes.reelVideo')}
                 />
                 {form.video && (
                   <ImageField
                     purpose="reels"
-                    label="Cover photo"
+                    label={t('reels:coverPhoto')}
                     value={form.poster}
                     onChange={(poster) => set({ poster })}
-                    where="Shown while the video loads, and to people who turn off moving pictures. We took a frame from your video: upload a photo to choose your own."
-                    size="1080 × 1920 portrait."
+                    where={t('reels:shownWhileTheVideoLoads')}
+                    size={t('common:uploadSizes.portrait1920')}
                     rules={{ ratio: 9 / 16, minWidth: 720 }}
                   />
                 )}
               </div>
             </Card>
 
-            <Card title="Words">
+            <Card title={t('reels:words')}>
               <div className="space-y-5">
                 <Input
-                  label="Line on the video"
+                  label={t('reels:lineOnTheVideo')}
                   value={form.caption}
                   onChange={(e) => set({ caption: e.target.value })}
                   maxLength={80}
                   error={errors.caption}
-                  placeholder="e.g. Temple-border silk, draped for the festive season"
-                  hint="Short and simple. Long lines are cut after two rows."
+                  placeholder={t('reels:eGTempleBorderSilk')}
+                  hint={t('reels:shortAndSimpleLongLines')}
                 />
                 <Input
-                  label="Instagram link (optional)"
+                  label={t('reels:instagramLinkOptional')}
                   type="url"
                   value={form.instagramUrl}
                   onChange={(e) => set({ instagramUrl: e.target.value })}
                   error={errors.instagramUrl}
                   placeholder="https://www.instagram.com/reel/…"
-                  hint="Adds a “View on Instagram” link under the full video. On Instagram, tap ⋯ → Copy link."
+                  hint={t('reels:addsAViewOnInstagram')}
                 />
               </div>
             </Card>
 
             <Card
-              title={`Products in the video (${form.productIds.length} of ${MAX_TAGS})`}
-              description="Shoppers buy these straight from the video. Only live products can be tagged."
+              title={t('reels:productsInVideo', { count: form.productIds.length, max: MAX_TAGS })}
+              description={t('reels:shoppersBuyTheseStraightFrom')}
             >
               <ProductTagPicker
                 value={form.productIds}
@@ -152,33 +154,31 @@ function ReelForm({ reel, number }) {
               />
             </Card>
 
-            <Card title="Show on the website">
+            <Card title={t('reels:showOnTheWebsite')}>
               <Checkbox
-                label="Show this reel on the home page"
+                label={t('reels:showThisReelOnThe')}
                 checked={form.visible}
                 onChange={(e) => set({ visible: e.target.checked })}
               />
-              <p className="mt-2 text-xs text-muted">
-                Turn it off to hide it for now without deleting it.
-              </p>
+              <p className="mt-2 text-xs text-muted">{t('reels:turnItOffToHide')}</p>
             </Card>
 
             {!isNew && (
-              <Card title="Delete reel">
+              <Card title={t('reels:deleteReel')}>
                 <Button
                   variant="outline"
                   size="sm"
                   className="text-danger"
                   onClick={() => setConfirm(true)}
                 >
-                  <Trash2 className="size-4" /> Delete this reel
+                  <Trash2 className="size-4" /> {t('reels:deleteThisReel')}
                 </Button>
               </Card>
             )}
           </div>
 
           <aside className="space-y-6 xl:sticky xl:top-24 xl:self-start">
-            <Card title="Preview" description="How the card looks on the home page.">
+            <Card title={t('reels:preview')} description={t('reels:howTheCardLooksOn')}>
               <ReelPreview reel={form} products={shown} play className="mx-auto w-full max-w-64" />
             </Card>
           </aside>
@@ -191,19 +191,19 @@ function ReelForm({ reel, number }) {
             setForm(base);
             setErrors({});
           }}
-          label={isNew ? 'Add reel' : 'Save changes'}
+          label={isNew ? t('reels:addReel') : t('reels:saveChanges')}
         />
       </form>
 
       <Modal
         open={confirm}
         onOpenChange={setConfirm}
-        title="Delete this reel?"
-        description="It disappears from the home page straight away. Your Instagram post isn’t touched."
+        title={t('reels:deleteThisReel2')}
+        description={t('reels:itDisappearsFromTheHome')}
       >
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => setConfirm(false)}>
-            Keep it
+            {t('reels:keepIt')}
           </Button>
           <Button
             className="bg-danger hover:bg-danger/90"
@@ -211,7 +211,7 @@ function ReelForm({ reel, number }) {
             onClick={() =>
               remove.mutate(reel.id, {
                 onSuccess: () => {
-                  toast.success('Reel deleted');
+                  toast.success(t('reels:reelDeleted'));
                   setBase(form);
                   navigate('/reels', { replace: true, state: { leave: true } });
                 },
@@ -222,7 +222,7 @@ function ReelForm({ reel, number }) {
               })
             }
           >
-            Delete
+            {t('reels:delete')}
           </Button>
         </div>
       </Modal>
@@ -231,6 +231,7 @@ function ReelForm({ reel, number }) {
 }
 
 export default function ReelEditorPage() {
+  const { t } = useTranslation('reels');
   const { id } = useParams();
   const { data, isPending } = useReels();
   if (!id) return <ReelForm reel={BLANK} />;
@@ -240,11 +241,11 @@ export default function ReelEditorPage() {
     return (
       <div className="border border-line bg-white">
         <EmptyState
-          title="Reel not found"
-          description="It may have been deleted."
+          title={t('reels:reelNotFound')}
+          description={t('reels:itMayHaveBeenDeleted')}
           action={
             <Button as={Link} to="/reels" variant="outline">
-              Back to reels
+              {t('reels:backToReels')}
             </Button>
           }
         />

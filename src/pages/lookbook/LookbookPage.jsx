@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -21,6 +22,7 @@ import {
 const introOf = ({ visible, eyebrow, heading, text }) => ({ visible, eyebrow, heading, text });
 
 function Intro({ lookbook }) {
+  const { t } = useTranslation('lookbook');
   const save = useSaveIntro();
   const [base, setBase] = useState(() => introOf(lookbook));
   const [form, setForm] = useState(base);
@@ -39,7 +41,7 @@ function Intro({ lookbook }) {
     save.mutate(form, {
       onSuccess: () => {
         setBase(form);
-        toast.success('Lookbook saved');
+        toast.success(t('lookbook:lookbookSaved'));
       },
       onError: (err) => {
         if (err.field) setErrors({ [err.field]: err.message });
@@ -50,44 +52,45 @@ function Intro({ lookbook }) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <Card title="Words at the start" description="The heading and text shown before the looks.">
+      <Card
+        title={t('lookbook:wordsAtTheStart')}
+        description={t('lookbook:theHeadingAndTextShown')}
+      >
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <div className="min-w-0 space-y-5">
             <Checkbox
-              label="Show the Lookbook on the home page"
+              label={t('lookbook:showTheLookbookOnThe')}
               checked={form.visible}
               onChange={(e) => set({ visible: e.target.checked })}
             />
             <Input
-              label="Small line above (optional)"
+              label={t('lookbook:smallLineAboveOptional')}
               value={form.eyebrow}
               onChange={(e) => set({ eyebrow: e.target.value })}
               maxLength={40}
-              placeholder="e.g. The Lookbook · Festive ’26"
+              placeholder={t('lookbook:eGTheLookbookFestive')}
             />
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
-                label="Heading, first line"
+                label={t('lookbook:headingFirstLine')}
                 value={form.heading[0]}
                 onChange={(e) => setLine(0, e.target.value)}
                 maxLength={24}
                 error={errors.line1}
-                placeholder="e.g. The art"
+                placeholder={t('lookbook:eGTheArt')}
               />
               <Input
-                label="Second line (optional)"
+                label={t('lookbook:secondLineOptional')}
                 value={form.heading[1]}
                 onChange={(e) => setLine(1, e.target.value)}
                 maxLength={24}
                 error={errors.line2}
-                placeholder="e.g. of *drape*"
+                placeholder={t('lookbook:eGOfDrape')}
               />
             </div>
-            <p className="-mt-2 text-xs text-muted">
-              Put *stars* around a word to make it gold and italic, like *drape*.
-            </p>
+            <p className="-mt-2 text-xs text-muted">{t('lookbook:putStarsAroundAWord')}</p>
             <Textarea
-              label="A line about the looks (optional)"
+              label={t('lookbook:aLineAboutTheLooks')}
               value={form.text}
               onChange={(e) => set({ text: e.target.value })}
               maxLength={200}
@@ -96,15 +99,13 @@ function Intro({ lookbook }) {
             />
           </div>
           <div>
-            <p className="mb-2 text-xs text-muted">Preview</p>
+            <p className="mb-2 text-xs text-muted">{t('lookbook:preview')}</p>
             <LookbookIntroPreview
               intro={form}
               className={form.visible ? undefined : 'opacity-50'}
             />
             {!form.visible && (
-              <p className="mt-2 text-xs text-muted">
-                Off: the home page skips the whole Lookbook.
-              </p>
+              <p className="mt-2 text-xs text-muted">{t('lookbook:offTheHomePageSkips')}</p>
             )}
           </div>
         </div>
@@ -122,12 +123,13 @@ function Intro({ lookbook }) {
 }
 
 function Looks({ looks }) {
+  const { t } = useTranslation('lookbook');
   const move = useMoveLook();
   const full = looks.length >= MAX_LOOKS;
   return (
     <Card
       title={`Looks (${looks.length})`}
-      description="In this order, left to right. Every second look has a rounded top, so keep faces in the middle. Six work best."
+      description={t('lookbook:inThisOrderLeftTo')}
       action={
         <Button
           {...(full ? { disabled: true } : { as: Link, to: '/lookbook/looks/new' })}
@@ -135,14 +137,14 @@ function Looks({ looks }) {
           size="sm"
           className="shrink-0"
         >
-          <Plus className="size-4" /> Add look
+          <Plus className="size-4" /> {t('lookbook:addLook')}
         </Button>
       }
     >
       {looks.length < MIN_LOOKS && (
         <p className="mb-4 text-sm text-muted">
-          {looks.length === 0 ? 'No looks yet. ' : ''}Add at least {MIN_LOOKS} looks, then turn the
-          Lookbook on below. Until then the home page skips it.
+          {looks.length === 0 ? t('lookbook:noLooksYet') : ''}
+          {t('lookbook:addAtLeast', { min: MIN_LOOKS })}
         </p>
       )}
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
@@ -150,16 +152,18 @@ function Looks({ looks }) {
           <li key={look.id}>
             <Link
               to={`/lookbook/looks/${look.id}`}
-              aria-label={`Edit look ${i + 1}: ${look.title}`}
+              aria-label={t('lookbook:editLook', { n: i + 1, title: look.title })}
               className="block transition-opacity hover:opacity-90"
             >
               <LookPreview look={look} index={i} />
             </Link>
             <div className="mt-2 flex items-center gap-1">
-              <span className="min-w-0 flex-1 truncate text-xs text-muted">Look {i + 1}</span>
+              <span className="min-w-0 flex-1 truncate text-xs text-muted">
+                {t('lookbook:look')} {i + 1}
+              </span>
               <button
                 type="button"
-                aria-label={`Move look ${i + 1} earlier`}
+                aria-label={t('lookbook:moveEarlier', { n: i + 1 })}
                 disabled={i === 0 || move.isPending}
                 onClick={() => move.mutate({ id: look.id, by: -1 })}
                 className="p-1 text-muted hover:text-ink disabled:opacity-25"
@@ -168,7 +172,7 @@ function Looks({ looks }) {
               </button>
               <button
                 type="button"
-                aria-label={`Move look ${i + 1} later`}
+                aria-label={t('lookbook:moveLater', { n: i + 1 })}
                 disabled={i === looks.length - 1 || move.isPending}
                 onClick={() => move.mutate({ id: look.id, by: 1 })}
                 className="p-1 text-muted hover:text-ink disabled:opacity-25"
@@ -184,13 +188,11 @@ function Looks({ looks }) {
 }
 
 export default function LookbookPage() {
+  const { t } = useTranslation('lookbook');
   const { data, isPending } = useLookbook();
   return (
     <>
-      <PageHeader
-        title="Lookbook"
-        description="The dark band on the home page where styled looks glide sideways as people scroll. Each look opens a category or a product."
-      />
+      <PageHeader title={t('lookbook:lookbook')} description={t('lookbook:theDarkBandOnThe')} />
       {isPending ? (
         <Skeleton className="h-96" />
       ) : (

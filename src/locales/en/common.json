@@ -433,5 +433,13 @@
     "empty": "No reviews here",
     "emptyPending": "Nothing waiting. New reviews from product pages show up here first.",
     "emptyOther": "Nothing in this tab yet."
+  },
+  "uploadSizes": {
+    "portrait1500": "1200 × 1500 portrait.",
+    "landscape1080": "1920 × 1080 landscape.",
+    "portrait1350": "1080 × 1350 portrait.",
+    "portrait1600": "1200 × 1600 portrait.",
+    "portrait1920": "1080 × 1920 portrait.",
+    "reelVideo": "vertical 9:16 (1080 × 1920), MP4, up to 60 seconds and 100 MB. Your Instagram reel file works as it is."
   }
 }

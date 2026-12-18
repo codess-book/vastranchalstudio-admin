@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ImageOff } from 'lucide-react';
 import { StoredImage } from '@/components/media/StoredImage';
 import { splitStars } from '@/features/home/stars';
@@ -95,6 +96,7 @@ export function SlidePreview({ slide, device = 'desktop', className }) {
 
 /** One of the two Ethnic / Western panels. */
 export function EditPreview({ edit, className }) {
+  const { t } = useTranslation('content');
   return (
     <div className={cn('w-full max-w-xs', className)}>
       <div className="aspect-[4/5] overflow-hidden bg-cream-dark">
@@ -108,7 +110,7 @@ export function EditPreview({ edit, className }) {
       </p>
       <p className="mt-2 text-sm text-muted">{edit.text}</p>
       <p className="mt-3 text-xs font-medium tracking-[0.15em] text-ink uppercase underline underline-offset-4">
-        Shop the edit
+        {t('content:shopTheEdit')}
       </p>
     </div>
   );

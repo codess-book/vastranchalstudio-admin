@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Clapperboard } from 'lucide-react';
 import { StoredImage } from '@/components/media/StoredImage';
 import { StoredVideo } from '@/components/media/StoredVideo';
@@ -12,6 +13,7 @@ import { formatPrice } from '@/utils/format';
  * products: the tagged products, in order ({ name, image, price }).
  */
 export function ReelPreview({ reel, products = [], play = false, className }) {
+  const { t } = useTranslation('content');
   const first = products[0];
   return (
     <div className={cn('@container relative aspect-[9/16] overflow-hidden bg-espresso', className)}>
@@ -42,11 +44,11 @@ export function ReelPreview({ reel, products = [], play = false, className }) {
       )}
       <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-black/25" />
       <span className="absolute top-[6cqw] left-[6cqw] text-[4cqw] font-medium tracking-[0.2em] text-white/90 uppercase">
-        Reel
+        {t('content:reel')}
       </span>
       <span className="absolute inset-x-0 bottom-0 p-[6cqw]">
         <span className="line-clamp-2 font-serif text-[7.5cqw] leading-snug text-white">
-          {reel.caption || 'Your line about the video'}
+          {reel.caption || t('content:yourLineAboutTheVideo')}
         </span>
         {first && (
           <span className="mt-[4cqw] flex items-center gap-[4cqw] bg-white/95 p-[2.5cqw] pr-[4cqw]">

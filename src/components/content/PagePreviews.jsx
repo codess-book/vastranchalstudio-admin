@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { Stars } from '@/components/content/HomePreviews';
@@ -61,10 +62,11 @@ export function PageBody({ text, settings, className }) {
 
 /** "Shipping *policy*"-style page heading, as the website shows it. */
 export function PageHeading({ title, emphasis, intro, settings }) {
+  const { t } = useTranslation('content');
   return (
     <div className="border-b border-line pb-4">
       <p className="font-serif text-3xl leading-tight font-light text-ink">
-        {title || 'Title'} {emphasis && <em className="text-gold-dark">{emphasis}</em>}
+        {title || t('content:title')} {emphasis && <em className="text-gold-dark">{emphasis}</em>}
       </p>
       {intro && <p className="mt-2 text-sm text-muted">{fillIn(intro, settings)}</p>}
     </div>
@@ -80,18 +82,16 @@ export const StarHeading = ({ text, className }) => (
 
 /** The fill-ins and their values today; click one to copy it. */
 export function FillInList({ settings }) {
+  const { t } = useTranslation('content');
   const copy = (key) => {
     navigator.clipboard
       ?.writeText(`{${key}}`)
-      .then(() => toast.success(`Copied {${key}}: paste it into the text`))
-      .catch(() => toast.error('Couldn’t copy. Type it with the curly brackets.'));
+      .then(() => toast.success(t('content:copiedFillIn', { key: `{${key}}` })))
+      .catch(() => toast.error(t('content:couldntCopyTypeItWith')));
   };
   return (
     <div>
-      <p className="text-xs text-muted">
-        These words fill themselves in from Settings, so the text always matches your store. Click
-        one to copy it, then paste it into the text.
-      </p>
+      <p className="text-xs text-muted">{t('content:theseWordsFillThemselvesIn')}</p>
       <ul className="mt-3 divide-y divide-line border border-line text-xs">
         {FILL_INS.map((f) => (
           <li key={f.key}>
@@ -101,7 +101,9 @@ export function FillInList({ settings }) {
               className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-cream"
             >
               <code className="font-mono text-gold-dark">{`{${f.key}}`}</code>
-              <span className="min-w-0 flex-1 truncate text-muted">{f.label}</span>
+              <span className="min-w-0 flex-1 truncate text-muted">
+                {t(`content:fillIns.${f.key}`)}
+              </span>
               <span className="font-medium text-ink">{settings ? f.value(settings) : '…'}</span>
               <Copy className="size-3.5 shrink-0 text-muted" />
             </button>

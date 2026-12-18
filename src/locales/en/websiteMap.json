@@ -1,0 +1,171 @@
+{
+  "home": {
+    "topbar": {
+      "title": "Top bar",
+      "what": "The thin dark strip at the very top of every page, e.g. “Cash on delivery available · 100% secure payments”.",
+      "editLabel": "Settings → Top bar"
+    },
+    "menu": {
+      "title": "Logo and menu",
+      "what": "The menu (Ethnic, Western, New arrivals…) is built from your categories. Add or rename a category and the menu changes by itself.",
+      "editLabel": "Categories"
+    },
+    "slideshow": {
+      "title": "Slideshow",
+      "what": "The big photos at the top of the home page that change every few seconds, each with a heading and a button like “Shop sarees”.",
+      "size": "Computer: 1920 × 1080 (landscape). Phone: 1080 × 1350 (portrait). 3 to 5 slides.",
+      "editLabel": "Home banners → Slideshow"
+    },
+    "ticker": {
+      "title": "Moving category names",
+      "what": "The strip of category names that slowly scrolls sideways. It uses your category names.",
+      "editLabel": "Categories"
+    },
+    "brandline": {
+      "title": "Brand line",
+      "what": "One large sentence about your brand, under the slideshow.",
+      "editLabel": "Home banners → Brand line"
+    },
+    "categories": {
+      "title": "Shop by category",
+      "what": "Arch-shaped photos, one for each category. Each category’s cover photo is shown here and at the top of its category page.",
+      "size": "Portrait 1200 × 1700. Keep the face and outfit in the middle: the top is rounded.",
+      "editLabel": "Categories → Cover photo"
+    },
+    "new": {
+      "title": "New arrivals",
+      "what": "Your newest products, picked automatically. The photo shown is each product’s first photo.",
+      "editLabel": "Products → Photos"
+    },
+    "reels": {
+      "title": "Watch & shop (reels)",
+      "what": "Short vertical videos, like your Instagram reels. Shoppers tap a video, watch it and buy the products you tag in it.",
+      "size": "Vertical 9:16 (1080 × 1920), MP4, up to 60 seconds and 100 MB.",
+      "editLabel": "Reels"
+    },
+    "lookbook": {
+      "title": "Lookbook",
+      "what": "The dark section with six styled looks that slide sideways as people scroll. Each look links to a category or product.",
+      "size": "Portrait 1200 × 1600.",
+      "editLabel": "Lookbook"
+    },
+    "edits": {
+      "title": "Ethnic & Western edits",
+      "what": "Two big photos side by side, one for ethnic and one for western wear, each with a short line and a button.",
+      "size": "Portrait 1200 × 1500, one for each side.",
+      "editLabel": "Home banners → Edits"
+    },
+    "story": {
+      "title": "Brand story",
+      "what": "A photo with a few lines about who you are, near the end of the home page.",
+      "size": "Portrait 1200 × 1500.",
+      "editLabel": "Home banners → Brand story"
+    },
+    "promises": {
+      "title": "Promises strip",
+      "what": "Cash on delivery, easy returns, secure payments. It follows your store rules, such as the return days.",
+      "editLabel": "Settings → Returns, Delivery & COD"
+    },
+    "footer": {
+      "title": "Footer",
+      "what": "The dark bottom of every page: phone number, WhatsApp, Instagram and links to your policy pages.",
+      "editLabel": "Settings → Store details"
+    }
+  },
+  "other": {
+    "category-page": {
+      "title": "Category pages",
+      "items": [
+        {
+          "text": "Photo and name at the top",
+          "from": "Categories"
+        },
+        {
+          "text": "Product photos in the grid",
+          "from": "Products → Photos"
+        },
+        {
+          "text": "Filters (size, colour, price)",
+          "from": "Automatic, from your products"
+        }
+      ]
+    },
+    "product-page": {
+      "title": "Product pages",
+      "items": [
+        {
+          "text": "Photo gallery (up to 6 photos)",
+          "from": "Products → Photos"
+        },
+        {
+          "text": "Price, sizes and stock",
+          "from": "Products"
+        },
+        {
+          "text": "Size chart",
+          "from": "Categories → Size chart"
+        },
+        {
+          "text": "Reviews",
+          "from": "Written by customers, approved in Reviews"
+        }
+      ]
+    },
+    "shop-pages": {
+      "title": "Bag, checkout and account",
+      "items": [
+        {
+          "text": "Product photos and prices",
+          "from": "Automatic, from Products"
+        },
+        {
+          "text": "Delivery charge and free-delivery limit",
+          "from": "Settings → Delivery & COD"
+        },
+        {
+          "text": "Coupon codes",
+          "from": "Coupons"
+        }
+      ]
+    },
+    "info-pages": {
+      "title": "About, policies and FAQs",
+      "items": [
+        {
+          "text": "About us text and photo",
+          "from": "Pages → About us"
+        },
+        {
+          "text": "Shipping, returns, privacy, terms",
+          "from": "Pages → Policies"
+        },
+        {
+          "text": "FAQs",
+          "from": "Pages → FAQs"
+        }
+      ]
+    },
+    "invoice": {
+      "title": "Invoices and order messages",
+      "items": [
+        {
+          "text": "Business name, address and GSTIN",
+          "from": "Settings → Business & GST"
+        }
+      ]
+    }
+  },
+  "kinds": {
+    "photo": "Photo",
+    "video": "Video",
+    "text": "Text",
+    "auto": "Fills itself"
+  },
+  "photoTips": [
+    "JPG, PNG or WebP, up to 10 MB. We resize and compress them for you.",
+    "Use daylight or a softbox; avoid harsh shadows and yellow room light.",
+    "Product photos: standing (portrait, 3:4), ideally 1200 × 1600 px, the same background for every product.",
+    "First product photo = full outfit, front. Then back, close-up of fabric or work, and the dupatta or blouse.",
+    "Keep text off photos: headings are added by the website so they stay sharp on phones."
+  ]
+}

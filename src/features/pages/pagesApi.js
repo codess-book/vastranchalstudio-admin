@@ -11,22 +11,12 @@ import { withFieldNames } from '@/services/api/fieldNames';
  * Misspelled {fill-ins} are refused there (FILL_IN_UNKNOWN).
  */
 
-/** The policy pages, in the order the storefront lists them. */
-export const POLICY_PAGES = [
-  { slug: 'shipping', label: 'Shipping', what: 'Delivery charges, times, tracking and COD.' },
-  {
-    slug: 'returns',
-    label: 'Returns & exchange',
-    what: 'The return window, conditions and how refunds work.',
-  },
-  {
-    slug: 'cancellation',
-    label: 'Cancellation & refunds',
-    what: 'Cancelling before shipping and refund times.',
-  },
-  { slug: 'privacy', label: 'Privacy', what: 'What customer data you keep and why.' },
-  { slug: 'terms', label: 'Terms & conditions', what: 'The rules for using the store.' },
-];
+/** The policy pages, in the order the storefront lists them. Words: sitePages:policy.<slug>. */
+export const POLICY_PAGES = ['shipping', 'returns', 'cancellation', 'privacy', 'terms'].map(
+  (slug) => ({
+    slug,
+  }),
+);
 
 export async function getPages() {
   const { data } = await apiClient.get('/admin/pages');

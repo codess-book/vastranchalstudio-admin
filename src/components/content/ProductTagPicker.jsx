@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowUp, Search, TriangleAlert, X } from 'lucide-react';
 import { useId, useState } from 'react';
 import { StoredImage } from '@/components/media/StoredImage';
@@ -13,6 +14,7 @@ import { formatPrice } from '@/utils/format';
  * known: id → { name, hidden, missing } for tagged products that aren't live.
  */
 export function ProductTagPicker({ value, onChange, options, known = {}, max, error, loading }) {
+  const { t } = useTranslation('content');
   const searchId = useId();
   const [query, setQuery] = useState('');
   const byId = new Map((options ?? []).map((p) => [p.id, p]));
@@ -52,19 +54,19 @@ export function ProductTagPicker({ value, onChange, options, known = {}, max, er
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-ink">
-                    {p?.name ?? other?.name ?? 'Unknown product'}
+                    {p?.name ?? other?.name ?? t('content:unknownProduct')}
                   </span>
                   {p ? (
                     <span className="block text-xs text-muted">
                       {formatPrice(p.price)} ·{' '}
-                      {i === 0 ? 'Shown on the video card' : 'In the video'}
+                      {i === 0 ? t('content:shownOnTheVideoCard') : t('content:inTheVideo')}
                     </span>
                   ) : (
                     <span className="flex items-center gap-1 text-xs text-warning">
                       <TriangleAlert className="size-3.5" />
                       {other?.missing
-                        ? 'Deleted. Remove it.'
-                        : 'Not live (draft or hidden), so shoppers don’t see it.'}
+                        ? t('content:deletedRemoveIt')
+                        : t('content:notLiveDraftOrHidden')}
                     </span>
                   )}
                 </span>
@@ -72,8 +74,10 @@ export function ProductTagPicker({ value, onChange, options, known = {}, max, er
                   <button
                     type="button"
                     onClick={() => toFirst(id)}
-                    aria-label={`Show ${p?.name ?? 'this product'} on the video card`}
-                    title="Show on the video card"
+                    aria-label={t('content:showOnCard', {
+                      name: p?.name ?? t('content:thisProduct'),
+                    })}
+                    title={t('content:showOnTheVideoCard')}
                     className="p-1.5 text-muted hover:text-ink"
                   >
                     <ArrowUp className="size-4" />
@@ -82,7 +86,7 @@ export function ProductTagPicker({ value, onChange, options, known = {}, max, er
                 <button
                   type="button"
                   onClick={() => remove(id)}
-                  aria-label={`Remove ${p?.name ?? 'this product'}`}
+                  aria-label={`Remove ${p?.name ?? t('content:thisProduct')}`}
                   className="p-1.5 text-muted hover:text-danger"
                 >
                   <X className="size-4" />
@@ -94,11 +98,11 @@ export function ProductTagPicker({ value, onChange, options, known = {}, max, er
       )}
 
       {full ? (
-        <p className="text-xs text-muted">That’s the most ({max}). Remove one to tag another.</p>
+        <p className="text-xs text-muted">{t('content:thatsTheMost', { max })}</p>
       ) : (
         <div className="relative">
           <label htmlFor={searchId} className="text-xs font-medium text-ink">
-            {value.length ? 'Tag another product' : 'Tag the products shown in the video'}
+            {value.length ? t('content:tagAnotherProduct') : t('content:tagTheProductsShownIn')}
           </label>
           <div
             className={cn(
@@ -115,7 +119,7 @@ export function ProductTagPicker({ value, onChange, options, known = {}, max, er
               id={searchId}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Type a product name, like silk saree"
+              placeholder={t('content:typeAProductNameLike')}
               autoComplete="off"
               className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted/70"
             />
@@ -123,7 +127,9 @@ export function ProductTagPicker({ value, onChange, options, known = {}, max, er
           {q && (
             <ul className="absolute inset-x-0 top-full z-10 mt-1 max-h-72 overflow-y-auto border border-line bg-white shadow-lift">
               {matches.length === 0 && (
-                <li className="px-3 py-3 text-sm text-muted">No live product matches “{query}”.</li>
+                <li className="px-3 py-3 text-sm text-muted">
+                  {t('content:noLiveProductMatches', { query })}
+                </li>
               )}
               {matches.map((p) => (
                 <li key={p.id}>

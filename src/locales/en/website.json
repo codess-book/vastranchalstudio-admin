@@ -1,0 +1,22 @@
+{
+  "bestSize": "Best size:",
+  "nothingToUploadHereIt": "Nothing to upload here: it updates by itself. To change what shows, go to <b>{{place}}</b>.",
+  "open": "Open",
+  "changeIt": "Change it",
+  "seeItLive": "See it live",
+  "yourWebsite": "Your website",
+  "everyPhotoVideoAndText": "Every photo, video and text on your website, and where to change it. Tap a part of the home page to see what it is.",
+  "key": "Key:",
+  "youUploadAPhoto": "you upload a photo",
+  "youUploadAVideo": "you upload a video",
+  "youTypeTheWords": "you type the words",
+  "updatesByItself": "updates by itself",
+  "homePageTopToBottom": "Home page, top to bottom",
+  "otherPages": "Other pages",
+  "thesePagesMostlyFillThemselves": "These pages mostly fill themselves from your products and settings.",
+  "comesFrom": "Comes from:",
+  "tip": "Tip:",
+  "changesShowOnTheWebsite": "changes show on the website as soon as you save. Each upload screen also shows where its photo appears. For step-by-step help, open",
+  "helpGuide": "Help & guide",
+  "openWebsite": "Open website"
+}

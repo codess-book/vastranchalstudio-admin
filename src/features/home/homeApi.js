@@ -22,10 +22,11 @@ const today = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().sl
 
 /** Whether a slide shows right now, and why not. */
 export function slideState(slide, on = today()) {
-  if (!slide.visible) return { live: false, label: 'Off' };
-  if (slide.startsOn && on < slide.startsOn) return { live: false, label: 'Starts later' };
-  if (slide.endsOn && on > slide.endsOn) return { live: false, label: 'Ended' };
-  return { live: true, label: 'Showing' };
+  // Words in banners:state.<id>.
+  if (!slide.visible) return { id: 'off', live: false };
+  if (slide.startsOn && on < slide.startsOn) return { id: 'scheduled', live: false };
+  if (slide.endsOn && on > slide.endsOn) return { id: 'ended', live: false };
+  return { id: 'live', live: true };
 }
 
 export async function getHome() {

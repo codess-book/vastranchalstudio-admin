@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -24,6 +25,7 @@ const BLANK = { title: '', label: '', to: '', image: null };
 const formOf = ({ title, label, to, image }) => ({ title, label, to, image });
 
 function LookForm({ look, index, count }) {
+  const { t } = useTranslation('lookbook');
   const navigate = useNavigate();
   const save = useSaveLook();
   const remove = useDeleteLook();
@@ -47,7 +49,7 @@ function LookForm({ look, index, count }) {
       {
         onSuccess: ({ id }) => {
           setBase(form);
-          toast.success(isNew ? 'Look added' : 'Look saved');
+          toast.success(isNew ? t('lookbook:lookAdded') : t('lookbook:lookSaved'));
           if (isNew) navigate(`/lookbook/looks/${id}`, { replace: true });
         },
         onError: (err) => {
@@ -64,54 +66,52 @@ function LookForm({ look, index, count }) {
         to="/lookbook"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Lookbook
+        <ArrowLeft className="size-4" /> {t('lookbook:lookbook')}
       </Link>
       <h1 className="mb-6 font-serif text-3xl text-ink sm:text-4xl">
-        {isNew ? 'Add a look' : `Look ${index + 1}`}
+        {isNew ? t('lookbook:addALook') : t('lookbook:lookNumber', { n: index + 1 })}
       </h1>
 
       <form onSubmit={submit} noValidate>
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="min-w-0 space-y-6">
-            <Card title="Photo">
+            <Card title={t('lookbook:photo')}>
               <ImageField
                 purpose="lookbook"
-                label="Photo of the look"
+                label={t('lookbook:photoOfTheLook')}
                 value={form.image}
                 onChange={(v) => set('image', v)}
                 error={errors.image}
-                where={`In the dark Lookbook band on the home page, as look ${index + 1}. ${
-                  arch
-                    ? 'This place has a rounded top, so keep the face in the middle, away from the top corners.'
-                    : 'This place is a plain rectangle.'
+                where={`${t('lookbook:whereLook', { n: index + 1 })} ${
+                  arch ? t('lookbook:thisPlaceHasARounded') : t('lookbook:thisPlaceIsAPlain')
                 }`}
-                size="1200 × 1600 portrait."
+                size={t('common:uploadSizes.portrait1600')}
                 rules={{ ratio: 3 / 4.2, minWidth: 900 }}
               />
             </Card>
 
-            <Card title="Words and link">
+            <Card title={t('lookbook:wordsAndLink')}>
               <div className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input
-                    label="Name of the look"
+                    label={t('lookbook:nameOfTheLook')}
                     value={form.title}
                     onChange={(e) => set('title', e.target.value)}
                     maxLength={24}
                     error={errors.title}
-                    placeholder="e.g. Blush Bridal"
+                    placeholder={t('lookbook:eGBlushBridal')}
                   />
                   <Input
-                    label="Small line above (optional)"
+                    label={t('lookbook:smallLineAboveOptional')}
                     value={form.label}
                     onChange={(e) => set('label', e.target.value)}
                     maxLength={24}
                     error={errors.label}
-                    placeholder="e.g. Lehengas"
+                    placeholder={t('lookbook:eGLehengas')}
                   />
                 </div>
                 <LinkPicker
-                  label="Opens"
+                  label={t('lookbook:opens')}
                   value={form.to}
                   onChange={(to) => set('to', to)}
                   error={errors.to}
@@ -120,7 +120,7 @@ function LookForm({ look, index, count }) {
             </Card>
 
             {!isNew && (
-              <Card title="Delete look">
+              <Card title={t('lookbook:deleteLook')}>
                 <Button
                   variant="outline"
                   size="sm"
@@ -128,12 +128,11 @@ function LookForm({ look, index, count }) {
                   disabled={count <= MIN_LOOKS}
                   onClick={() => setConfirm(true)}
                 >
-                  <Trash2 className="size-4" /> Delete this look
+                  <Trash2 className="size-4" /> {t('lookbook:deleteThisLook')}
                 </Button>
                 {count <= MIN_LOOKS && (
                   <p className="mt-2 text-xs text-muted">
-                    The Lookbook needs at least {MIN_LOOKS} looks. Add another first, or turn the
-                    whole Lookbook off on the Lookbook page.
+                    {t('lookbook:theLookbookNeedsAtLeast', { min: MIN_LOOKS })}
                   </p>
                 )}
               </Card>
@@ -141,7 +140,7 @@ function LookForm({ look, index, count }) {
           </div>
 
           <aside className="space-y-6 xl:sticky xl:top-24 xl:self-start">
-            <Card title="Preview" description="How it looks on the home page.">
+            <Card title={t('lookbook:preview')} description={t('lookbook:howItLooksOnThe')}>
               <LookPreview look={form} index={index} className="mx-auto w-full max-w-64" />
             </Card>
           </aside>
@@ -154,19 +153,19 @@ function LookForm({ look, index, count }) {
             setForm(base);
             setErrors({});
           }}
-          label={isNew ? 'Add look' : 'Save changes'}
+          label={isNew ? t('lookbook:addLook') : t('lookbook:saveChanges')}
         />
       </form>
 
       <Modal
         open={confirm}
         onOpenChange={setConfirm}
-        title="Delete this look?"
-        description="It disappears from the Lookbook straight away."
+        title={t('lookbook:deleteThisLook2')}
+        description={t('lookbook:itDisappearsFromTheLookbook')}
       >
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => setConfirm(false)}>
-            Keep it
+            {t('lookbook:keepIt')}
           </Button>
           <Button
             className="bg-danger hover:bg-danger/90"
@@ -174,7 +173,7 @@ function LookForm({ look, index, count }) {
             onClick={() =>
               remove.mutate(look.id, {
                 onSuccess: () => {
-                  toast.success('Look deleted');
+                  toast.success(t('lookbook:lookDeleted'));
                   navigate('/lookbook', { replace: true, state: { leave: true } });
                 },
                 onError: (e) => {
@@ -184,7 +183,7 @@ function LookForm({ look, index, count }) {
               })
             }
           >
-            Delete
+            {t('lookbook:delete')}
           </Button>
         </div>
       </Modal>
@@ -193,6 +192,7 @@ function LookForm({ look, index, count }) {
 }
 
 export default function LookEditorPage() {
+  const { t } = useTranslation('lookbook');
   const { id } = useParams();
   const { data, isPending } = useLookbook();
   if (isPending) return <Skeleton className="h-96" />;
@@ -203,11 +203,11 @@ export default function LookEditorPage() {
     return (
       <div className="border border-line bg-white">
         <EmptyState
-          title="Look not found"
-          description="It may have been deleted."
+          title={t('lookbook:lookNotFound')}
+          description={t('lookbook:itMayHaveBeenDeleted')}
           action={
             <Button as={Link} to="/lookbook" variant="outline">
-              Back to the Lookbook
+              {t('lookbook:backToTheLookbook')}
             </Button>
           }
         />

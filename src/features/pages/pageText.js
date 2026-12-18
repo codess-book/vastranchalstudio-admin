@@ -14,7 +14,7 @@
 
 const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 
-/** Every fill-in: its name, what it means, and its value from settings. */
+/** Every fill-in and its value from settings; names in content:fillIns.<key>. */
 export const FILL_INS = [
   { key: 'returnDays', label: 'Return days', value: (s) => String(s.returns.returnDays) },
   { key: 'refundDays', label: 'Refund working days', value: (s) => s.returns.refundDays },
@@ -69,7 +69,3 @@ export function parseBody(text) {
       return [{ p: lines.join(' ') }];
     });
 }
-
-/** How to lay out page text: shown under the text boxes. */
-export const LAYOUT_HINT =
-  'A blank line starts a new paragraph. Start lines with “- ” for bullets, or “! ” for a highlighted note. Rows with “ | ” between columns make a table.';
