@@ -34,6 +34,10 @@
         "label": "Customers",
         "hint": "Who bought what, their addresses and order history."
       },
+      "messages": {
+        "label": "Messages",
+        "hint": "Questions from the Contact page. Answer on WhatsApp or by email."
+      },
       "coupons": {
         "label": "Coupons",
         "hint": "Discount codes like WELCOME10 for the checkout."
@@ -99,7 +103,8 @@
     "about": "About us",
     "faq": "FAQs",
     "policy": "Policy",
-    "notFound": "Not found"
+    "notFound": "Not found",
+    "message": "Message"
   },
   "roles": {
     "super_admin": {
@@ -142,7 +147,8 @@
       "stock_low": "Low stock: {{name}} · size {{size}}",
       "stock_out": "Sold out: {{name}} · size {{size}}",
       "return_requested": "Return asked: {{item}} ({{number}})",
-      "return_refund_failed": "Refund failed for return {{number}}: send it from Razorpay"
+      "return_refund_failed": "Refund failed for return {{number}}: send it from Razorpay",
+      "contact_message": "New message from {{name}}"
     }
   },
   "layout": {
@@ -349,5 +355,51 @@
     "required": "Type the transaction number.",
     "done": "Refund recorded. It will not be sent again.",
     "warning": "Once marked, the website never tries this refund on Razorpay again, so the customer cannot be paid twice."
+  },
+  "messages": {
+    "title": "Messages",
+    "description": "Questions customers sent from the Contact page. Each one is also in your store email, where Reply answers them.",
+    "tabsLabel": "Messages by status",
+    "tabs": {
+      "new": "New",
+      "replied": "Replied",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "status": {
+      "new": "New",
+      "replied": "Replied",
+      "closed": "Closed"
+    },
+    "topics": {
+      "order": "Order status",
+      "returns": "Returns",
+      "payment": "Payment or refund",
+      "size": "Size help",
+      "product": "Product question",
+      "other": "Something else"
+    },
+    "empty": "No messages here",
+    "emptyText": "Messages from the Contact page show up here, and in your store email.",
+    "phone": "Mobile",
+    "email": "Email",
+    "noEmail": "not given",
+    "order": "Order",
+    "account": "Account",
+    "openProfile": "Open their profile",
+    "replyWhatsapp": "Reply on WhatsApp",
+    "replyEmail": "Reply by email",
+    "call": "Call",
+    "markReplied": "Mark replied",
+    "close": "Close",
+    "reopen": "Back to new",
+    "handledBy": "{{name}} · {{when}}",
+    "moved": {
+      "replied": "Marked as replied",
+      "closed": "Closed",
+      "new": "Back in New"
+    },
+    "whatsappHello": "Hi {{name}}, this is {{store}} about your message ({{number}}).",
+    "mailSubject": "Your message {{number}} — {{store}}"
   }
 }

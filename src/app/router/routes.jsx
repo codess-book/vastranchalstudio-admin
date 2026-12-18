@@ -85,6 +85,18 @@ export const router = createBrowserRouter([
                 ],
               },
               {
+                path: 'messages',
+                handle: { nav: '/messages' },
+                children: [
+                  { index: true, lazy: page(() => import('@/pages/messages/MessagesPage')) },
+                  {
+                    path: ':id',
+                    handle: { nav: '/messages', page: 'message' },
+                    lazy: page(() => import('@/pages/messages/MessagesPage')),
+                  },
+                ],
+              },
+              {
                 path: 'customers',
                 handle: { nav: '/customers' },
                 children: [

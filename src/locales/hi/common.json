@@ -34,6 +34,10 @@
         "label": "ग्राहक",
         "hint": "किसने क्या खरीदा, उनके पते और ऑर्डर की पूरी जानकारी।"
       },
+      "messages": {
+        "label": "संदेश",
+        "hint": "Contact पेज से आए सवाल। WhatsApp या ईमेल से जवाब दें।"
+      },
       "coupons": {
         "label": "कूपन",
         "hint": "चेकआउट के लिए डिस्काउंट कोड, जैसे WELCOME10"
@@ -99,7 +103,8 @@
     "about": "About us",
     "faq": "FAQ",
     "policy": "पॉलिसी",
-    "notFound": "नहीं मिला"
+    "notFound": "नहीं मिला",
+    "message": "संदेश"
   },
   "roles": {
     "super_admin": {
@@ -142,7 +147,8 @@
       "stock_low": "स्टॉक कम: {{name}} · साइज़ {{size}}",
       "stock_out": "स्टॉक ख़त्म: {{name}} · साइज़ {{size}}",
       "return_requested": "रिटर्न माँगा: {{item}} ({{number}})",
-      "return_refund_failed": "रिटर्न {{number}} का रिफ़ंड नहीं हुआ: Razorpay से भेजें"
+      "return_refund_failed": "रिटर्न {{number}} का रिफ़ंड नहीं हुआ: Razorpay से भेजें",
+      "contact_message": "{{name}} का नया संदेश"
     }
   },
   "layout": {
@@ -349,5 +355,51 @@
     "required": "ट्रांज़ैक्शन नंबर लिखें।",
     "done": "रिफ़ंड दर्ज हो गया। यह दोबारा नहीं भेजा जाएगा।",
     "warning": "दर्ज करने के बाद वेबसाइट Razorpay पर यह रिफ़ंड कभी दोबारा नहीं भेजेगी, ताकि ग्राहक को दो बार पैसे न जाएँ।"
+  },
+  "messages": {
+    "title": "संदेश",
+    "description": "ग्राहकों ने Contact पेज से जो सवाल भेजे। हर संदेश आपके स्टोर ईमेल में भी आता है, वहाँ Reply दबाकर जवाब दे सकते हैं।",
+    "tabsLabel": "स्थिति के हिसाब से संदेश",
+    "tabs": {
+      "new": "नए",
+      "replied": "जवाब दिया",
+      "closed": "बंद",
+      "all": "सभी"
+    },
+    "status": {
+      "new": "नया",
+      "replied": "जवाब दिया",
+      "closed": "बंद"
+    },
+    "topics": {
+      "order": "ऑर्डर की स्थिति",
+      "returns": "रिटर्न",
+      "payment": "पेमेंट या रिफ़ंड",
+      "size": "साइज़ में मदद",
+      "product": "प्रोडक्ट के बारे में सवाल",
+      "other": "कुछ और"
+    },
+    "empty": "यहाँ कोई संदेश नहीं",
+    "emptyText": "Contact पेज के संदेश यहाँ और आपके स्टोर ईमेल में दिखेंगे।",
+    "phone": "मोबाइल",
+    "email": "ईमेल",
+    "noEmail": "नहीं दिया",
+    "order": "ऑर्डर",
+    "account": "अकाउंट",
+    "openProfile": "प्रोफ़ाइल खोलें",
+    "replyWhatsapp": "WhatsApp पर जवाब दें",
+    "replyEmail": "ईमेल से जवाब दें",
+    "call": "कॉल करें",
+    "markReplied": "जवाब दिया",
+    "close": "बंद करें",
+    "reopen": "फिर से नया",
+    "handledBy": "{{name}} · {{when}}",
+    "moved": {
+      "replied": "जवाब दिया हुआ किया",
+      "closed": "बंद किया",
+      "new": "फिर से नए में"
+    },
+    "whatsappHello": "नमस्ते {{name}}, मैं {{store}} से, आपके संदेश ({{number}}) के बारे में।",
+    "mailSubject": "आपका संदेश {{number}} — {{store}}"
   }
 }

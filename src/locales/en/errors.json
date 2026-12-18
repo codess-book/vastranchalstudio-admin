@@ -174,5 +174,6 @@
   "CANCEL_REASON_REQUIRED": "Choose why it’s being cancelled.",
   "UTR_FORMAT": "Enter the UPI reference as shown in your UPI app (letters and numbers only).",
   "PAYMENT_GATEWAY_DOWN": "Razorpay is not answering right now. Please try again in a minute.",
-  "REFUND_NOT_FAILED": "This refund is not stuck: Razorpay is handling it, or it is already done. Refresh the page."
+  "REFUND_NOT_FAILED": "This refund is not stuck: Razorpay is handling it, or it is already done. Refresh the page.",
+  "MESSAGE_NOT_FOUND": "Message not found. It may have been removed."
 }

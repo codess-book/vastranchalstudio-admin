@@ -6,6 +6,7 @@ import {
   CircleAlert,
   Package,
   PackageX,
+  Mail,
   RotateCcw,
   TriangleAlert,
   Undo2,
@@ -33,19 +34,22 @@ const ICONS = {
   stock_out: PackageX,
   return_requested: RotateCcw,
   return_refund_failed: CircleAlert,
+  contact_message: Mail,
 };
 
 const isStock = (n) => n.type.startsWith('stock_');
 
 /** Where a notification leads: its order, or the product to restock. */
 const linkFor = (n) =>
-  n.returnRequest
-    ? `/returns/${n.returnRequest.number}`
-    : n.order
-      ? `/orders/${n.order.id}`
-      : n.product
-        ? `/products/${n.product.id}`
-        : '/orders';
+  n.message
+    ? `/messages/${n.message.number}`
+    : n.returnRequest
+      ? `/returns/${n.returnRequest.number}`
+      : n.order
+        ? `/orders/${n.order.id}`
+        : n.product
+          ? `/products/${n.product.id}`
+          : '/orders';
 
 /** The words for one notification, in the admin language. */
 function useWords() {
@@ -59,6 +63,12 @@ function useWords() {
           n.type === 'stock_out'
             ? t('notifications.stockOutLine')
             : t('notifications.stockLowLine', { count: p.stock }),
+      };
+    }
+    if (n.message) {
+      return {
+        title: t('notifications.types.contact_message', { name: n.data?.customer ?? '' }),
+        body: t(`messages.topics.${n.message.topic}`),
       };
     }
     if (n.returnRequest) {
@@ -162,6 +172,7 @@ export function NotificationBell() {
     queryClient.invalidateQueries({ queryKey: ['orders'] });
     queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     if (fresh.some(isStock)) queryClient.invalidateQueries({ queryKey: ['stock'] });
+    if (fresh.some((n) => n.message)) queryClient.invalidateQueries({ queryKey: ['messages'] });
     if (fresh.some((n) => n.returnRequest))
       queryClient.invalidateQueries({ queryKey: ['returns'] });
     const go = (n) => {
