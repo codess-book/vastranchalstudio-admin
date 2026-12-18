@@ -1,0 +1,121 @@
+{
+  "title": "Coupons",
+  "description": "Discount codes shoppers type in the bag. Turn on “Show in the bag” to list a code there so shoppers can tap it.",
+  "add": "Add coupon",
+  "tabsLabel": "Coupon group",
+  "tabs": {
+    "all": "All",
+    "live": "Working now",
+    "scheduled": "Starts later",
+    "ended": "Ended or off"
+  },
+  "state": {
+    "off": "Turned off",
+    "scheduled": "Starts later",
+    "ended": "Ended",
+    "used-up": "Used up",
+    "live": "Working"
+  },
+  "dates": {
+    "until": "Until {{date}}",
+    "from": "From {{date}}",
+    "none": "No end date"
+  },
+  "search": {
+    "placeholder": "Search a code",
+    "label": "Search coupons"
+  },
+  "empty": {
+    "search": "No code matches that search",
+    "all": "No coupons yet",
+    "live": "No coupon works today.",
+    "scheduled": "Nothing set to start later.",
+    "ended": "No ended or turned-off coupons.",
+    "text": "Make one for a festival, a first order or your Instagram followers."
+  },
+  "cols": {
+    "code": "Code",
+    "offer": "Offer",
+    "dates": "Dates",
+    "used": "Used",
+    "sales": "Sales with it",
+    "status": "Status"
+  },
+  "inBag": "Shown in the bag",
+  "usedOf": "{{used}} of {{limit}}",
+  "used": "used {{text}}",
+  "inSales": "{{amount}} in sales",
+  "types": {
+    "percent": {
+      "label": "Percent off",
+      "hint": "Like 10% off the order."
+    },
+    "flat": {
+      "label": "Rupees off",
+      "hint": "Like ₹500 off the order."
+    },
+    "shipping": {
+      "label": "Free delivery",
+      "hint": "No delivery charge."
+    }
+  },
+  "examples": {
+    "below": "Below {{amount}}: the code doesn’t work, and the bag says how much more to add.",
+    "on": "On a {{amount}} order:",
+    "free": "free delivery",
+    "off": "{{off}} off, pays {{pays}}",
+    "plusDelivery": "(plus delivery, if any)"
+  },
+  "editor": {
+    "created": "{{code}} created",
+    "saved": "{{code}} saved",
+    "addTitle": "Add a coupon",
+    "codeCard": "Code and discount",
+    "code": "Code shoppers type",
+    "codePlaceholder": "e.g. FESTIVE15",
+    "codeHint": "Letters and numbers only. Short and easy to say works best.",
+    "kind": "Kind of discount",
+    "percentOff": "Percent off",
+    "rupeesOff": "Rupees off (₹)",
+    "atMost": "At most (₹, optional)",
+    "atMostHint": "Caps the discount on big orders.",
+    "minOrder": "Minimum order (₹)",
+    "minOrderHint": "0 for any order.",
+    "whoCard": "Who can use it",
+    "firstOrder": "Only on a customer’s first order",
+    "once": "Once per customer",
+    "limit": "Total uses allowed (optional)",
+    "limitHint": "Like 100 for “first 100 orders”. Empty means no limit.",
+    "whenCard": "When it works",
+    "from": "From (optional)",
+    "until": "Until (optional)",
+    "on": "Coupon is on",
+    "showInBag": "Show it in the bag, so shoppers can tap it",
+    "secretNote": "Turn “Show it in the bag” off for secret codes you share on Instagram or WhatsApp. Right now this coupon is <b>{{state}}</b>.",
+    "keepTitle": "Keep for your records",
+    "deleteTitle": "Delete coupon",
+    "keepText_one": "{{code}} is on {{count}} order, so it can’t be deleted. Untick “Coupon is on” to stop it working.",
+    "keepText_other": "{{code}} is on {{count}} orders, so it can’t be deleted. Untick “Coupon is on” to stop it working.",
+    "delete": "Delete this coupon",
+    "preview": "Preview",
+    "previewText": "How shoppers see it in the bag (in English, as they read it).",
+    "hidden": "Hidden from the bag: works only when typed.",
+    "whatItDoes": "What it does",
+    "stats": "How it’s doing",
+    "orders": "Orders with it",
+    "sales": "Sales",
+    "given": "Discount given",
+    "lastUsed": "Last used",
+    "notYet": "Not yet",
+    "seeOrders": "See orders with {{code}}",
+    "create": "Create coupon",
+    "saveChanges": "Save changes",
+    "confirmTitle": "Delete {{code}}?",
+    "confirmText": "Shoppers can’t use it any more.",
+    "keepIt": "Keep it",
+    "deleted": "Coupon deleted",
+    "notFound": "Coupon not found",
+    "notFoundText": "It may have been deleted.",
+    "back": "Back to coupons"
+  }
+}

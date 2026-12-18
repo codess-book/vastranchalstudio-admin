@@ -1,5 +1,6 @@
 import { ArrowLeft, TicketPercent, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { CouponStatePill } from '@/components/coupons/CouponBits';
@@ -58,29 +59,26 @@ function discountOn(form, amount) {
 
 /** "On a ₹3,000 order: ₹300 off, pays ₹2,700." for a few order sizes. */
 function Examples({ form }) {
+  const { t } = useTranslation('coupons');
   const min = Number(form.minOrder) || 0;
   const amounts = [...new Set([Math.max(min, 1000), Math.max(min * 2, 3000), 8000])].sort(
     (a, b) => a - b,
   );
   return (
     <ul className="space-y-1.5 text-xs text-muted">
-      {min > 0 && (
-        <li>
-          Below {formatPrice(min)}: the code doesn’t work, and the bag says how much more to add.
-        </li>
-      )}
+      {min > 0 && <li>{t('examples.below', { amount: formatPrice(min) })}</li>}
       {amounts.map((amount) => {
         const off = discountOn(form, amount);
         if (off === null) return null;
         return (
           <li key={amount}>
-            On a {formatPrice(amount)} order:{' '}
+            {t('examples.on', { amount: formatPrice(amount) })}{' '}
             <span className="font-medium text-ink">
               {form.type === 'shipping'
-                ? 'free delivery'
-                : `${formatPrice(off)} off, pays ${formatPrice(amount - off)}`}
+                ? t('examples.free')
+                : t('examples.off', { off: formatPrice(off), pays: formatPrice(amount - off) })}
             </span>
-            {form.type !== 'shipping' && ' (plus delivery, if any)'}
+            {form.type !== 'shipping' && ` ${t('examples.plusDelivery')}`}
           </li>
         );
       })}
@@ -89,6 +87,7 @@ function Examples({ form }) {
 }
 
 function CouponForm({ coupon }) {
+  const { t } = useTranslation('coupons');
   const navigate = useNavigate();
   const { user } = useAdminAuth();
   const money = can(user, P.REPORTS);
@@ -116,7 +115,7 @@ function CouponForm({ coupon }) {
       {
         onSuccess: ({ id }) => {
           setBase(form);
-          toast.success(isNew ? `${form.code} created` : `${form.code} saved`);
+          toast.success(t(isNew ? 'editor.created' : 'editor.saved', { code: form.code }));
           if (isNew) navigate(`/coupons/${id}`, { replace: true });
         },
         onError: (err) => {
@@ -133,39 +132,43 @@ function CouponForm({ coupon }) {
         to="/coupons"
         className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
       >
-        <ArrowLeft className="size-4" /> Coupons
+        <ArrowLeft className="size-4" /> {t('title')}
       </Link>
       <h1 className="mb-6 flex flex-wrap items-center gap-3 font-serif text-3xl text-ink sm:text-4xl">
-        {isNew ? 'Add a coupon' : <span className="font-mono tracking-wider">{coupon.code}</span>}
+        {isNew ? (
+          t('editor.addTitle')
+        ) : (
+          <span className="font-mono tracking-wider">{coupon.code}</span>
+        )}
         {!isNew && <CouponStatePill state={state} />}
       </h1>
 
       <form onSubmit={submit} noValidate>
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="min-w-0 space-y-6">
-            <Card title="Code and discount">
+            <Card title={t('editor.codeCard')}>
               <div className="space-y-5">
                 <Input
-                  label="Code shoppers type"
+                  label={t('editor.code')}
                   value={form.code}
                   onChange={set('code')}
                   error={errors.code}
                   maxLength={20}
-                  placeholder="e.g. FESTIVE15"
+                  placeholder={t('editor.codePlaceholder')}
                   inputClassName="font-mono tracking-wider uppercase"
-                  hint="Letters and numbers only. Short and easy to say works best."
+                  hint={t('editor.codeHint')}
                 />
                 <fieldset>
                   <legend className="mb-2 text-xs font-medium tracking-wide text-ink">
-                    Kind of discount
+                    {t('editor.kind')}
                   </legend>
                   <div className="grid gap-2 sm:grid-cols-3">
-                    {COUPON_TYPES.map((t) => (
+                    {COUPON_TYPES.map((type) => (
                       <label
-                        key={t.id}
+                        key={type.id}
                         className={cn(
                           'flex cursor-pointer flex-col border px-4 py-3 text-sm transition-colors',
-                          form.type === t.id
+                          form.type === type.id
                             ? 'border-gold bg-gold-light/20'
                             : 'border-line hover:border-muted/50',
                         )}
@@ -174,14 +177,16 @@ function CouponForm({ coupon }) {
                           <input
                             type="radio"
                             name="type"
-                            value={t.id}
-                            checked={form.type === t.id}
+                            value={type.id}
+                            checked={form.type === type.id}
                             onChange={set('type')}
                             className="accent-primary"
                           />
-                          {t.label}
+                          {t(`types.${type.id}.label`)}
                         </span>
-                        <span className="mt-0.5 pl-5 text-xs text-muted">{t.hint}</span>
+                        <span className="mt-0.5 pl-5 text-xs text-muted">
+                          {t(`types.${type.id}.hint`)}
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -189,7 +194,7 @@ function CouponForm({ coupon }) {
                 <div className="grid gap-4 sm:grid-cols-3">
                   {form.type !== 'shipping' && (
                     <Input
-                      label={form.type === 'percent' ? 'Percent off' : 'Rupees off (₹)'}
+                      label={t(form.type === 'percent' ? 'editor.percentOff' : 'editor.rupeesOff')}
                       type="number"
                       min={1}
                       value={form.value}
@@ -199,67 +204,67 @@ function CouponForm({ coupon }) {
                   )}
                   {form.type === 'percent' && (
                     <Input
-                      label="At most (₹, optional)"
+                      label={t('editor.atMost')}
                       type="number"
                       min={1}
                       value={form.maxDiscount}
                       onChange={set('maxDiscount')}
                       error={errors.maxDiscount}
-                      hint="Caps the discount on big orders."
+                      hint={t('editor.atMostHint')}
                     />
                   )}
                   <Input
-                    label="Minimum order (₹)"
+                    label={t('editor.minOrder')}
                     type="number"
                     min={0}
                     value={form.minOrder}
                     onChange={set('minOrder')}
                     error={errors.minOrder}
-                    hint="0 for any order."
+                    hint={t('editor.minOrderHint')}
                   />
                 </div>
               </div>
             </Card>
 
-            <Card title="Who can use it">
+            <Card title={t('editor.whoCard')}>
               <div className="space-y-3">
                 <Checkbox
                   className="flex"
-                  label="Only on a customer’s first order"
+                  label={t('editor.firstOrder')}
                   checked={form.firstOrderOnly}
                   onChange={set('firstOrderOnly')}
                 />
                 <Checkbox
                   className="flex"
-                  label="Once per customer"
+                  label={t('editor.once')}
                   checked={form.oncePerCustomer}
                   onChange={set('oncePerCustomer')}
                 />
                 <Input
-                  label="Total uses allowed (optional)"
+                  label={t('editor.limit')}
                   type="number"
                   min={1}
                   className="pt-2 sm:max-w-xs"
                   value={form.usageLimit}
                   onChange={set('usageLimit')}
                   error={errors.usageLimit}
-                  hint="Like 100 for “first 100 orders”. Empty means no limit."
+                  hint={t('editor.limitHint')}
                 />
               </div>
             </Card>
 
-            <Card title="When it works">
+            <Card title={t('editor.whenCard')}>
               <div className="space-y-5">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input
                     type="date"
-                    label="From (optional)"
+                    label={t('editor.from')}
                     value={form.startsOn ?? ''}
                     onChange={(e) => set('startsOn')({ target: { value: e.target.value || null } })}
                   />
                   <Input
                     type="date"
-                    label="Until (optional)"
+                    label={t('editor.until')}
                     value={form.endsOn ?? ''}
                     onChange={(e) => set('endsOn')({ target: { value: e.target.value || null } })}
                     error={errors.endsOn}
@@ -267,30 +272,32 @@ function CouponForm({ coupon }) {
                 </div>
                 <Checkbox
                   className="flex"
-                  label="Coupon is on"
+                  label={t('editor.on')}
                   checked={form.active}
                   onChange={set('active')}
                 />
                 <Checkbox
                   className="flex"
-                  label="Show it in the bag, so shoppers can tap it"
+                  label={t('editor.showInBag')}
                   checked={form.showInBag}
                   onChange={set('showInBag')}
                 />
                 <p className="text-xs text-muted">
-                  Turn “Show it in the bag” off for secret codes you share on Instagram or WhatsApp.
-                  Right now this coupon is{' '}
-                  <span className="font-medium text-ink">{state.label.toLowerCase()}</span>.
+                  <Trans
+                    t={t}
+                    i18nKey="editor.secretNote"
+                    values={{ state: t(`state.${state.id}`) }}
+                    components={{ b: <span className="font-medium text-ink" /> }}
+                  />
                 </p>
               </div>
             </Card>
 
             {!isNew && (
-              <Card title={coupon.used > 0 ? 'Keep for your records' : 'Delete coupon'}>
+              <Card title={t(coupon.used > 0 ? 'editor.keepTitle' : 'editor.deleteTitle')}>
                 {coupon.used > 0 ? (
                   <p className="text-sm text-muted">
-                    {coupon.code} is on {coupon.used} {coupon.used === 1 ? 'order' : 'orders'}, so
-                    it can’t be deleted. Untick “Coupon is on” to stop it working.
+                    {t('editor.keepText', { code: coupon.code, count: coupon.used })}
                   </p>
                 ) : (
                   <Button
@@ -299,7 +306,7 @@ function CouponForm({ coupon }) {
                     className="text-danger"
                     onClick={() => setConfirm(true)}
                   >
-                    <Trash2 className="size-4" /> Delete this coupon
+                    <Trash2 className="size-4" /> {t('editor.delete')}
                   </Button>
                 )}
               </Card>
@@ -307,7 +314,7 @@ function CouponForm({ coupon }) {
           </div>
 
           <aside className="space-y-6 xl:sticky xl:top-24 xl:self-start">
-            <Card title="Preview" description="How shoppers see it in the bag.">
+            <Card title={t('editor.preview')} description={t('editor.previewText')}>
               <div className="flex items-start gap-3 border border-dashed border-gold bg-cream/60 p-4">
                 <TicketPercent className="mt-0.5 size-5 shrink-0 text-gold-dark" />
                 <div className="min-w-0">
@@ -318,32 +325,28 @@ function CouponForm({ coupon }) {
                   <p className="text-xs text-muted">{words.detail}</p>
                 </div>
               </div>
-              {!form.showInBag && (
-                <p className="mt-2 text-xs text-muted">
-                  Hidden from the bag: works only when typed.
-                </p>
-              )}
-              <p className="mt-5 mb-2 text-xs font-medium text-ink">What it does</p>
+              {!form.showInBag && <p className="mt-2 text-xs text-muted">{t('editor.hidden')}</p>}
+              <p className="mt-5 mb-2 text-xs font-medium text-ink">{t('editor.whatItDoes')}</p>
               <Examples form={form} />
             </Card>
             {!isNew && (
-              <Card title="How it’s doing">
+              <Card title={t('editor.stats')}>
                 <dl className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <dt className="text-xs text-muted">Orders with it</dt>
+                    <dt className="text-xs text-muted">{t('editor.orders')}</dt>
                     <dd className="font-medium text-ink">
                       {coupon.used}
-                      {coupon.usageLimit ? ` of ${coupon.usageLimit}` : ''}
+                      {coupon.usageLimit ? ` / ${coupon.usageLimit}` : ''}
                     </dd>
                   </div>
                   {money && (
                     <>
                       <div>
-                        <dt className="text-xs text-muted">Sales</dt>
+                        <dt className="text-xs text-muted">{t('editor.sales')}</dt>
                         <dd className="font-medium text-ink">{formatPrice(coupon.sales)}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-muted">Discount given</dt>
+                        <dt className="text-xs text-muted">{t('editor.given')}</dt>
                         <dd className="font-medium text-ink">
                           {formatPrice(coupon.discountGiven)}
                         </dd>
@@ -351,14 +354,14 @@ function CouponForm({ coupon }) {
                     </>
                   )}
                   <div>
-                    <dt className="text-xs text-muted">Last used</dt>
+                    <dt className="text-xs text-muted">{t('editor.lastUsed')}</dt>
                     <dd className="font-medium text-ink">
                       {coupon.lastUsedAt
                         ? new Date(coupon.lastUsedAt).toLocaleDateString('en-IN', {
                             day: 'numeric',
                             month: 'short',
                           })
-                        : 'Not yet'}
+                        : t('editor.notYet')}
                     </dd>
                   </div>
                 </dl>
@@ -367,7 +370,7 @@ function CouponForm({ coupon }) {
                     to={`/orders?status=&q=${coupon.code}`}
                     className="mt-4 inline-block text-xs text-gold-dark underline underline-offset-2"
                   >
-                    See orders with {coupon.code}
+                    {t('editor.seeOrders', { code: coupon.code })}
                   </Link>
                 )}
               </Card>
@@ -382,19 +385,19 @@ function CouponForm({ coupon }) {
             setForm(base);
             setErrors({});
           }}
-          label={isNew ? 'Create coupon' : 'Save changes'}
+          label={t(isNew ? 'editor.create' : 'editor.saveChanges')}
         />
       </form>
 
       <Modal
         open={confirm}
         onOpenChange={setConfirm}
-        title={`Delete ${coupon.code}?`}
-        description="Shoppers can’t use it any more."
+        title={t('editor.confirmTitle', { code: coupon.code })}
+        description={t('editor.confirmText')}
       >
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => setConfirm(false)}>
-            Keep it
+            {t('editor.keepIt')}
           </Button>
           <Button
             className="bg-danger hover:bg-danger/90"
@@ -402,7 +405,7 @@ function CouponForm({ coupon }) {
             onClick={() =>
               remove.mutate(coupon.id, {
                 onSuccess: () => {
-                  toast.success('Coupon deleted');
+                  toast.success(t('editor.deleted'));
                   navigate('/coupons', { replace: true, state: { leave: true } });
                 },
                 onError: (e) => {
@@ -412,7 +415,7 @@ function CouponForm({ coupon }) {
               })
             }
           >
-            Delete
+            {t('common:actions.delete')}
           </Button>
         </div>
       </Modal>
@@ -421,6 +424,7 @@ function CouponForm({ coupon }) {
 }
 
 export default function CouponEditorPage() {
+  const { t } = useTranslation('coupons');
   const { id } = useParams();
   const { data, isPending, isError } = useCoupon(id);
   if (!id) return <CouponForm coupon={BLANK} />;
@@ -429,11 +433,11 @@ export default function CouponEditorPage() {
     return (
       <div className="border border-line bg-white">
         <EmptyState
-          title="Coupon not found"
-          description="It may have been deleted."
+          title={t('editor.notFound')}
+          description={t('editor.notFoundText')}
           action={
             <Button as={Link} to="/coupons" variant="outline">
-              Back to coupons
+              {t('editor.back')}
             </Button>
           }
         />

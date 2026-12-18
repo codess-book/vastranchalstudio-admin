@@ -1,4 +1,5 @@
 import { Plus, TicketPercent } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -10,20 +11,17 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { can, PERMISSIONS as P } from '@/config/permissions';
 import { useAdminAuth } from '@/features/auth/session';
 import { CouponStatePill as StatePill } from '@/components/coupons/CouponBits';
-import { COUPON_TABS, couponDates as dateRange, useCoupons } from '@/features/coupons/couponsApi';
+import { COUPON_TABS, couponDates, useCoupons } from '@/features/coupons/couponsApi';
 import { usePageParam } from '@/lib/usePageParam';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/utils/format';
 
-const EMPTY = {
-  live: 'No coupon works today.',
-  scheduled: 'Nothing set to start later.',
-  ended: 'No ended or turned-off coupons.',
-};
-
-const usedText = (c) => `${c.used}${c.usageLimit ? ` of ${c.usageLimit}` : ''}`;
+const usedText = (c, t) =>
+  c.usageLimit ? t('usedOf', { used: c.used, limit: c.usageLimit }) : String(c.used);
 
 export default function CouponsPage() {
+  const { t } = useTranslation('coupons');
+  const dateRange = (c) => couponDates(c, t);
   const { user } = useAdminAuth();
   const money = can(user, P.REPORTS);
   const [params, setParams] = useSearchParams();
@@ -47,17 +45,17 @@ export default function CouponsPage() {
   return (
     <>
       <PageHeader
-        title="Coupons"
-        description="Discount codes shoppers type in the bag. Turn on “Show in the bag” to list a code there so shoppers can tap it."
+        title={t('title')}
+        description={t('description')}
         actions={
           <Button as={Link} to="/coupons/new" variant="gold" size="sm">
-            <Plus className="size-4" /> Add coupon
+            <Plus className="size-4" /> {t('add')}
           </Button>
         }
       />
       <QueueTabs
-        label="Coupon group"
-        tabs={COUPON_TABS}
+        label={t('tabsLabel')}
+        tabs={COUPON_TABS.map((tab) => ({ id: tab.id, label: t(`tabs.${tab.id || 'all'}`) }))}
         value={filters.tab}
         onChange={(id) => setFilter('tab', id)}
         counts={data?.counts}
@@ -66,8 +64,8 @@ export default function CouponsPage() {
         <SearchBox
           value={filters.q}
           onChange={(q) => setFilter('q', q)}
-          placeholder="Search a code"
-          label="Search coupons"
+          placeholder={t('search.placeholder')}
+          label={t('search.label')}
         />
       </div>
 
@@ -77,13 +75,11 @@ export default function CouponsPage() {
         <div className="border border-line bg-white">
           <EmptyState
             icon={<TicketPercent />}
-            title={
-              filters.q ? 'No code matches that search' : (EMPTY[filters.tab] ?? 'No coupons yet')
-            }
-            description="Make one for a festival, a first order or your Instagram followers."
+            title={filters.q ? t('empty.search') : t(`empty.${filters.tab || 'all'}`)}
+            description={t('empty.text')}
             action={
               <Button as={Link} to="/coupons/new" variant="outline">
-                Add coupon
+                {t('add')}
               </Button>
             }
           />
@@ -98,12 +94,12 @@ export default function CouponsPage() {
           <table className="hidden w-full text-sm lg:table">
             <thead className="text-left text-xs text-muted">
               <tr className="border-b border-line">
-                <th className="px-5 py-2.5 font-medium">Code</th>
-                <th className="px-3 py-2.5 font-medium">Offer</th>
-                <th className="px-3 py-2.5 font-medium">Dates</th>
-                <th className="px-3 py-2.5 text-right font-medium">Used</th>
-                {money && <th className="px-3 py-2.5 text-right font-medium">Sales with it</th>}
-                <th className="px-5 py-2.5 font-medium">Status</th>
+                <th className="px-5 py-2.5 font-medium">{t('cols.code')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('cols.offer')}</th>
+                <th className="px-3 py-2.5 font-medium">{t('cols.dates')}</th>
+                <th className="px-3 py-2.5 text-right font-medium">{t('cols.used')}</th>
+                {money && <th className="px-3 py-2.5 text-right font-medium">{t('cols.sales')}</th>}
+                <th className="px-5 py-2.5 font-medium">{t('cols.status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -116,16 +112,14 @@ export default function CouponsPage() {
                     >
                       {c.code}
                     </Link>
-                    {c.showInBag && (
-                      <span className="block text-xs text-muted">Shown in the bag</span>
-                    )}
+                    {c.showInBag && <span className="block text-xs text-muted">{t('inBag')}</span>}
                   </td>
                   <td className="px-3 py-3">
                     <span className="block text-ink">{c.title}</span>
                     <span className="block text-xs text-muted">{c.detail}</span>
                   </td>
                   <td className="px-3 py-3 whitespace-nowrap text-muted">{dateRange(c)}</td>
-                  <td className="px-3 py-3 text-right text-ink tabular-nums">{usedText(c)}</td>
+                  <td className="px-3 py-3 text-right text-ink tabular-nums">{usedText(c, t)}</td>
                   {money && (
                     <td className="px-3 py-3 text-right text-ink tabular-nums">
                       {formatPrice(c.sales)}
@@ -152,8 +146,8 @@ export default function CouponsPage() {
                   <span className="mt-1 block text-sm text-ink">{c.title}</span>
                   <span className="block text-xs text-muted">{c.detail}</span>
                   <span className="mt-2 block text-xs text-muted">
-                    {dateRange(c)} · used {usedText(c)}
-                    {money && c.used > 0 && ` · ${formatPrice(c.sales)} in sales`}
+                    {`${dateRange(c)} · ${t('used', { text: usedText(c, t) })}`}
+                    {money && c.used > 0 && ` · ${t('inSales', { amount: formatPrice(c.sales) })}`}
                   </span>
                 </Link>
               </li>

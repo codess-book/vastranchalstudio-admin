@@ -15,39 +15,33 @@ import { formatPrice } from '@/utils/format';
  *   sales?, discountGiven? (only for people who see sales) }
  * The server checks every rule; times of use count once orders exist.
  */
-export const COUPON_TYPES = [
-  { id: 'percent', label: 'Percent off', hint: 'Like 10% off the order.' },
-  { id: 'flat', label: 'Rupees off', hint: 'Like ₹500 off the order.' },
-  { id: 'shipping', label: 'Free delivery', hint: 'No delivery charge.' },
-];
+/** Kinds of discount; words in coupons:types.<id>. */
+export const COUPON_TYPES = [{ id: 'percent' }, { id: 'flat' }, { id: 'shipping' }];
 
-export const COUPON_TABS = [
-  { id: '', label: 'All' },
-  { id: 'live', label: 'Working now' },
-  { id: 'scheduled', label: 'Starts later' },
-  { id: 'ended', label: 'Ended or off' },
-];
+/** List tabs; words in coupons:tabs.<id || 'all'>. */
+export const COUPON_TABS = [{ id: '' }, { id: 'live' }, { id: 'scheduled' }, { id: 'ended' }];
 
 /** Today in India, as "2026-12-25": coupon dates are Indian calendar days, as on the server. */
 const today = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const shortDate = (iso) =>
   new Date(`${iso}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
-/** "From 1 Dec until 31 Dec", "Until 31 Dec", "Always". */
-export function couponDates(c) {
+/** "1 Dec – 31 Dec", "Until 31 Dec", "No end date", in the admin language. */
+export function couponDates(c, t) {
   if (c.startsOn && c.endsOn) return `${shortDate(c.startsOn)} – ${shortDate(c.endsOn)}`;
-  if (c.endsOn) return `Until ${shortDate(c.endsOn)}`;
-  if (c.startsOn) return `From ${shortDate(c.startsOn)}`;
-  return 'No end date';
+  if (c.endsOn) return t('coupons:dates.until', { date: shortDate(c.endsOn) });
+  if (c.startsOn) return t('coupons:dates.from', { date: shortDate(c.startsOn) });
+  return t('coupons:dates.none');
 }
 
 /** Whether a code works today, and why not. */
 export function couponState(c, used = 0, on = today()) {
-  if (!c.active) return { id: 'off', live: false, label: 'Turned off' };
-  if (c.startsOn && on < c.startsOn) return { id: 'scheduled', live: false, label: 'Starts later' };
-  if (c.endsOn && on > c.endsOn) return { id: 'ended', live: false, label: 'Ended' };
-  if (c.usageLimit && used >= c.usageLimit) return { id: 'used-up', live: false, label: 'Used up' };
-  return { id: 'live', live: true, label: 'Working' };
+  // Words in coupons:state.<id>.
+  if (!c.active) return { id: 'off', live: false };
+  if (c.startsOn && on < c.startsOn) return { id: 'scheduled', live: false };
+  if (c.endsOn && on > c.endsOn) return { id: 'ended', live: false };
+  if (c.usageLimit && used >= c.usageLimit) return { id: 'used-up', live: false };
+  return { id: 'live', live: true };
 }
 
 /**

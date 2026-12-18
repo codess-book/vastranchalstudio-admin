@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
 /** Working / Starts later / Ended / Used up / Turned off. */
 export function CouponStatePill({ state }) {
+  const { t } = useTranslation('coupons');
   return (
     <span
       className={cn(
@@ -13,7 +15,7 @@ export function CouponStatePill({ state }) {
             : 'bg-cream-dark text-ink',
       )}
     >
-      {state.label}
+      {t(`state.${state.id}`)}
     </span>
   );
 }
