@@ -6,16 +6,27 @@ import { Checkbox } from '@/components/ui/Checkbox';
 import { Modal } from '@/components/ui/Modal';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
-import { CANCEL_REASONS, ORDER_STATUS } from '@/features/orders/orderStatus';
+import {
+  CANCEL_REASONS,
+  canComeBack,
+  ORDER_STATUS,
+  PARCEL_BACK_REASONS,
+} from '@/features/orders/orderStatus';
 import { formatPrice } from '@/utils/format';
 
+/**
+ * Cancels an order that has not left yet; once the courier has it, closes a
+ * parcel that came back or was lost (the same steps, with other words).
+ */
 export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit }) {
   const { t } = useTranslation('orders');
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [restock, setRestock] = useState(true);
   const [error, setError] = useState(null);
-  // Only money actually taken goes back (TODO(O3): Razorpay refunds).
+  const back = canComeBack(order.status);
+  const words = back ? 'parcelBack' : 'cancel';
+  // Only money actually taken goes back (by itself, through Razorpay).
   const prepaid = order.paymentMethod !== 'cod' && order.paymentStatus === 'paid';
 
   const submit = (e) => {
@@ -35,8 +46,8 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
     <Modal
       open={open}
       onOpenChange={onOpenChange}
-      title={t('cancel.title', { number: order.number })}
-      description={t('cancel.description')}
+      title={t(`${words}.title`, { number: order.number })}
+      description={t(`${words}.description`)}
     >
       <form onSubmit={submit} noValidate className="space-y-5">
         <Select
@@ -45,11 +56,13 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
           onChange={(e) => {
             setReason(e.target.value);
             setError(null);
+            // A lost parcel has no pieces to put back.
+            if (back) setRestock(e.target.value !== 'lost');
           }}
           error={error && !reason ? error : null}
         >
           <option value="">{t('cancel.choose')}</option>
-          {CANCEL_REASONS.map((r) => (
+          {(back ? PARCEL_BACK_REASONS : CANCEL_REASONS).map((r) => (
             <option key={r} value={r}>
               {t(`cancelReasons.${r}`)}
             </option>
@@ -69,7 +82,7 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
             checked={restock}
             onChange={(e) => setRestock(e.target.checked)}
           />
-          <p className="mt-1 pl-6.5 text-xs text-muted">{t('cancel.restockHint')}</p>
+          <p className="mt-1 pl-6.5 text-xs text-muted">{t(`${words}.restockHint`)}</p>
         </div>
         {prepaid && (
           <p className="bg-info/10 px-3 py-2.5 text-xs leading-relaxed text-info">
@@ -79,14 +92,14 @@ export function CancelOrderModal({ open, onOpenChange, order, pending, onSubmit 
           </p>
         )}
         <CustomerMessage
-          text={`${ORDER_STATUS.cancelled.customer}${prepaid ? ' Your refund is on its way.' : ''}`}
+          text={`${back ? 'Your order could not be delivered, so we have closed it.' : ORDER_STATUS.cancelled.customer}${prepaid ? ' Your refund is on its way.' : ''}`}
         />
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {t('cancel.keep')}
+            {t(back ? 'parcelBack.keep' : 'cancel.keep')}
           </Button>
           <Button type="submit" className="bg-danger hover:bg-danger/90" loading={pending}>
-            {t('cancel.button')}
+            {t(`${words}.button`)}
           </Button>
         </div>
       </form>

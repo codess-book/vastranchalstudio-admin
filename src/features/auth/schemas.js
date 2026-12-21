@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { errorCode } from '@/i18n';
 
 // Messages are error codes (locales/<lang>/errors.json); screens show them

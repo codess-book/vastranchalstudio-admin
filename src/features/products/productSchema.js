@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 import { findCategory } from '@/config/catalog';
 import { errorCode } from '@/i18n';
 

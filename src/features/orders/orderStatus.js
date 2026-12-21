@@ -48,6 +48,13 @@ export const nextStatus = (status) => {
 /** Orders can be cancelled until the courier has them. */
 export const canCancel = (status) => ['placed', 'confirmed', 'packed'].includes(status);
 
+/**
+ * The courier has it, but it never reached the customer ("RTO"): the order is
+ * closed with one of these reasons (words: orders:cancelReasons.<id>).
+ */
+export const canComeBack = (status) => ['shipped', 'out_for_delivery'].includes(status);
+export const PARCEL_BACK_REASONS = ['refused', 'undelivered', 'lost'];
+
 /** List tabs: the day's work, left to right (words: orders:tabs.<id || all>). */
 export const ORDER_TABS = [
   { id: 'placed', statuses: ['placed'] },

@@ -9,6 +9,7 @@ import {
   ReceiptText,
   RotateCcw,
   Truck,
+  Undo2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +37,7 @@ import {
 } from '@/features/orders/ordersApi';
 import {
   canCancel,
+  canComeBack,
   nextStatus,
   ORDER_FLOW,
   ORDER_STATUS,
@@ -207,6 +209,11 @@ function OrderView({ order }) {
               className="text-danger hover:border-danger"
             >
               <Ban className="size-4" /> {t('cancel.button')}
+            </Button>
+          )}
+          {canComeBack(order.status) && (
+            <Button variant="outline" size="sm" onClick={() => setCancelOpen(true)}>
+              <Undo2 className="size-4" /> {t('parcelBack.button')}
             </Button>
           )}
         </div>
@@ -492,7 +499,7 @@ function OrderView({ order }) {
             { id: order.id, ...body },
             {
               onSuccess: () => {
-                toast.success(t('cancel.done'));
+                toast.success(t(canComeBack(order.status) ? 'parcelBack.done' : 'cancel.done'));
                 setCancelOpen(false);
               },
               onError: (e) => toast.error(e.message),

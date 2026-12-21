@@ -55,7 +55,10 @@
     "ordered_by_mistake": "Ordered by mistake",
     "better_price": "Found a better price",
     "too_slow": "Delivery is too slow",
-    "changed_mind": "Changed my mind"
+    "changed_mind": "Changed my mind",
+    "refused": "Customer refused the parcel",
+    "undelivered": "Courier could not reach the customer",
+    "lost": "Lost or damaged by the courier"
   },
   "search": {
     "label": "Search orders",
@@ -204,5 +207,13 @@
     "back": "Back to orders",
     "codFee": "Cash on delivery charge",
     "invoiceNo": "Tax invoice"
+  },
+  "parcelBack": {
+    "button": "Parcel came back",
+    "title": "Parcel of #{{number}} came back?",
+    "description": "Use this when the customer refused it, could not be found, or the courier lost it. The order is closed and no longer counts as a sale.",
+    "restockHint": "Check the pieces first. Untick if they are damaged or have not reached you yet.",
+    "keep": "Not now",
+    "done": "Parcel marked as returned, order closed"
   }
 }
