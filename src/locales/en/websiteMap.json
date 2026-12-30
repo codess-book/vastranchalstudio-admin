@@ -22,13 +22,14 @@
       "editLabel": "Categories"
     },
     "brandline": {
-      "title": "Brand line",
-      "what": "One large sentence about your brand, under the slideshow.",
-      "editLabel": "Home banners → Brand line"
+      "title": "Brand line & four portraits",
+      "what": "Under the slideshow: one large sentence about your brand that lights up as people scroll, above four tall coloured arches with a portrait in front of each.",
+      "editLabel": "Home banners → Brand line",
+      "size": "4 portrait photos, 1200 × 1600, the person in the middle."
     },
     "categories": {
       "title": "Shop by category",
-      "what": "Arch-shaped photos, one for each category. Each category’s cover photo is shown here and at the top of its category page.",
+      "what": "Arch-shaped photos, one for each category: 6 to 8 look best. Each category’s cover photo is shown here and at the top of its category page.",
       "size": "Portrait 1200 × 1700. Keep the face and outfit in the middle: the top is rounded.",
       "editLabel": "Categories → Cover photo"
     },
@@ -36,6 +37,12 @@
       "title": "New arrivals",
       "what": "Your newest products, picked automatically. The photo shown is each product’s first photo.",
       "editLabel": "Products → Photos"
+    },
+    "bags": {
+      "title": "Bags on the home page",
+      "what": "Your bags turning like a carousel: the one in the middle comes to the front. It shows the live bags from the Bags menu by itself (3 to 8).",
+      "size": "Bag photos: portrait 1200 × 1600 on a plain light background, the whole bag in the frame.",
+      "editLabel": "Home banners → Bags"
     },
     "reels": {
       "title": "Watch & shop (reels)",
@@ -45,7 +52,7 @@
     },
     "lookbook": {
       "title": "Lookbook",
-      "what": "The dark section with six styled looks that slide sideways as people scroll. Each look links to a category or product.",
+      "what": "The dark section with a big “Lookbook” title and up to six styled looks floating around it. Each look links to a category or product.",
       "size": "Portrait 1200 × 1600.",
       "editLabel": "Lookbook"
     },

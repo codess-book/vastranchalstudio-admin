@@ -6,7 +6,7 @@
   "edit": "Edit",
   "theSlideshowIsFull": "The slideshow is full ({{max}} slides). Delete one to add another.",
   "brandLine": "Brand line",
-  "oneLargeSentenceUnderThe": "One large sentence under the slideshow. The words light up as people scroll.",
+  "oneLargeSentenceUnderThe": "One large sentence just under the slideshow, above four tall coloured arches with a portrait in front of each. The words light up as people scroll.",
   "smallLineAbove": "Small line above",
   "theSentence": "The sentence",
   "preview": "Preview",
@@ -76,12 +76,33 @@
     "slides": "Slideshow",
     "brand": "Brand line",
     "edits": "Ethnic & Western edits",
-    "story": "Brand story"
+    "story": "Brand story",
+    "bags": "Bags"
   },
   "starsHint": "Put *stars* around a word to make it gold and italic, like *tradition*.",
   "moveUp": "Move slide {{n}} up",
   "moveDown": "Move slide {{n}} down",
   "whereLeft": "The left half of the edits section on the home page.",
   "whereRight": "The right half of the edits section on the home page.",
-  "slideNumber": "Slide {{n}}"
+  "slideNumber": "Slide {{n}}",
+  "bagEdit": "Bags on the home page",
+  "bagEditHelp": "A part of the home page where your bags turn like a carousel: the bag in the middle comes to the front. It shows once 3 or more bags are live and in stock.",
+  "showBagEdit": "Show the bags on the home page",
+  "headingSecondLine": "Second line (optional)",
+  "bagsSaved": "Bags saved",
+  "whichBags": "Which bags show here?",
+  "bagsStep1": "Make a category (like Handbags, Sling bags or Clutches) and choose the menu “Bags”. It shows under BAGS at the top of the website.",
+  "bagsStep2": "Add bags as products in that category, with “One size (Free Size)” and their stock.",
+  "bagsStep3": "The website shows up to 8 bags here by itself: in stock, bestsellers and newest first.",
+  "addBagCategory": "Add a bag category",
+  "addBag": "Add a bag",
+  "panelPhotos": "The four portraits",
+  "panelPhotosHelp": "Four photos standing in front of coloured arches under the brand line, left to right. Until all 4 are added, the website uses the first 4 Lookbook photos.",
+  "panel": {
+    "first": "Photo 1 (left)",
+    "second": "Photo 2",
+    "third": "Photo 3",
+    "fourth": "Photo 4 (right)"
+  },
+  "panelWhere": "Arch {{n}} of 4 under the brand line, counted from the left. The top is rounded and the sides are cut on phones, so keep the person in the middle."
 }

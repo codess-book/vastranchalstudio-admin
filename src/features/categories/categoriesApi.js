@@ -15,9 +15,9 @@ import { apiClient } from '@/services/api/apiClient';
  * Category: { id (its web address), label, group, sizeSet, description,
  *   cover, visible, onHome, sizeChart, products: { all, live } }
  */
-export const GROUPS = ['Ethnic', 'Western'];
+export const GROUPS = ['Ethnic', 'Western', 'Bags'];
 /** "Shop by category" on the home page has room for six arches. */
-export const HOME_LIMIT = 6;
+export const HOME_LIMIT = 8;
 
 export async function listCategories() {
   const { data } = await apiClient.get('/admin/categories');

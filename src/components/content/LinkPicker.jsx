@@ -12,6 +12,7 @@ const SHOP = [
   ['/collections/sale', 'sale'],
   ['/collections/ethnic', 'ethnic'],
   ['/collections/western', 'western'],
+  ['/collections/bags', 'bags'],
   ['/collections/all', 'all'],
 ];
 

@@ -86,6 +86,20 @@ const WIRES = {
       ))}
     </div>
   ),
+  bags: () => (
+    <div className="flex h-18 items-center justify-center gap-1 bg-cream-dark px-2">
+      {[0.6, 0.8, 1, 0.8, 0.6].map((scale, i) => (
+        <span
+          key={i}
+          style={{ transform: `scale(${scale})` }}
+          className={cn(
+            'h-12 w-8 rounded-t-lg bg-gold/40',
+            scale === 1 && 'bg-gold/70 shadow-soft',
+          )}
+        />
+      ))}
+    </div>
+  ),
   reels: () => (
     <div className="flex h-20 items-center justify-center gap-1.5 bg-cream px-2">
       {Array.from({ length: 5 }, (_, i) => (

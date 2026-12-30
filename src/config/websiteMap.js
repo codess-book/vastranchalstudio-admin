@@ -39,9 +39,9 @@ export const HOME_SECTIONS = [
   },
   {
     id: 'brandline',
-    kind: 'text',
-    editTo: '/banners',
-    sized: false,
+    kind: 'photo',
+    editTo: '/banners?tab=brand',
+    sized: true,
   },
   {
     id: 'categories',
@@ -54,6 +54,12 @@ export const HOME_SECTIONS = [
     kind: 'auto',
     editTo: '/products',
     sized: false,
+  },
+  {
+    id: 'bags',
+    kind: 'auto',
+    editTo: '/banners?tab=bags',
+    sized: true,
   },
   {
     id: 'reels',

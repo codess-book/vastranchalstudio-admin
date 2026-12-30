@@ -10,7 +10,7 @@ import { lineField, withFieldNames } from '@/services/api/fieldNames';
  *   PUT    /admin/home/brand-line        PUT /admin/home/edits   PUT /admin/home/story
  *
  * Home: { slides: [{ id, eyebrow, lines: [l1, l2], cta, to, image,
- *   mobileImage, visible, startsOn, endsOn }], brandLine: { eyebrow, text },
+ *   mobileImage, visible, startsOn, endsOn }], brandLine: { eyebrow, text, photos },
  *   edits: [{ id, eyebrow, title, emphasis, text, to, image }],
  *   story: { eyebrow, heading, text, cta, to, image } }
  * The server checks every rule (one slide must always show, at most six…).
@@ -65,7 +65,15 @@ export async function deleteSlide(id) {
 }
 
 export async function saveBrandLine(body) {
-  await apiClient.put('/admin/home/brand-line', { eyebrow: body.eyebrow ?? '', text: body.text });
+  await apiClient.put('/admin/home/brand-line', {
+    eyebrow: body.eyebrow ?? '',
+    text: body.text,
+    photos: (body.photos ?? []).filter(Boolean),
+  });
+}
+
+export async function saveBags({ visible, eyebrow, heading, text }) {
+  await apiClient.put('/admin/home/bags', { visible, eyebrow, heading, text });
 }
 
 export async function saveEdits(edits) {
@@ -115,3 +123,4 @@ export const useDeleteSlide = () => useHomeMutation((id) => deleteSlide(id));
 export const useSaveBrandLine = () => useHomeMutation(saveBrandLine);
 export const useSaveEdits = () => useHomeMutation(saveEdits);
 export const useSaveStory = () => useHomeMutation(saveStory);
+export const useSaveBags = () => useHomeMutation(saveBags);

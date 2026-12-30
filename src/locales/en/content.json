@@ -64,7 +64,8 @@
     "contact": "Contact us",
     "faq": "FAQs",
     "returns": "Returns & refunds",
-    "shipping": "Shipping policy"
+    "shipping": "Shipping policy",
+    "bags": "All bags"
   },
   "fillIns": {
     "returnDays": "Return days",

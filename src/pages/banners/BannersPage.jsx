@@ -11,6 +11,7 @@ import {
 import { LinkPicker } from '@/components/content/LinkPicker';
 import { ImageField } from '@/components/media/ImageField';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Input } from '@/components/ui/Input';
 import { Card, PageHeader } from '@/components/ui/PageHeader';
 import { QueueTabs } from '@/components/ui/QueueTabs';
@@ -22,6 +23,7 @@ import {
   slideState,
   useHome,
   useMoveSlide,
+  useSaveBags,
   useSaveBrandLine,
   useSaveEdits,
   useSaveStory,
@@ -30,7 +32,9 @@ import { useDraft } from '@/lib/useDraft';
 import { cn } from '@/utils/cn';
 
 /** Parts of the home page; words in banners:tabs.<id>. */
-const TABS = ['slides', 'brand', 'edits', 'story'];
+const TABS = ['slides', 'brand', 'bags', 'edits', 'story'];
+/** The four portraits under the brand line, left to right. */
+const PANEL_PHOTOS = ['first', 'second', 'third', 'fourth'];
 const shortDate = (iso) =>
   new Date(`${iso}T00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
@@ -154,6 +158,13 @@ function BrandLineForm({ brandLine }) {
   const save = useSaveBrandLine();
   const { draft, setDraft, errors, setErrors, dirty, undo, saved } = useDraft(brandLine);
   const set = (key) => (e) => setDraft((d) => ({ ...d, [key]: e.target.value }));
+  const photos = draft.photos ?? [];
+  const setPhoto = (i) => (value) =>
+    setDraft((d) => {
+      const next = [...(d.photos ?? [])];
+      next[i] = value;
+      return { ...d, photos: next };
+    });
   return (
     <form
       noValidate
@@ -191,6 +202,110 @@ function BrandLineForm({ brandLine }) {
         </Card>
         <Card title={t('banners:preview')}>
           <BrandLinePreview brandLine={draft} />
+        </Card>
+        <Card
+          title={t('banners:panelPhotos')}
+          description={t('banners:panelPhotosHelp')}
+          className="lg:col-span-2"
+        >
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            {PANEL_PHOTOS.map((slot, i) => (
+              <ImageField
+                key={slot}
+                purpose="banners"
+                label={t(`banners:panel.${slot}`)}
+                value={photos[i] ?? null}
+                onChange={setPhoto(i)}
+                error={errors[`photos.${i}`]}
+                where={t('banners:panelWhere', { n: i + 1 })}
+                size={t('common:uploadSizes.portrait1600')}
+                rules={{ ratio: 3 / 4, minWidth: 900 }}
+              />
+            ))}
+          </div>
+        </Card>
+      </div>
+      <SaveBar dirty={dirty} saving={save.isPending} onUndo={undo} />
+    </form>
+  );
+}
+
+/** "The bag edit": its words; the bags themselves are the live products in the Bags menu. */
+function BagsForm({ bags }) {
+  const { t } = useTranslation('banners');
+  const save = useSaveBags();
+  const { draft, setDraft, errors, setErrors, dirty, undo, saved } = useDraft(bags);
+  const set = (key, value) => setDraft((d) => ({ ...d, [key]: value }));
+  const setLine = (i, value) =>
+    setDraft((d) => ({ ...d, heading: d.heading.map((l, k) => (k === i ? value : l)) }));
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate(draft, {
+          onSuccess: () => {
+            saved();
+            toast.success(t('banners:bagsSaved'));
+          },
+          onError: failed(setErrors),
+        });
+      }}
+    >
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title={t('banners:bagEdit')} description={t('banners:bagEditHelp')}>
+          <div className="space-y-5">
+            <Checkbox
+              label={t('banners:showBagEdit')}
+              checked={draft.visible}
+              onChange={(e) => set('visible', e.target.checked)}
+            />
+            <Input
+              label={t('banners:smallLineAbove')}
+              value={draft.eyebrow}
+              onChange={(e) => set('eyebrow', e.target.value)}
+              maxLength={40}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label={t('banners:headingFirstLine')}
+                value={draft.heading[0]}
+                onChange={(e) => setLine(0, e.target.value)}
+                maxLength={24}
+                error={errors['heading.0']}
+              />
+              <Input
+                label={t('banners:headingSecondLine')}
+                value={draft.heading[1]}
+                onChange={(e) => setLine(1, e.target.value)}
+                maxLength={24}
+                error={errors['heading.1']}
+              />
+            </div>
+            <p className="-mt-2 text-xs text-muted">{t('banners:starsHint')}</p>
+            <Textarea
+              label={t('banners:shortDescription')}
+              value={draft.text}
+              onChange={(e) => set('text', e.target.value)}
+              rows={3}
+              maxLength={200}
+            />
+          </div>
+        </Card>
+        <Card title={t('banners:whichBags')}>
+          <ol className="list-decimal space-y-2 pl-5 text-sm text-ink">
+            <li>{t('banners:bagsStep1')}</li>
+            <li>{t('banners:bagsStep2')}</li>
+            <li>{t('banners:bagsStep3')}</li>
+          </ol>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button as={Link} to="/categories/new" size="sm" variant="outline">
+              {t('banners:addBagCategory')}
+            </Button>
+            <Button as={Link} to="/products/new" size="sm" variant="outline">
+              {t('banners:addBag')}
+            </Button>
+          </div>
         </Card>
       </div>
       <SaveBar dirty={dirty} saving={save.isPending} onUndo={undo} />
@@ -372,6 +487,8 @@ export default function BannersPage() {
         <Slides slides={data.slides} />
       ) : tab === 'brand' ? (
         <BrandLineForm brandLine={data.brandLine} />
+      ) : tab === 'bags' ? (
+        <BagsForm bags={data.bags} />
       ) : tab === 'edits' ? (
         <EditsForm edits={data.edits} />
       ) : (

@@ -135,6 +135,14 @@ function StoreForm({ value }) {
                 placeholder="vastranchal.studio"
                 hint={t('store.instagramHint')}
               />
+              <Input
+                label={t('store.whatsappChannel')}
+                value={draft.whatsappChannel ?? ''}
+                onChange={set('whatsappChannel')}
+                error={errors.whatsappChannel}
+                placeholder="https://whatsapp.com/channel/…"
+                hint={t('store.whatsappChannelHint')}
+              />
             </div>
           </Card>
         </div>

@@ -17,7 +17,7 @@
   "emptyHelp": "Add your first category, like Sarees or Dresses, so products have a home.",
   "home": {
     "title": "Shop by category, on the home page",
-    "description": "{{used}} of {{max}} spots used. Open a category and tick “Show on the home page” to add it.",
+    "description": "{{used}} of {{max}} spots used (6 to 8 look best). Open a category and tick “Show on the home page” to add it.",
     "none": "No categories on the home page yet, so the section is hidden."
   },
   "groupHelp": "The “{{menu}}” menu on the website, top to bottom. Use the arrows to change the order.",

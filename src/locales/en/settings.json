@@ -46,7 +46,9 @@
     "email": "Support email",
     "emailHint": "Needed before launch: payment providers ask for it. New orders and Contact page messages are emailed here too.",
     "instagram": "Instagram name",
-    "instagramHint": "Just the name, without @. Used for the Instagram links and the reels section."
+    "instagramHint": "Just the name, without @. Used for the Instagram links and the reels section.",
+    "whatsappChannel": "WhatsApp channel link",
+    "whatsappChannelHint": "Paste your channel or community link. The home page ends with an invitation to join it; leave empty to hide that part."
   },
   "legal": {
     "card": "Registered business",

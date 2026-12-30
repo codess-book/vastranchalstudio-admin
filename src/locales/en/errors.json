@@ -92,6 +92,7 @@
   "STORE_NAME_REQUIRED": "Write your store’s name.",
   "WEBSITE_FORMAT": "Write the website address, like vastranchalstudio.com.",
   "INSTAGRAM_HANDLE": "Write just the Instagram name, like vastranchal.studio.",
+  "WHATSAPP_CHANNEL_LINK": "Paste the full WhatsApp channel link, like https://whatsapp.com/channel/…",
   "BUSINESS_NAME_REQUIRED": "Write the registered business name.",
   "GSTIN_FORMAT": "A GSTIN has 15 letters and numbers, like 23ABCDE1234F1Z5.",
   "GSTIN_STATE": "This GSTIN is from a different state: {{state}} GSTINs start with {{code}}.",

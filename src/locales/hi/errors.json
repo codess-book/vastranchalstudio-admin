@@ -92,6 +92,7 @@
   "STORE_NAME_REQUIRED": "अपने स्टोर का नाम लिखें।",
   "WEBSITE_FORMAT": "वेबसाइट का एड्रेस लिखें, जैसे vastranchalstudio.com",
   "INSTAGRAM_HANDLE": "सिर्फ़ Instagram नाम लिखें, जैसे vastranchal.studio",
+  "WHATSAPP_CHANNEL_LINK": "पूरा WhatsApp चैनल लिंक पेस्ट करें, जैसे https://whatsapp.com/channel/…",
   "BUSINESS_NAME_REQUIRED": "रजिस्टर्ड बिज़नेस का नाम लिखें।",
   "GSTIN_FORMAT": "GSTIN में 15 अक्षर और अंक होते हैं, जैसे 23ABCDE1234F1Z5",
   "GSTIN_STATE": "यह GSTIN किसी दूसरे राज्य का है: {{state}} के GSTIN {{code}} से शुरू होते हैं।",
